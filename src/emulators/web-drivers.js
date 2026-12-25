@@ -43,16 +43,21 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
             onStatus?.(`${exhibit.name} running (${exhibit.driver}).`);
         },
-        async mountMedia(slotId, bytes, filename) {
+        async mountMedia(slotId, bytes, filename, opts = {}) {
             mounted.set(slotId, new Uint8Array(bytes));
             onDriveActivity?.(slotId, true);
             iframe?.contentWindow?.postMessage(
-                { type: 'infinite8bit:mount', slotId, filename, bytes },
+                { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart) },
                 '*',
                 [bytes.slice().buffer],
             );
             setTimeout(() => onDriveActivity?.(slotId, false), 450);
         },
+        ...(exhibit.driver === 'webmsx' ? {
+            typeText(text) {
+                iframe?.contentWindow?.postMessage({ type: 'infinite8bit:type', text }, '*');
+            },
+        } : {}),
         async readMedia(slotId) {
             return mounted.get(slotId) || null;
         },

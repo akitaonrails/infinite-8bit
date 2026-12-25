@@ -6,7 +6,7 @@ import { createCrtRenderer } from './crt-shader.js';
 import { createDriveAudio } from './drive-audio.js';
 import { createEmulatorDriver } from './emulators/driver.js';
 import { createGamepadManager } from './input/gamepad.js';
-import { createKeyboardController } from './input/keyboard.js';
+import { createKeyboardController, normalizePasteText } from './input/keyboard.js';
 import { renderVisualKeyboard } from './input/keymaps/index.js';
 import { mediaUrl } from './media-url.js';
 import { attachPersonalMedia, personalMediaDrawerMarkup } from './my-media.js';
@@ -634,7 +634,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             } else if (cmd.special === 'plus4-office') {
                 driver.sendKey('F1', true); await new Promise(r => setTimeout(r, 60)); driver.sendKey('F1', false);
             } else if (cmd.text) {
-                await keyboard.paster.paste(cmd.text, { charDelayMs: 55, lineDelayMs: 260 });
+                if (driver.typeText) driver.typeText(normalizePasteText(exhibit.keyboard, cmd.text));
+                else await keyboard.paster.paste(cmd.text, { charDelayMs: 55, lineDelayMs: 260 });
             }
             screenBox.focus({ preventScroll: true });
         });
@@ -664,6 +665,13 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const speed = Number(pasteForm.elements.speed.value) || 35;
         if (!text.trim()) return;
         if (!powered) await powerOn();
+        if (driver.typeText) {
+            const clean = normalizePasteText(exhibit.keyboard, text);
+            driver.typeText(clean);
+            pasteProgress.textContent = `Typed ${clean.length} characters.`;
+            setTimeout(() => { if (pasteDialog.open) pasteDialog.close(); screenBox.focus({ preventScroll: true }); }, 250);
+            return;
+        }
         pasteProgress.textContent = `Typing 0 / ${text.length}…`;
         const sent = await keyboard.paster.paste(text, {
             charDelayMs: speed,
@@ -756,7 +764,13 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                 </div>
                 <div class="media-buttons">
                     ${files.length
-                        ? files.map((f, i) => `<button type="button" class="button small primary" data-mount-lib="${escape(item.id)}" data-file-idx="${i}">${files.length > 1 ? `Mount Disk ${i + 1}` : `Mount &amp; Boot (${escape(item.kind)})`}</button>`).join('')
+                        ? files.map((f, i) => {
+                            const fext = (f.ext || '').toLowerCase();
+                            const fkind = ['rom', 'crt', 'mx1', 'mx2', 'car', 'ccc'].includes(fext) ? 'Cartridge'
+                                : ['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) ? 'Cassette'
+                                : 'Floppy';
+                            return `<button type="button" class="button small primary" data-mount-lib="${escape(item.id)}" data-file-idx="${i}">${files.length > 1 ? `Mount Disk ${i + 1}` : `Mount &amp; Boot (${fkind})`}</button>`;
+                        }).join('')
                         : `<span class="status archive">Drop local ${escape(item.kind.toLowerCase())} onto CRT</span>`}
                 </div>
             </article>`;

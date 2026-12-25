@@ -61,6 +61,8 @@ function renderTimelinePage() {
         </header>
         <main id="main" class="timeline-stage">
             <p class="timeline-message">Building the 8-bit microcomputer rooms…</p>
+            <button type="button" class="timeline-arrow prev" data-nav-prev aria-label="Previous microcomputer" title="Previous machine (←)">‹</button>
+            <button type="button" class="timeline-arrow next" data-nav-next aria-label="Next microcomputer" title="Next machine (→)">›</button>
             <div class="timeline-dock">
                 <div class="timeline-caption">
                     <div>

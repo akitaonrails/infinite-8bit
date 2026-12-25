@@ -33,9 +33,26 @@
     const room = window.WMSX && window.WMSX.room;
     if (!room) return;
     if (msg.type === 'infinite8bit:mount' && msg.bytes && room.fileLoader) {
-      const file = new File([new Uint8Array(msg.bytes)], msg.filename || 'media.rom');
-      const kind = msg.slotId === 'cart0' ? 'CARTRIDGE' : msg.slotId === 'tape0' ? 'TAPE' : 'DISK';
-      room.fileLoader.loadFromFile(file, kind, 0, true);
+      const name = msg.filename || 'media.rom';
+      const ext = name.split('.').pop().toLowerCase();
+      const openType = (ext === 'dsk') ? 'DISK'
+        : (ext === 'cas' || ext === 'wav') ? 'TAPE'
+        : (ext === 'rom' || ext === 'mx1' || ext === 'mx2') ? 'ROM'
+        : 'AUTO';
+      const data = new Uint8Array(msg.bytes);
+      const autostart = msg.autostart !== false;
+      room.fileLoader.loadFromContent(name, data, openType, 0, autostart);
+    } else if (msg.type === 'infinite8bit:type' && msg.text && room.machine && room.machine.typeString) {
+      room.machine.typeString(String(msg.text));
+    } else if (msg.type === 'infinite8bit:key' && msg.down && msg.key && room.machine && room.machine.typeString) {
+      if (msg.key === 'Enter') room.machine.typeString('\r');
+      else if (msg.key.length === 1) room.machine.typeString(msg.key);
+    } else if (msg.type === 'infinite8bit:eject') {
+      if (msg.slotId === 'disk0' && room.machine && room.machine.getDiskDriveSocket) {
+        try { room.machine.getDiskDriveSocket().removeStack(0); } catch (e) {}
+      } else if (msg.slotId === 'cart0' && room.machine && room.machine.getCartridgeSocket) {
+        try { room.machine.getCartridgeSocket().insert(null, 0, false); } catch (e) {}
+      }
     } else if (msg.type === 'infinite8bit:reset') {
       room.machine && room.machine.reset && room.machine.reset();
     } else if (msg.type === 'infinite8bit:mute') {

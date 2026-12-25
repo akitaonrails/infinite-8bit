@@ -314,7 +314,11 @@ def import_manifest(
             continue
 
         raw, fname = extract_bytes(src_path, member=member)
-        filename = item.get("filename") or fname
+        manifest_name = item.get("filename") or ""
+        if manifest_name and not (manifest_name.lower().endswith(".zip") and not fname.lower().endswith(".zip")):
+            filename = manifest_name
+        else:
+            filename = fname
         ext = Path(filename).suffix.lstrip(".") or "bin"
         obj = stage_object(media_dir, raw, ext)
         results.append(
