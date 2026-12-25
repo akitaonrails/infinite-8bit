@@ -55,6 +55,7 @@ See the full 19-machine hardware, emulator core, storage, and audio matrix in **
 | **[Netlify, S3 & CloudFront Guide](docs/netlify-s3.md)** | Hosting on Netlify with a private S3 bucket (`Block Public Access` ON), CloudFront OAC, `COEP`/`CORP` & `Origin`-keyed CORS caching, GA4/GTM analytics, and custom domain `www` redirects. |
 | **[Media, ROMs & Core Provisioning](docs/media.md)** | Compiling Libretro-WASM cores with the standalone Emscripten host (`emulators/libretro-host/host.c`), ROM indexing, and SHA-256 manifest verification. |
 | **[Supported Microcomputers & Features](docs/hardware-and-features.md)** | Full hardware configuration, emulator backend, storage format, and drive/cassette I/O audio matrix for all 19 machines. |
+| **[Contributing Guide](CONTRIBUTING.md)** | Coding, legal, privacy, hardware-addition, and testing standards for contributors. |
 
 ---
 
@@ -84,3 +85,9 @@ npm run dev
 ```
 
 For full Docker, homelab SSH, Cloudflare Tunnel, and Netlify + S3/CloudFront deployment walkthroughs, see **[docs/self-hosting.md](docs/self-hosting.md)** and **[docs/netlify-s3.md](docs/netlify-s3.md)**.
+
+---
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE) for details. Third-party emulator cores built or staged locally retain their respective upstream open-source licenses.
