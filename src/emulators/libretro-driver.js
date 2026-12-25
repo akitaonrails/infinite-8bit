@@ -162,7 +162,10 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
     let lastTick = 0;
     let accumMs = 0;
     let fps = 50;
+    let factoryMod = null;
+    let driveAudioEnabled = Boolean(driveAudio);
     const mountedPaths = new Map(); // slotId -> memfs path
+    const pendingOptions = new Map();
     let modifiers = 0;
 
     function updateModifiers(code, down) {
@@ -231,86 +234,102 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         rafId = requestAnimationFrame(loop);
     }
 
-    return {
-        kind: 'libretro',
-        supportsSaveState: true,
-        async start(initialMedia = null) {
-            onStatus?.(`Loading ${coreName} WebAssembly core…`);
-            const factoryMod = await import(/* @vite-ignore */ moduleUrl).catch(() => null);
+    async function bootInstance(initialMedia = null) {
+        running = false;
+        cancelAnimationFrame(rafId);
+        mountedPaths.clear();
+        if (!factoryMod) {
+            factoryMod = await import(/* @vite-ignore */ moduleUrl).catch(() => null);
             if (!factoryMod?.default) {
                 throw new Error(
                     `WASM core "${coreName}" is not built yet. Run "emulators/build-cores.sh ${coreName}" to compile it into your XDG runtime directory.`,
                 );
             }
-            mod = await factoryMod.default({
-                locateFile: file => runtimeUrl(`/runtime/cores/${file}`),
-                print: () => {},
-                printErr: msg => {
-                    if (msg && !/DriveROM: (2000|4000|CMDHD)/.test(msg)) console.warn(`[${coreName}]`, msg);
-                },
-            });
-            await loadSystemRoms(mod.FS);
+        }
+        mod = await factoryMod.default({
+            locateFile: file => runtimeUrl(`/runtime/cores/${file}`),
+            print: () => {},
+            printErr: msg => {
+                if (msg && !/DriveROM: (2000|4000|CMDHD)/.test(msg)) console.warn(`[${coreName}]`, msg);
+            },
+        });
+        await loadSystemRoms(mod.FS);
 
-            const setOpt = mod.cwrap('host_set_option', null, ['string', 'string']);
-            for (const [k, v] of Object.entries(defaultCoreOptions(exhibit, driveAudio))) {
-                setOpt(k, v);
-            }
+        const setOpt = mod.cwrap('host_set_option', null, ['string', 'string']);
+        for (const [k, v] of Object.entries(defaultCoreOptions(exhibit, driveAudioEnabled))) {
+            setOpt(k, v);
+        }
+        for (const [k, v] of pendingOptions.entries()) {
+            setOpt(k, v);
+        }
 
-            const initFn = mod.cwrap('host_init', 'number', ['string', 'string']);
-            initFn('/system', '/saves');
+        const initFn = mod.cwrap('host_init', 'number', ['string', 'string']);
+        initFn('/system', '/saves');
 
-            let startPath = '';
-            if (initialMedia?.bytes) {
-                startPath = `/content/${initialMedia.filename}`;
-                mod.FS.writeFile(startPath, initialMedia.bytes);
-                mountedPaths.set(initialMedia.slot || 'disk0', startPath);
-            } else if (['vice_x64sc', 'vice_xvic', 'vice_xpet', 'vice_xplus4', 'vice_x128', 'fuse', 'cap32', 'atari800', '81'].includes(coreName)) {
-                // Boot straight to BASIC (pass empty string / null)
-                startPath = '';
-            }
+        let startPath = '';
+        if (initialMedia?.bytes) {
+            const safeName = (initialMedia.filename || 'media.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
+            startPath = `/content/${initialMedia.slot || 'disk0'}_${safeName}`;
+            mod.FS.writeFile(startPath, initialMedia.bytes);
+            mountedPaths.set(initialMedia.slot || 'disk0', startPath);
+        } else if (['vice_x64sc', 'vice_xvic', 'vice_xpet', 'vice_xplus4', 'vice_x128', 'fuse', 'cap32', 'atari800', '81'].includes(coreName)) {
+            // Boot straight to BASIC (pass empty string / null)
+            startPath = '';
+        }
 
-            const loadFn = mod.cwrap('host_load_game', 'number', ['string']);
-            const ok = loadFn(startPath);
-            if (!ok && !startPath) {
-                // Some cores require a dummy blank media file to start cleanly
-                const dummy = `/content/boot.${exhibit.mediaSlots?.[0]?.formats?.[0] || 'd64'}`;
-                mod.FS.writeFile(dummy, new Uint8Array(0));
-                loadFn(dummy);
-            }
-            // Run one frame synchronously so cores with lazy init (e.g. VICE libco threads)
-            // are fully initialized before any immediate mountMedia() / swap call.
-            mod._host_run_frame();
-            fps = mod._host_get_fps() || 50;
-            audio.unlock(mod._host_get_sample_rate() || 44100);
-            running = true;
-            lastTick = performance.now();
-            accumMs = 0;
-            rafId = requestAnimationFrame(loop);
+        const loadFn = mod.cwrap('host_load_game', 'number', ['string']);
+        const ok = loadFn(startPath);
+        if (!ok && !startPath) {
+            const dummy = `/content/boot.${exhibit.mediaSlots?.[0]?.formats?.[0] || 'd64'}`;
+            mod.FS.writeFile(dummy, new Uint8Array(0));
+            loadFn(dummy);
+        }
+        // Run one frame synchronously so cores with lazy init (e.g. VICE libco threads)
+        // are fully initialized before any immediate mountMedia() / swap call.
+        mod._host_run_frame();
+        fps = mod._host_get_fps() || 50;
+        audio.unlock(mod._host_get_sample_rate() || 44100);
+        running = true;
+        lastTick = performance.now();
+        accumMs = 0;
+        rafId = requestAnimationFrame(loop);
+    }
+
+    return {
+        kind: 'libretro',
+        supportsSaveState: true,
+        async start(initialMedia = null) {
+            onStatus?.(`Loading ${coreName} WebAssembly core…`);
+            await bootInstance(initialMedia);
             onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
         },
         setOption(key, value) {
+            pendingOptions.set(key, String(value));
             if (!mod) return;
             mod.ccall('host_set_option', null, ['string', 'string'], [key, String(value)]);
         },
         setDriveAudioEnabled(enabled) {
+            driveAudioEnabled = Boolean(enabled);
             if (!mod) return;
-            for (const [k, v] of Object.entries(driveAudioOptions(exhibit, Boolean(enabled)))) {
+            for (const [k, v] of Object.entries(driveAudioOptions(exhibit, driveAudioEnabled))) {
                 mod.ccall('host_set_option', null, ['string', 'string'], [k, String(v)]);
             }
         },
         async mountMedia(slotId, bytes, filename, { autostart = false } = {}) {
             if (!mod) return;
+            if (autostart) {
+                // Boot a fresh WASM instance with the media so VICE/libretro cores reliably
+                // execute cartridge, PRG, disk, and tape autostart (reusing a running VICE
+                // instance ignores subsequent retro_load_game calls).
+                await bootInstance({ slot: slotId, bytes, filename });
+                return;
+            }
             const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
             const path = `/content/${slotId}_${safeName}`;
             mod.FS.writeFile(path, bytes);
             mountedPaths.set(slotId, path);
-            if (autostart) {
-                const load = mod.cwrap('host_load_game', 'number', ['string']);
-                load(path);
-            } else {
-                const swap = mod.cwrap('host_swap_disk', 'number', ['string']);
-                swap(path);
-            }
+            const swap = mod.cwrap('host_swap_disk', 'number', ['string']);
+            swap(path);
         },
         async extractText() {
             if (!mod) return null;

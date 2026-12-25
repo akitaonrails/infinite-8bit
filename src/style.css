@@ -246,8 +246,11 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .vk-theme-pet { border-color: #5dff4a; background: #1b211c; }
 .vk-theme-bbc { border-color: #d93829; background: #362c24; }
 .vk-theme-oric { border-color: #d92b2b; background: #181a1f; }
-.vk-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 10px; font-size: .84rem; }
+.vk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: .84rem; }
+.vk-head-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; flex: 1; }
 .vk-head span { color: #d3c2ab; }
+.vk-close { background: #4a3f34; color: #fbf6e6; border-color: #7c6c56; flex-shrink: 0; }
+.vk-close:hover { background: #d94136; color: #fff; border-color: #f06055; }
 .vk-rows { display: flex; flex-direction: column; gap: 5px; }
 .vk-row { display: flex; gap: 4px; }
 .vk-key { position: relative; flex: 1 1 0; min-height: 44px; padding: 3px 4px; border: 1px solid #595046; border-radius: 4px; background: #3e3730; color: #fbf6e6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; user-select: none; }

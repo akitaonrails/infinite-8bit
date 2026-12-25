@@ -53,4 +53,6 @@ export async function attachBackdrop(root, exhibit) {
     const observer = new ResizeObserver(draw);
     observer.observe(page);
     observer.observe(screen);
+    window.addEventListener('resize', draw);
+    requestAnimationFrame(draw);
 }

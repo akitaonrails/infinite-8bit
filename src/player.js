@@ -416,11 +416,19 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         onHighlight(code, down) { visualKeyboard.highlight(code, down); },
     });
 
+    function closeVisualKeyboard() {
+        if (vkPanel.hidden) return;
+        vkPanel.hidden = true;
+        kbToggleBtn.setAttribute('aria-pressed', 'false');
+        screenBox.focus({ preventScroll: true });
+    }
+
     const visualKeyboard = renderVisualKeyboard(vkPanel, exhibit.keyboard, {
         onVirtualKey(code, down) {
             driver?.sendKey(code, down, { virtual: true });
             screenBox.focus({ preventScroll: true });
         },
+        onClose: closeVisualKeyboard,
     });
 
     const gamepads = createGamepadManager(exhibit, {
@@ -695,22 +703,31 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     // Quick commands (e.g. LOAD "*",8,1 / *CAT / RUN"")
     for (const btn of root.querySelectorAll('[data-quick-cmd]')) {
         btn.addEventListener('click', async () => {
-            if (!powered) await powerOn();
             const cmd = exhibit.quickCommands[Number(btn.dataset.quickCmd)];
             if (!cmd) return;
+            for (const d of drawers) d.open = false;
+            const coldBoot = !powered;
+            if (coldBoot) {
+                await powerOn();
+                if (!powered) return;
+                say(`Booting ${exhibit.name} before sending "${cmd.label}"…`);
+                await new Promise(r => setTimeout(r, 1800));
+            }
+            say(`Sending quick command: ${cmd.label}`);
+            screenBox.focus({ preventScroll: true });
             if (cmd.special === 'spectrum-load') {
                 // In 48K BASIC K-mode: J = LOAD, Sym+P twice = ""
-                driver.sendKey('KeyJ', true); await new Promise(r => setTimeout(r, 40)); driver.sendKey('KeyJ', false);
-                await keyboard.paster.paste('""\n', { charDelayMs: 60 });
+                driver.sendKey('KeyJ', true, { key: 'j' }); await new Promise(r => setTimeout(r, 55)); driver.sendKey('KeyJ', false, { key: 'j' });
+                await keyboard.paster.paste('""\n', { charDelayMs: 65 });
             } else if (cmd.special === 'bbc-autoboot') {
-                driver.sendKey('ShiftLeft', true); driver.sendKey('F12', true);
-                await new Promise(r => setTimeout(r, 80));
-                driver.sendKey('F12', false); driver.sendKey('ShiftLeft', false);
+                driver.sendKey('ShiftLeft', true, { key: 'Shift' }); driver.sendKey('F12', true, { key: 'F12' });
+                await new Promise(r => setTimeout(r, 100));
+                driver.sendKey('F12', false, { key: 'F12' }); driver.sendKey('ShiftLeft', false, { key: 'Shift' });
             } else if (cmd.special === 'plus4-office') {
-                driver.sendKey('F1', true); await new Promise(r => setTimeout(r, 60)); driver.sendKey('F1', false);
+                driver.sendKey('F1', true, { key: 'F1' }); await new Promise(r => setTimeout(r, 80)); driver.sendKey('F1', false, { key: 'F1' });
             } else if (cmd.text) {
                 if (driver.typeText) driver.typeText(normalizePasteText(exhibit.keyboard, cmd.text));
-                else await keyboard.paster.paste(cmd.text, { charDelayMs: 55, lineDelayMs: 260 });
+                else await keyboard.paster.paste(cmd.text, { charDelayMs: 60, lineDelayMs: 260 });
             }
             screenBox.focus({ preventScroll: true });
         });

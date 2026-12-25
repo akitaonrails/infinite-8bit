@@ -15,7 +15,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     const corePath = {
         jsbeeb: `/runtime/cores/jsbeeb/index.html?model=${encodeURIComponent(exhibit.defaultModel || 'B-DFS1.2')}&coProcessor=true&music5000=true${isMaster ? '' : '&hasSpeech=true'}${jsbeebNoise}&embed=1`,
         webmsx: `/runtime/cores/webmsx/index.html?machine=${isMsx2 ? 'MSX2PE' : 'MSX1E'}`,
-        apple2: '/runtime/cores/apple2/index.html?appmode=embed&theme=dark',
+        apple2: '/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=green&boot=1',
         xroar: '/runtime/cores/xroar/index.html?machine=dragon64&cart=dragondos',
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: '/runtime/cores/trs80/index.html?model=3',
@@ -51,10 +51,20 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             iframe.title = exhibit.name;
             container.replaceChildren(iframe);
             await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
+            if (exhibit.driver === 'apple2') {
+                await new Promise(resolve => setTimeout(resolve, 600));
+            }
             onStatus?.(`${exhibit.name} running (${exhibit.driver}).`);
         },
         async mountMedia(slotId, bytes, filename, opts = {}) {
             mounted.set(slotId, new Uint8Array(bytes));
+            if (exhibit.driver === 'apple2') {
+                iframe?.contentWindow?.postMessage(
+                    { type: 'loadDisk', filename, data: Array.from(bytes) },
+                    window.location.origin,
+                );
+                return;
+            }
             iframe?.contentWindow?.postMessage(
                 { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart) },
                 '*',
@@ -74,11 +84,34 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:eject', slotId }, '*');
         },
         sendKey(code, down, meta = {}) {
-            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:key', code, down, key: meta.key }, '*');
+            const key = meta.key || (code === 'Enter' ? 'Enter' : code === 'Space' ? ' ' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : '');
+            const keyCode = code === 'Enter' ? 13
+                : code === 'Space' ? 32
+                : code === 'Backspace' ? 8
+                : code === 'Escape' ? 27
+                : code === 'ShiftLeft' || code === 'ShiftRight' ? 16
+                : code === 'F12' ? 123
+                : code === 'F1' ? 112
+                : key.length === 1 ? key.toUpperCase().charCodeAt(0)
+                : 0;
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:key', code, down, key, keyCode }, '*');
             try {
-                iframe?.contentWindow?.dispatchEvent(
-                    new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: meta.key || '', bubbles: true }),
-                );
+                const win = iframe?.contentWindow;
+                const doc = iframe?.contentDocument;
+                const target = doc?.querySelector('canvas') || doc?.activeElement || doc?.body || win;
+                if (down && target?.focus) target.focus({ preventScroll: true });
+                const ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
+                    code,
+                    key,
+                    keyCode,
+                    which: keyCode,
+                    charCode: down && key.length === 1 ? key.charCodeAt(0) : 0,
+                    shiftKey: Boolean(meta.shift || (key.length === 1 && key !== key.toLowerCase())),
+                    bubbles: true,
+                    cancelable: true,
+                });
+                target?.dispatchEvent(ev);
+                if (target !== win) win?.dispatchEvent(ev);
             } catch { /* ignore */ }
         },
         setJoystick(port, mask, analogX, analogY, mode) {

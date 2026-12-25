@@ -84,22 +84,22 @@ function buildPet(model, station) {
         [-1.12, 0.66],
         [1.08, 0.66],
         [1.22, 0.92],
-        [0.98, 2.52],
-        [-0.86, 2.34],
-        [-1.16, 1.38],
+        [0.98, 2.74],
+        [-0.86, 2.56],
+        [-1.16, 1.48],
     ];
     addProfile(model, 3.25, hoodProfile, chassis, 0, 0, hoodZ, 0.04);
-    // Dark recessed CRT bezel + curved green phosphor screen angled slightly upward like a real PET
-    const bezel = addGroup(model, 0, 1.68, hoodZ + 1.18);
+    // Dark recessed 4:3 CRT bezel + curved green phosphor screen angled slightly upward like a real PET
+    const bezel = addGroup(model, 0, 1.78, hoodZ + 1.18);
     bezel.rotation.x = -0.14;
-    addRoundedBox(bezel, [2.78, 1.68, 0.14], 0.07, darkMetal, 0, 0, 0, {
-        width: 2.38,
-        height: 1.34,
-        y: 0.02,
+    addRoundedBox(bezel, [2.56, 1.96, 0.14], 0.07, darkMetal, 0, 0, 0, {
+        width: 2.12,
+        height: 1.59,
+        y: 0.03,
     });
-    addScreen(bezel, station, 2.42, 1.38, 0, 0.02, 0.02, 0.08);
+    addScreen(bezel, station, 2.18, 1.64, 0, 0.03, 0.02, 0.06, { width: 2.12, height: 1.59 });
     // Classic PET front stripe below CRT
-    addBox(bezel, [2.56, 0.06, 0.04], material('#2a6fd6'), 0, -0.78, 0.07);
+    addBox(bezel, [2.36, 0.06, 0.04], material('#2a6fd6'), 0, -0.90, 0.07);
 
     addCassetteDeck(model, -3.45, 0, 1.65, { color: '#2b2e36', trim: '#c8c4b8' });
     addFloppyStack(model, 3.25, 0, 1.65, { count: 4 });
@@ -129,13 +129,13 @@ function buildTrs80(model, station) {
     const face = addGroup(model, 0, 1.48, bodyZ + 1.32);
     face.rotation.x = -0.175;
     addBox(face, [4.56, 1.98, 0.10], dark, 0, 0, 0);
-    // Recessed monochrome CRT bezel on left
-    addRoundedBox(face, [2.62, 1.76, 0.14], 0.08, material('#2c313b'), -0.92, 0.02, 0.06, {
-        width: 2.18,
-        height: 1.44,
+    // Recessed 4:3 monochrome CRT bezel on left
+    addRoundedBox(face, [2.42, 1.84, 0.14], 0.08, material('#2c313b'), -0.92, 0.02, 0.06, {
+        width: 2.00,
+        height: 1.50,
         y: 0.02,
     });
-    addScreen(face, station, 2.24, 1.50, -0.92, 0.04, 0.08, 0.08);
+    addScreen(face, station, 2.06, 1.55, -0.92, 0.04, 0.08, 0.06, { width: 2.00, height: 1.50 });
     // Twin vertical 5.25" floppy bays stacked on right
     for (const dy of [0.42, -0.34]) {
         addBox(face, [1.44, 0.60, 0.08], material('#121418'), 1.34, dy, 0.07);

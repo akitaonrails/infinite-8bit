@@ -164,7 +164,7 @@ export const KEYBOARD_LAYOUTS = {
     },
 };
 
-export function renderVisualKeyboard(container, keyboardType, { onVirtualKey }) {
+export function renderVisualKeyboard(container, keyboardType, { onVirtualKey, onClose }) {
     const layout = KEYBOARD_LAYOUTS[keyboardType] || KEYBOARD_LAYOUTS.c64;
     const stickyActive = new Set();
     const keyButtons = new Map();
@@ -175,7 +175,16 @@ export function renderVisualKeyboard(container, keyboardType, { onVirtualKey }) 
 
     const head = document.createElement('div');
     head.className = 'vk-head';
-    head.innerHTML = `<strong>${layout.title}</strong><span>${layout.note}</span>`;
+    head.innerHTML = `<div class="vk-head-copy"><strong>${layout.title}</strong><span>${layout.note}</span></div>`;
+    if (onClose) {
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'button small vk-close';
+        closeBtn.setAttribute('aria-label', 'Close keyboard map');
+        closeBtn.textContent = '✕ Close';
+        closeBtn.addEventListener('click', () => onClose());
+        head.append(closeBtn);
+    }
     wrapper.append(head);
 
     const rowsEl = document.createElement('div');

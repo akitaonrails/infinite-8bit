@@ -5,9 +5,10 @@
     --dock-height: 60px;
     --guest-aspect: 4 / 3;
     position: relative;
-    margin: 44px auto 8px;
-    width: min(820px, calc(100% - 32px), max(280px, calc((100dvh - var(--dock-height) - 185px) * var(--guest-aspect))));
+    margin: 56px auto 8px;
+    width: min(820px, calc(100% - 36px), max(280px, calc((100dvh - var(--dock-height) - 216px) * var(--guest-aspect))));
 }
+.on-desk .guest-screen { border-radius: 14px; }
 .on-desk .crt { padding: 0; }
 .on-desk .bezel { padding: 0; }
 .on-desk .crt:not(:fullscreen), .on-desk .crt:not(:fullscreen) .bezel { border-color: transparent; background: none; box-shadow: none; }

@@ -243,7 +243,7 @@
     "family": "Apple",
     "region": "North America / Global",
     "machine": "Enhanced IIe 128 KB · Mockingboard · Dual Disk II",
-    "phosphor": "color",
+    "phosphor": "green",
     "aspect": [4, 3],
     "driver": "apple2",
     "core": "apple2",

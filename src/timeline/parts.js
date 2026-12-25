@@ -25,7 +25,7 @@ export function addLed(parent, station, x, y, z, color = LED_GREEN) {
     addBox(parent, [0.12, 0.06, 0.04], light, x, y, z).castShadow = false;
 }
 
-export function addScreen(parent, station, width, height, x, y, z, bulge = 0.1) {
+export function addScreen(parent, station, width, height, x, y, z, bulge = 0.1, aperture = null) {
     const geometry = new THREE.PlaneGeometry(width, height, 18, 14);
     const { position } = geometry.attributes;
     for (let i = 0; i < position.count; i++) {
@@ -36,7 +36,10 @@ export function addScreen(parent, station, width, height, x, y, z, bulge = 0.1) 
     const mesh = addMesh(parent, geometry, new THREE.MeshBasicMaterial({ map: placeholderTexture(station.exhibit) }), x, y, z);
     mesh.castShadow = false;
     mesh.receiveShadow = false;
-    Object.assign(station, { screenMesh: mesh, screenSize: { width, height } });
+    Object.assign(station, {
+        screenMesh: mesh,
+        screenSize: aperture || { width, height },
+    });
 }
 
 export function addMonitor(
@@ -82,7 +85,10 @@ export function addMonitor(
         return box;
     });
     addMesh(monitor, tube, darkShell, 0, centerY, -0.33 - 1.1 * scale);
-    addScreen(monitor, station, screenWidth + 0.08, screenHeight + 0.08, 0, centerY + screenY, 0.08);
+    addScreen(monitor, station, screenWidth + 0.08, screenHeight + 0.08, 0, centerY + screenY, 0.08, 0.08, {
+        width: screenWidth,
+        height: screenHeight,
+    });
     addLed(monitor, station, width / 2 - 0.36, bottom + 0.24, 0.36, LED_RED);
 
     if (knobs) {
