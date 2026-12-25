@@ -55,6 +55,11 @@
         try { room.machine.getDiskDriveSocket().removeStack(0); } catch (e) {}
       } else if (msg.slotId === 'cart0' && room.machine && room.machine.getCartridgeSocket) {
         try { room.machine.getCartridgeSocket().insert(null, 0, false); } catch (e) {}
+      } else if (msg.slotId === 'tape0' && room.machine && room.machine.getCassetteSocket) {
+        try {
+          const deck = room.machine.getCassetteSocket().getDeck();
+          if (deck && deck.removeTape) deck.removeTape();
+        } catch (e) {}
       }
     } else if (msg.type === 'infinite8bit:reset') {
       room.machine && room.machine.reset && room.machine.reset();
@@ -62,6 +67,46 @@
       room.speaker && room.speaker.setMuted && room.speaker.setMuted(Boolean(msg.muted));
     }
   });
+
+  // Forward real floppy drive & cassette deck I/O events to Infinite 8-Bit Foley audio
+  (function hookIoAudio() {
+    var attempts = 0;
+    function notify(kind) {
+      try { window.parent.postMessage({ type: 'infinite8bit:io', kind: kind, active: true }, '*'); } catch (e) {}
+    }
+    var timer = setInterval(function () {
+      attempts++;
+      var room = window.WMSX && window.WMSX.room;
+      var machine = room && room.machine;
+      if (!machine) { if (attempts > 80) clearInterval(timer); return; }
+      clearInterval(timer);
+      try {
+        var drive = machine.getDiskDriveSocket && machine.getDiskDriveSocket().getDrive();
+        if (drive) {
+          ['motorOn', 'readSectors', 'writeSectors'].forEach(function (fn) {
+            if (typeof drive[fn] === 'function' && !drive[fn].__i8bHooked) {
+              var orig = drive[fn];
+              drive[fn] = function () { notify('floppy'); return orig.apply(this, arguments); };
+              drive[fn].__i8bHooked = true;
+            }
+          });
+        }
+        var deck = machine.getCassetteSocket && machine.getCassetteSocket().getDeck();
+        if (deck) {
+          ['motor', 'readByte', 'writeByte'].forEach(function (fn) {
+            if (typeof deck[fn] === 'function' && !deck[fn].__i8bHooked) {
+              var orig = deck[fn];
+              deck[fn] = function () {
+                if (fn !== 'motor' || arguments[0]) notify('cassette');
+                return orig.apply(this, arguments);
+              };
+              deck[fn].__i8bHooked = true;
+            }
+          });
+        }
+      } catch (e) {}
+    }, 250);
+  })();
 </script>
 <script src="wmsx.js"></script>
 </body>

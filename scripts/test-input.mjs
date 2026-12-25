@@ -4,6 +4,7 @@ import { JOY_DOWN, JOY_FIRE1, JOY_LEFT, JOY_RIGHT, JOY_UP, mapGamepadSnapshot } 
 import { createPasteInjector, normalizePasteText, translateCharacter } from '../src/input/keyboard.js';
 import { detokenizeCommodoreBasic } from '../src/emulators/screen-copy.js';
 import { KEYBOARD_LAYOUTS } from '../src/input/keymaps/index.js';
+import { createDriveAudio } from '../src/drive-audio.js';
 import catalog from '../src/catalog.json' with { type: 'json' };
 
 test('Gamepad mapper translates D-pad, analog stick deadzone, fire, and autofire accurately', () => {
@@ -78,4 +79,26 @@ test('Every exhibit in catalog references a defined visual keyboard layout', () 
         assert.ok(KEYBOARD_LAYOUTS[ex.keyboard], `Missing keyboard layout "${ex.keyboard}" for ${ex.id}`);
         assert.ok(KEYBOARD_LAYOUTS[ex.keyboard].rows.length >= 4);
     }
+});
+
+test('Drive audio Foley exposes insert, eject, and I/O sounds for floppy, cassette, and cartridge', () => {
+    const foley = createDriveAudio();
+    assert.deepEqual(foley.getEnabled(), { floppy: true, cassette: true, cartridge: true, power: true });
+    // All methods safely no-op in headless Node without AudioContext
+    foley.powerSwitch(true);
+    foley.powerSwitch(false);
+    foley.floppyInsert('525');
+    foley.floppyInsert('35');
+    foley.floppyEject('525');
+    foley.floppyEject('35');
+    foley.floppySeek(4);
+    foley.floppyIO();
+    foley.cassetteInsert();
+    foley.cassetteEject();
+    foley.cassetteIO();
+    foley.cartridgeInsert();
+    foley.cartridgeEject();
+    foley.setEnabled({ floppy: false, cassette: false, cartridge: false });
+    assert.deepEqual(foley.getEnabled(), { floppy: false, cassette: false, cartridge: false, power: true });
+    foley.destroy();
 });

@@ -29,20 +29,49 @@ function toLibretroJoyMask(mask) {
     return retro;
 }
 
-function defaultCoreOptions(exhibit) {
+function driveAudioOptions(exhibit, enabled) {
+    switch (exhibit.id) {
+        case 'pet-4032':
+        case 'vic20':
+        case 'c64':
+        case 'plus4':
+        case 'c128':
+            return {
+                vice_drive_sound_emulation: enabled ? '50%' : 'disabled',
+                vice_datasette_sound: enabled ? 'enabled' : 'disabled',
+            };
+        case 'zx-spectrum-48':
+        case 'zx-spectrum-128':
+            return {
+                fuse_load_sound: enabled ? 'enabled' : 'disabled',
+            };
+        case 'cpc-464':
+        case 'cpc-6128':
+            return {
+                cap32_floppy_sound: enabled ? 'enabled' : 'disabled',
+            };
+        default:
+            return {};
+    }
+}
+
+function defaultCoreOptions(exhibit, driveAudio = true) {
     // Maxed era-correct hardware configurations & expansion cards per system
+    const mediaAudio = driveAudioOptions(exhibit, driveAudio);
     switch (exhibit.id) {
         case 'pet-4032':
             return {
                 vice_pet_model: '4032',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
+                ...mediaAudio,
             };
         case 'vic20':
             return {
                 vice_vic20_memory_expansions: '35kB',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
+                ...mediaAudio,
             };
         case 'c64':
             return {
@@ -53,12 +82,14 @@ function defaultCoreOptions(exhibit) {
                 vice_drive_true_emulation: 'enabled',
                 vice_sid_engine: 'ReSID',
                 vice_sid_model: '6581',
+                ...mediaAudio,
             };
         case 'plus4':
             return {
                 vice_plus4_model: 'PLUS4 PAL',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
+                ...mediaAudio,
             };
         case 'c128':
             return {
@@ -68,12 +99,14 @@ function defaultCoreOptions(exhibit) {
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
                 vice_sid_engine: 'ReSID',
+                ...mediaAudio,
             };
         case 'zx-spectrum-48':
             return {
                 fuse_machine: 'Spectrum 48K',
                 fuse_fast_load: 'enabled',
                 fuse_ay_stereo_separation: 'abc',
+                ...mediaAudio,
             };
         case 'zx-spectrum-128':
             return {
@@ -81,6 +114,7 @@ function defaultCoreOptions(exhibit) {
                 fuse_fast_load: 'enabled',
                 fuse_ay_stereo_separation: 'abc',
                 fuse_turbosound: 'enabled',
+                ...mediaAudio,
             };
         case 'cpc-464':
             return {
@@ -88,7 +122,7 @@ function defaultCoreOptions(exhibit) {
                 cap32_ram: '128',
                 cap32_autorun: 'enabled',
                 cap32_gfx_colors: '24bit',
-                cap32_floppy_sound: 'enabled',
+                ...mediaAudio,
             };
         case 'cpc-6128':
             return {
@@ -96,7 +130,7 @@ function defaultCoreOptions(exhibit) {
                 cap32_ram: '576',
                 cap32_autorun: 'enabled',
                 cap32_gfx_colors: '24bit',
-                cap32_floppy_sound: 'enabled',
+                ...mediaAudio,
             };
         case 'atari-800xl':
             return {
@@ -118,7 +152,7 @@ function defaultCoreOptions(exhibit) {
     }
 }
 
-export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity }) {
+export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity, driveAudio = true }) {
     const coreName = exhibit.core;
     const moduleUrl = runtimeUrl(`/runtime/cores/${coreName}.js`);
     const audio = createAudioSink();
@@ -218,7 +252,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             await loadSystemRoms(mod.FS);
 
             const setOpt = mod.cwrap('host_set_option', null, ['string', 'string']);
-            for (const [k, v] of Object.entries(defaultCoreOptions(exhibit))) {
+            for (const [k, v] of Object.entries(defaultCoreOptions(exhibit, driveAudio))) {
                 setOpt(k, v);
             }
 
@@ -243,6 +277,9 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
                 mod.FS.writeFile(dummy, new Uint8Array(0));
                 loadFn(dummy);
             }
+            // Run one frame synchronously so cores with lazy init (e.g. VICE libco threads)
+            // are fully initialized before any immediate mountMedia() / swap call.
+            mod._host_run_frame();
             fps = mod._host_get_fps() || 50;
             audio.unlock(mod._host_get_sample_rate() || 44100);
             running = true;
@@ -255,13 +292,18 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             if (!mod) return;
             mod.ccall('host_set_option', null, ['string', 'string'], [key, String(value)]);
         },
+        setDriveAudioEnabled(enabled) {
+            if (!mod) return;
+            for (const [k, v] of Object.entries(driveAudioOptions(exhibit, Boolean(enabled)))) {
+                mod.ccall('host_set_option', null, ['string', 'string'], [k, String(v)]);
+            }
+        },
         async mountMedia(slotId, bytes, filename, { autostart = false } = {}) {
             if (!mod) return;
             const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
             const path = `/content/${slotId}_${safeName}`;
             mod.FS.writeFile(path, bytes);
             mountedPaths.set(slotId, path);
-            onDriveActivity?.(slotId, true);
             if (autostart) {
                 const load = mod.cwrap('host_load_game', 'number', ['string']);
                 load(path);
@@ -269,7 +311,6 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
                 const swap = mod.cwrap('host_swap_disk', 'number', ['string']);
                 swap(path);
             }
-            setTimeout(() => onDriveActivity?.(slotId, false), 500);
         },
         async extractText() {
             if (!mod) return null;

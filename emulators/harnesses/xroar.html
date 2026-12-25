@@ -23,10 +23,16 @@
   function ui_set_html() {}
   function ui_set_value() {}
   function ui_update_ccr() {}
-  function ui_update_disk_info() {}
+  function ui_update_disk_info() {
+    try { window.parent.postMessage({ type: 'infinite8bit:io', kind: 'floppy', active: true }, '*'); } catch (e) {}
+  }
   function ui_update_hd_filename() {}
   function ui_update_tape_input_filename() {}
-  function ui_update_tape_playing() {}
+  function ui_update_tape_playing(playing) {
+    if (playing) {
+      try { window.parent.postMessage({ type: 'infinite8bit:io', kind: 'cassette', active: true }, '*'); } catch (e) {}
+    }
+  }
 
   const params = new URLSearchParams(location.search);
   const machine = params.get('machine') || 'dragon64';

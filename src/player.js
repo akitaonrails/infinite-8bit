@@ -209,7 +209,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                         <label class="inline-check"><input type="checkbox" name="curvature" ${prefs.curvature !== false ? 'checked' : ''}> CRT screen curvature</label>
                         <label class="inline-check"><input type="checkbox" name="scanlines" ${prefs.scanlines !== false ? 'checked' : ''}> Scanlines &amp; shadow mask</label>
                         <label class="inline-check"><input type="checkbox" name="muted" ${prefs.muted ? 'checked' : ''}> Mute computer audio</label>
-                        <label class="inline-check"><input type="checkbox" name="driveAudio" ${prefs.driveAudio !== false ? 'checked' : ''}> Floppy &amp; cassette mechanical sounds</label>
+                        <label class="inline-check"><input type="checkbox" name="driveAudio" ${prefs.driveAudio !== false ? 'checked' : ''}> Drive, cassette &amp; cartridge mechanical sounds</label>
                         <div class="media-buttons">
                             <button type="button" class="button small" data-monitor="clear-states">Clear saved states</button>
                             <button type="submit" class="button small primary">Close</button>
@@ -384,7 +384,26 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         scaling: prefs.scaling || 'sharp',
     });
     const foley = createDriveAudio();
-    foley.setEnabled({ floppy: prefs.driveAudio !== false, cassette: prefs.driveAudio !== false, power: true });
+    const initialDriveAudio = prefs.driveAudio !== false;
+    foley.setEnabled({
+        floppy: initialDriveAudio,
+        cassette: initialDriveAudio,
+        cartridge: initialDriveAudio,
+        power: true,
+    });
+    const floppyVariant = ['cpc-464', 'cpc-6128', 'zx-spectrum-128', 'oric-atmos', 'msx1', 'msx2'].includes(exhibit.id) ? '35' : '525';
+
+    function playMediaInsert(slot) {
+        if (slot?.kind === 'cartridge') foley.cartridgeInsert();
+        else if (slot?.kind === 'cassette') foley.cassetteInsert();
+        else foley.floppyInsert(floppyVariant);
+    }
+
+    function playMediaEject(slot) {
+        if (slot?.kind === 'cartridge') foley.cartridgeEject();
+        else if (slot?.kind === 'cassette') foley.cassetteEject();
+        else foley.floppyEject(floppyVariant);
+    }
 
     let driver = null;
     let powered = false;
@@ -435,10 +454,18 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     }
 
     async function mountIntoSlot(slotId, bytes, filename, opts = {}) {
-        if (!powered) await powerOn();
         const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId) || exhibit.mediaSlots?.[0];
-        if (slot?.kind === 'cassette') foley.cassetteClick();
-        else foley.floppySeek();
+        if (!powered && opts.autostart && exhibit.driver === 'libretro') {
+            playMediaInsert(slot);
+            await powerOn({ slot: slotId, bytes, filename });
+            if (!powered) return;
+            updateSlotLabel(slotId, filename);
+            say(`Mounted & booting ${filename} in ${slot?.label || slotId}…`);
+            return;
+        }
+        if (!powered) await powerOn();
+        if (!powered) return;
+        playMediaInsert(slot);
         await driver.mountMedia(slotId, bytes, filename, opts);
         updateSlotLabel(slotId, filename);
         say(opts.autostart
@@ -446,17 +473,24 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             : `Mounted ${filename} in ${slot?.label || slotId}.`);
     }
 
+    async function ejectFromSlot(slotId) {
+        const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId);
+        playMediaEject(slot);
+        await driver?.ejectMedia(slotId);
+        updateSlotLabel(slotId, '');
+    }
+
     const floppyMgr = hasFloppy ? attachPersonalMedia(root, exhibit, 'floppy', {
         mountSlot: mountIntoSlot,
         readSlot: slotId => driver?.readMedia(slotId),
-        ejectSlot: async slotId => { await driver?.ejectMedia(slotId); updateSlotLabel(slotId, ''); },
+        ejectSlot: ejectFromSlot,
         isRunning: () => powered,
     }) : null;
 
     const cassetteMgr = hasCassette ? attachPersonalMedia(root, exhibit, 'cassette', {
         mountSlot: mountIntoSlot,
         readSlot: slotId => driver?.readMedia(slotId),
-        ejectSlot: async slotId => { await driver?.ejectMedia(slotId); updateSlotLabel(slotId, ''); },
+        ejectSlot: ejectFromSlot,
         isRunning: () => powered,
     }) : null;
 
@@ -464,21 +498,26 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         if (powered) return;
         clearTimeout(guideTimer);
         if (guideDialog?.open) guideDialog.close();
-        foley.powerSwitch();
+        foley.powerSwitch(true);
         for (const btn of powerButtons) btn.disabled = true;
         try {
             const useCanvas = exhibit.driver === 'libretro';
             canvas.hidden = !useCanvas;
             coreHost.hidden = useCanvas;
+            const livePrefs = loadMonitorPrefs();
+            const driveAudioOn = livePrefs.driveAudio !== false;
             driver = await createEmulatorDriver(exhibit, {
                 container: coreHost,
+                driveAudio: driveAudioOn,
                 onFrame(rgba, w, h) { crt.presentRgba(rgba, w, h); },
                 onStatus: say,
-                onDriveActivity(slotId, active) {
+                onDriveActivity(kindOrSlot, active) {
                     if (!active) return;
-                    const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId);
-                    if (slot?.kind === 'cassette') foley.cassetteClick();
-                    else foley.floppySeek();
+                    if (kindOrSlot === 'cassette') { foley.cassetteIO(); return; }
+                    if (kindOrSlot === 'floppy') { foley.floppyIO(); return; }
+                    const slot = (exhibit.mediaSlots || []).find(s => s.id === kindOrSlot);
+                    if (slot?.kind === 'cassette') foley.cassetteIO();
+                    else if (slot?.kind === 'floppy') foley.floppyIO();
                 },
             });
             await driver.start(initialMedia);
@@ -506,7 +545,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
 
     async function powerOff() {
         if (!powered) return;
-        foley.powerSwitch();
+        foley.powerSwitch(false);
         await floppyMgr?.saveMounted();
         await cassetteMgr?.saveMounted();
         keyboard.paster.cancel();
@@ -648,8 +687,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     }
     for (const btn of root.querySelectorAll('[data-slot-eject]')) {
         btn.addEventListener('click', async () => {
-            await driver?.ejectMedia(btn.dataset.slotEject);
-            updateSlotLabel(btn.dataset.slotEject, '');
+            await ejectFromSlot(btn.dataset.slotEject);
             say('Media ejected.');
         });
     }
@@ -771,7 +809,13 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             scaling: nextPrefs.scaling,
         });
         driver?.setMuted(nextPrefs.muted);
-        foley.setEnabled({ floppy: nextPrefs.driveAudio, cassette: nextPrefs.driveAudio, power: true });
+        driver?.setDriveAudioEnabled?.(nextPrefs.driveAudio);
+        foley.setEnabled({
+            floppy: nextPrefs.driveAudio,
+            cassette: nextPrefs.driveAudio,
+            cartridge: nextPrefs.driveAudio,
+            power: true,
+        });
     });
 
     // Curated & Personal ROM Cartridges drawer (prioritized before Floppies & Cassettes)

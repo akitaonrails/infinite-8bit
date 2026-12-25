@@ -8,11 +8,12 @@
 
 import { runtimeUrl } from '../media-url.js';
 
-export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity }) {
+export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity, driveAudio = true }) {
     const isMaster = exhibit.id === 'bbc-master';
     const isMsx2 = exhibit.id === 'msx2';
+    const jsbeebNoise = driveAudio === false ? '&noseek=1' : '';
     const corePath = {
-        jsbeeb: `/runtime/cores/jsbeeb/index.html?model=${encodeURIComponent(exhibit.defaultModel || 'B-DFS1.2')}&coProcessor=true&music5000=true${isMaster ? '' : '&hasSpeech=true'}&embed=1`,
+        jsbeeb: `/runtime/cores/jsbeeb/index.html?model=${encodeURIComponent(exhibit.defaultModel || 'B-DFS1.2')}&coProcessor=true&music5000=true${isMaster ? '' : '&hasSpeech=true'}${jsbeebNoise}&embed=1`,
         webmsx: `/runtime/cores/webmsx/index.html?machine=${isMsx2 ? 'MSX2PE' : 'MSX1E'}`,
         apple2: '/runtime/cores/apple2/index.html?appmode=embed&theme=dark',
         xroar: '/runtime/cores/xroar/index.html?machine=dragon64&cart=dragondos',
@@ -22,6 +23,15 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
 
     let iframe = null;
     const mounted = new Map();
+
+    function onWindowMessage(ev) {
+        if (!iframe || ev.source !== iframe.contentWindow) return;
+        const msg = ev.data || {};
+        if (msg.type === 'infinite8bit:io' && msg.kind) {
+            onDriveActivity?.(msg.kind, Boolean(msg.active));
+        }
+    }
+    window.addEventListener('message', onWindowMessage);
 
     return {
         kind: exhibit.driver,
@@ -45,13 +55,11 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         },
         async mountMedia(slotId, bytes, filename, opts = {}) {
             mounted.set(slotId, new Uint8Array(bytes));
-            onDriveActivity?.(slotId, true);
             iframe?.contentWindow?.postMessage(
                 { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart) },
                 '*',
                 [bytes.slice().buffer],
             );
-            setTimeout(() => onDriveActivity?.(slotId, false), 450);
         },
         ...(exhibit.driver === 'webmsx' ? {
             typeText(text) {
@@ -79,10 +87,14 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         setMuted(muted) {
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:mute', muted }, '*');
         },
+        setDriveAudioEnabled(enabled) {
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:driveAudio', enabled: Boolean(enabled) }, '*');
+        },
         reset() {
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:reset' }, '*');
         },
         destroy() {
+            window.removeEventListener('message', onWindowMessage);
             if (iframe) {
                 iframe.src = 'about:blank';
                 iframe.remove();
