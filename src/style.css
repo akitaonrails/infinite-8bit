@@ -217,8 +217,9 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 5px rgb(0 0 0 / .45);
 }
 .power-switch:hover:not(:disabled) { background: linear-gradient(180deg, #52473a 0%, #30281f 100%); }
-.power { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #4f2018; box-shadow: inset 0 1px 2px rgb(0 0 0 / .7); }
+.power { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #8f3524; box-shadow: inset 0 1px 2px rgb(0 0 0 / .7), 0 0 5px rgb(255 90 50 / .45); }
 .power.lit { background: #5dff4a; box-shadow: 0 0 8px #5dff4a, inset 0 1px 1px #d7ffcf; }
+.power-switch[aria-pressed="false"] { border-color: #a68c55; }
 .joy-badge { font: 15px/1 VT323, monospace; padding: 4px 8px; border-radius: 3px; background: linear-gradient(180deg, #dcd0ae 0%, #c6b58b 100%); border: 1px solid #8c7b56; color: #2b2116; box-shadow: inset 0 1px 2px rgb(0 0 0 / .16); }
 .inline-check { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; white-space: nowrap; }
 

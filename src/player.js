@@ -125,8 +125,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                         <div class="screen-overlay" data-screen-overlay>
                             <h2>${escape(exhibit.name)}</h2>
                             <p>${escape(exhibit.machine)}</p>
-                            <button type="button" class="button primary" data-action="power">Power On</button>
-                            <p class="overlay-hint" data-overlay-hint>Drop a disk, tape, or cartridge image anywhere on the CRT.</p>
+                            <p class="overlay-hint" data-overlay-hint>Press <strong>POWER</strong> on the monitor bezel below to boot — or drop a disk, tape, or cartridge anywhere on the CRT.</p>
                         </div>
                     </div>
                 </div>
@@ -429,7 +428,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         clearTimeout(guideTimer);
         if (guideDialog?.open) guideDialog.close();
         foley.powerSwitch();
-        overlay.querySelector('[data-action=power]').disabled = true;
+        for (const btn of powerButtons) btn.disabled = true;
         try {
             const useCanvas = exhibit.driver === 'libretro';
             canvas.hidden = !useCanvas;
@@ -450,6 +449,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             powered = true;
             overlay.hidden = true;
             for (const btn of powerButtons) {
+                btn.disabled = false;
                 btn.setAttribute('aria-pressed', 'true');
                 btn.querySelector('.power')?.classList.add('lit');
             }
@@ -461,7 +461,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             cassetteMgr?.refresh();
             screenBox.focus({ preventScroll: true });
         } catch (err) {
-            overlay.querySelector('[data-action=power]').disabled = false;
+            for (const btn of powerButtons) btn.disabled = false;
             say(err.message || String(err));
             overlay.querySelector('[data-overlay-hint]').textContent = err.message || String(err);
         }
@@ -479,8 +479,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         driver = null;
         powered = false;
         overlay.hidden = false;
-        overlay.querySelector('[data-action=power]').disabled = false;
         for (const btn of powerButtons) {
+            btn.disabled = false;
             btn.setAttribute('aria-pressed', 'false');
             btn.querySelector('.power')?.classList.remove('lit');
         }
