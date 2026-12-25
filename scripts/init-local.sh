@@ -63,10 +63,14 @@ if [[ ! -f "$config_file" ]]; then
 # Infinite 8-Bit local configuration (outside Git).
 # Uncomment and customize for S3 / CloudFront / Homelab deployment.
 #
-# INFINITE_8BIT_BUCKET=infinite8bit
+# INFINITE_8BIT_BUCKET=your-s3-bucket
 # INFINITE_8BIT_REGION=us-east-2
 # INFINITE_8BIT_ASSET_BASE_URL=https://example.cloudfront.net/site/release-1/
 # INFINITE_8BIT_PORT=3129
+# INFINITE_8BIT_HOMELAB_HOST=admin@docker-host
+# INFINITE_8BIT_HOMELAB_DATA=/var/mnt/storage/infinite-8bit
+# INFINITE_8BIT_HOMELAB_BIND=127.0.0.1
+# INFINITE_8BIT_HOMELAB_ORIGIN=https://infinite8bit.example.com
 ENV
     echo "Created $config_file"
 fi

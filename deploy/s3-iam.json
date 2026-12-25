@@ -2,25 +2,29 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "Infinite8BitBucketMeta",
+      "Sid": "CheckInfinite8BitBucket",
       "Effect": "Allow",
       "Action": [
-        "s3:ListBucket",
         "s3:GetBucketLocation",
-        "s3:GetBucketPublicAccessBlock"
+        "s3:GetBucketPublicAccessBlock",
+        "s3:ListBucket",
+        "s3:ListBucketMultipartUploads"
       ],
-      "Resource": "arn:aws:s3:::infinite8bit"
+      "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME"
     },
     {
-      "Sid": "Infinite8BitObjects",
+      "Sid": "UploadAndVerifyInfinite8BitObjects",
       "Effect": "Allow",
       "Action": [
-        "s3:GetObject",
-        "s3:PutObject",
         "s3:AbortMultipartUpload",
-        "s3:ListMultipartUploadParts"
+        "s3:GetObject",
+        "s3:ListMultipartUploadParts",
+        "s3:PutObject"
       ],
-      "Resource": "arn:aws:s3:::infinite8bit/*"
+      "Resource": [
+        "arn:aws:s3:::YOUR-BUCKET-NAME/nas/*",
+        "arn:aws:s3:::YOUR-BUCKET-NAME/site/*"
+      ]
     }
   ]
 }

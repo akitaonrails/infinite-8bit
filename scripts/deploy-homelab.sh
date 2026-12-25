@@ -5,18 +5,29 @@ source "$(dirname "$0")/paths.sh"
 
 usage() {
     cat <<'HELP'
-Usage: scripts/deploy-homelab.sh SSH_HOST REMOTE_DATA_DIR [BIND_ADDR] [PUBLIC_ORIGIN]
+Usage: scripts/deploy-homelab.sh [SSH_HOST REMOTE_DATA_DIR [BIND_ADDR] [PUBLIC_ORIGIN]]
+
+When arguments are omitted, defaults are read from ~/.config/infinite-8bit/config.env:
+  INFINITE_8BIT_HOMELAB_HOST    SSH target (e.g. admin@docker-host)
+  INFINITE_8BIT_HOMELAB_DATA    Remote data root containing media/ and runtime/
+  INFINITE_8BIT_HOMELAB_BIND    Bind IP on Docker host (default: 127.0.0.1)
+  INFINITE_8BIT_HOMELAB_ORIGIN  Optional public HTTPS origin to probe /healthz
 
 Example:
   scripts/deploy-homelab.sh admin@docker-host /var/mnt/storage/infinite-8bit 127.0.0.1
 HELP
 }
 
-[[ $# -ge 2 && $# -le 4 ]] || { usage >&2; exit 2; }
-host=$1
-remote_data=$2
-bind_addr=${3:-127.0.0.1}
-origin=${4:-}
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+host=${1:-${INFINITE_8BIT_HOMELAB_HOST:-}}
+remote_data=${2:-${INFINITE_8BIT_HOMELAB_DATA:-}}
+bind_addr=${3:-${INFINITE_8BIT_HOMELAB_BIND:-127.0.0.1}}
+origin=${4:-${INFINITE_8BIT_HOMELAB_ORIGIN:-}}
+[[ -n "$host" && -n "$remote_data" ]] || { usage >&2; exit 2; }
 port=${INFINITE_8BIT_PORT:-3129}
 root=$(cd "$(dirname "$0")/.." && pwd)
 rev=$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo "local")
