@@ -50,7 +50,7 @@ function layout(content, current = '') {
 
 function renderTimelinePage() {
     document.title = 'Infinite 8-Bit — The classic 8-bit microcomputer archive';
-    app.innerHTML = `<div class="timeline-page">
+    app.innerHTML = `<div class="timeline timeline-page">
         <header class="timeline-top">
             <a class="brand" href="/">${mark}<span>Infinite 8-Bit</span></a>
             <div class="timeline-views" role="group" aria-label="View mode">
@@ -97,12 +97,14 @@ function renderTimelinePage() {
         attachTimeline(app.querySelector('.timeline-page'), enriched, {
             start: 'c64',
             details(exhibit) {
+                const docs = (exhibit.documentaries || []).slice(0, 3);
                 return `<p>${escape(exhibit.description)}</p>
                     <dl class="detail-meta">
                         <div><dt>Region</dt><dd>${escape(exhibit.region)}</dd></div>
                         <div><dt>Core</dt><dd>${escape(exhibit.core)}</dd></div>
                         <div><dt>Media</dt><dd>${exhibit.mediaSlots.map(s => s.kind).join(' · ')}</dd></div>
-                    </dl>`;
+                    </dl>
+                    ${docs.length ? `<div class="timeline-docs"><strong>Documentaries — The 8-Bit Guy</strong>${docs.map(d => `<a href="${escape(d.url)}" target="_blank" rel="noopener noreferrer">${d.kind === 'playlist' ? '☰' : '▶'} ${escape(d.title)} ↗</a>`).join('')}</div>` : ''}`;
             },
         });
     });

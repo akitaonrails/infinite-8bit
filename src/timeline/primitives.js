@@ -91,6 +91,48 @@ export function addRoundedBox(parent, [width, height, depth], radius, meshMateri
     return addMesh(parent, geometry, meshMaterial, x, y, z);
 }
 
+// Extrudes a 2D side profile (`points` as [z, y] pairs, -z rear, +z front, y=0 desk) across `width` along X.
+export function addProfile(parent, width, points, meshMaterial, x = 0, y = 0, z = 0, bevel = 0.03) {
+    const key = `profile ${width} ${bevel} ${points.map(p => p.join(',')).join(';')}`;
+    const geometry = sharedGeometry(key, () => {
+        const b = Math.min(bevel, width / 6);
+        const shape = new THREE.Shape();
+        // Shape coords: sx = -z so that after rotateY(PI/2), local +x maps to world -z,
+        // wait: rotateY(Math.PI / 2) sends (sx, sy, sz) -> (sz, sy, -sx).
+        // So setting sx = -pz gives world z = -(-pz) = +pz!
+        shape.moveTo(-points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) {
+            shape.lineTo(-points[i][0], points[i][1]);
+        }
+        shape.closePath();
+        const innerW = Math.max(0.05, width - 2 * b);
+        const geo = new THREE.ExtrudeGeometry(shape, {
+            depth: innerW,
+            bevelEnabled: b > 0,
+            bevelSize: b,
+            bevelThickness: b,
+            bevelSegments: 2,
+            curveSegments: 4,
+        });
+        geo.translate(0, 0, -innerW / 2);
+        geo.rotateY(Math.PI / 2);
+        geo.computeVertexNormals();
+        return geo;
+    });
+    return addMesh(parent, geometry, meshMaterial, x, y, z);
+}
+
+// Returns the surface height y and forward tilt angle (radians around X) along a sloped segment from (zBack, yBack) to (zFront, yFront).
+export function slopeAt(zBack, yBack, zFront, yFront, zSample) {
+    const dz = zFront - zBack;
+    const dy = yFront - yBack;
+    const t = dz !== 0 ? (zSample - zBack) / dz : 0;
+    const y = yBack + dy * t;
+    // Positive rotation.x tilts the +Z front edge downward when yFront < yBack
+    const tilt = Math.atan2(yBack - yFront, dz);
+    return { y, tilt };
+}
+
 // Box whose UVs match its real size, so the grime texture keeps one scale everywhere.
 export function addBox(parent, [width, height, depth], meshMaterial, x, y, z) {
     const geometry = sharedGeometry(`box ${[width, height, depth]}`, () => {

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import catalog from '../src/catalog.json' with { type: 'json' };
 import { periods } from '../src/periods.js';
@@ -31,5 +33,7 @@ test('Every exhibit has curated software titles and valid software exhibit refer
             assert.match(doc.url, /^https:\/\/www\.youtube\.com\/(watch\?v=|playlist\?list=)/, `Invalid YouTube URL on ${ex.id}: ${doc.url}`);
             assert.ok(doc.title && doc.title.length > 3, `Empty documentary title on ${ex.id}`);
         }
+        const internalsImg = path.resolve(`public/assets/internals/${ex.id}.webp`);
+        assert.ok(fs.existsSync(internalsImg), `Missing exploded hardware diagram: ${internalsImg}`);
     }
 });

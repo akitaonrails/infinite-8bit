@@ -94,31 +94,46 @@ export function addMonitor(
 export function addKeyGrid(parent, x, y, z, {
     cols = 13,
     rows = 4,
-    width = 3.8,
-    depth = 1.15,
+    width = 3.6,
+    depth = 1.1,
     keyColor = '#3a342e',
     accentColor = null,
     accentRow = -1,
     accentCols = [],
-    keyHeight = 0.12,
+    keyHeight = 0.065,
+    tilt = 0,
+    spacebar = cols >= 8,
+    wellColor = null,
+    wellPadding = 0.06,
 } = {}) {
     const colStep = width / cols;
     const rowStep = depth / rows;
     const keyMat = material(keyColor);
     const accentMat = accentColor ? material(accentColor) : keyMat;
     const group = addGroup(parent, x, y, z);
+    if (tilt) group.rotation.x = tilt;
+
+    if (wellColor) {
+        addBox(group, [width + wellPadding * 2, 0.02, depth + wellPadding * 2], material(wellColor), 0, -0.004, 0);
+    }
+
     for (let r = 0; r < rows; r++) {
         const kz = -depth / 2 + (r + 0.5) * rowStep;
-        if (r === rows - 1) {
-            addBox(group, [colStep * 2.2, keyHeight, rowStep * 0.74], keyMat, -width / 2 + colStep * 1.1, keyHeight / 2, kz);
-            addBox(group, [colStep * 6.8, keyHeight, rowStep * 0.74], keyMat, 0, keyHeight / 2, kz);
-            addBox(group, [colStep * 2.2, keyHeight, rowStep * 0.74], keyMat, width / 2 - colStep * 1.1, keyHeight / 2, kz);
+        if (spacebar && r === rows - 1) {
+            // Strictly bounded bottom row: left modifier + centered spacebar + right modifier, all within [-width/2, +width/2]
+            const sideW = width * 0.16;
+            const gap = Math.min(colStep * 0.25, width * 0.03);
+            const spaceW = Math.max(width * 0.36, width - 2 * sideW - 4 * gap);
+            const sideOffset = width / 2 - sideW / 2 - gap * 0.5;
+            addBox(group, [sideW, keyHeight, rowStep * 0.72], keyMat, -sideOffset, keyHeight / 2, kz);
+            addBox(group, [spaceW, keyHeight, rowStep * 0.72], keyMat, 0, keyHeight / 2, kz);
+            addBox(group, [sideW, keyHeight, rowStep * 0.72], keyMat, sideOffset, keyHeight / 2, kz);
             continue;
         }
         for (let c = 0; c < cols; c++) {
             const kx = -width / 2 + (c + 0.5) * colStep;
             const useAccent = r === accentRow || accentCols.includes(c);
-            addBox(group, [colStep * 0.82, keyHeight, rowStep * 0.76], useAccent ? accentMat : keyMat, kx, keyHeight / 2, kz);
+            addBox(group, [colStep * 0.8, keyHeight, rowStep * 0.74], useAccent ? accentMat : keyMat, kx, keyHeight / 2, kz);
         }
     }
     return group;
@@ -126,34 +141,34 @@ export function addKeyGrid(parent, x, y, z, {
 
 export function addCassetteDeck(parent, x, y, z, { color = '#c9c4b8', trim = BLACK } = {}) {
     const deck = addGroup(parent, x, y, z);
-    addRoundedBox(deck, [1.55, 0.44, 2.2], 0.08, material(color), 0, 0.22, 0);
-    addBox(deck, [1.22, 0.04, 1.05], material('#1b1d22'), 0, 0.45, -0.25);
-    addBox(deck, [0.95, 0.03, 0.62], material('#3a3e48'), 0, 0.47, -0.25);
-    addCylinder(deck, 0.14, 0.04, material('#eee'), -0.26, 0.48, -0.25);
-    addCylinder(deck, 0.14, 0.04, material('#eee'), 0.26, 0.48, -0.25);
+    addRoundedBox(deck, [1.45, 0.32, 2.05], 0.06, material(color), 0, 0.16, 0);
+    addBox(deck, [1.14, 0.03, 0.96], material('#1b1d22'), 0, 0.33, -0.24);
+    addBox(deck, [0.88, 0.025, 0.56], material('#3a3e48'), 0, 0.345, -0.24);
+    addCylinder(deck, 0.12, 0.03, material('#eee'), -0.24, 0.355, -0.24);
+    addCylinder(deck, 0.12, 0.03, material('#eee'), 0.24, 0.355, -0.24);
     for (let i = 0; i < 5; i++) {
         const keyCol = i === 0 ? '#d92b2b' : trim;
-        addBox(deck, [0.2, 0.1, 0.26], material(keyCol), -0.48 + i * 0.24, 0.46, 0.78);
+        addBox(deck, [0.18, 0.075, 0.24], material(keyCol), -0.44 + i * 0.22, 0.35, 0.72);
     }
 }
 
 export function addDrive1541(parent, station, x, y, z, { color = '#b59f82', face = '#42362a' } = {}) {
     const drive = addGroup(parent, x, y, z);
-    addRoundedBox(drive, [2.1, 1.05, 3.2], 0.09, material(color), 0, 0.52, 0);
-    addBox(drive, [1.85, 0.82, 0.08], material(face), 0, 0.54, 1.59);
-    addBox(drive, [1.35, 0.08, 0.08], material(BLACK), 0, 0.62, 1.63);
-    addBox(drive, [0.32, 0.34, 0.1], material('#2a221c'), 0, 0.44, 1.65);
-    addLed(drive, station, -0.68, 0.24, 1.65, LED_GREEN);
-    addLed(drive, station, -0.44, 0.24, 1.65, LED_RED);
+    addRoundedBox(drive, [1.95, 0.84, 3.0], 0.07, material(color), 0, 0.42, 0);
+    addBox(drive, [1.74, 0.66, 0.07], material(face), 0, 0.43, 1.49);
+    addBox(drive, [1.26, 0.07, 0.07], material(BLACK), 0, 0.5, 1.53);
+    addBox(drive, [0.28, 0.28, 0.09], material('#2a221c'), 0, 0.35, 1.55);
+    addLed(drive, station, -0.64, 0.2, 1.54, LED_GREEN);
+    addLed(drive, station, -0.42, 0.2, 1.54, LED_RED);
 }
 
 export function addDiskII(parent, station, x, y, z) {
     const drive = addGroup(parent, x, y, z);
-    addRoundedBox(drive, [1.85, 0.88, 2.55], 0.06, material(BEIGE), 0, 0.44, 0);
-    addBox(drive, [1.62, 0.68, 0.07], material('#262422'), 0, 0.44, 1.27);
-    addBox(drive, [1.22, 0.07, 0.08], material('#0e0d0c'), 0, 0.48, 1.31);
-    addBox(drive, [0.46, 0.26, 0.1], material('#1a1917'), 0, 0.32, 1.32);
-    addLed(drive, station, -0.56, 0.2, 1.31, LED_RED);
+    addRoundedBox(drive, [1.72, 0.74, 2.42], 0.05, material(BEIGE), 0, 0.37, 0);
+    addBox(drive, [1.52, 0.56, 0.06], material('#262422'), 0, 0.37, 1.2);
+    addBox(drive, [1.14, 0.06, 0.07], material('#0e0d0c'), 0, 0.41, 1.24);
+    addBox(drive, [0.42, 0.22, 0.09], material('#1a1917'), 0, 0.27, 1.25);
+    addLed(drive, station, -0.52, 0.17, 1.24, LED_RED);
 }
 
 export function addFloppyStack(parent, x, y, z, { count = 5, size = 1.05, color = '#242730' } = {}) {

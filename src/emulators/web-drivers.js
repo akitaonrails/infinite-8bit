@@ -14,7 +14,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     const corePath = {
         jsbeeb: `/runtime/cores/jsbeeb/index.html?model=${encodeURIComponent(exhibit.defaultModel || 'B-DFS1.2')}&coProcessor=true&music5000=true${isMaster ? '' : '&hasSpeech=true'}&embed=1`,
         webmsx: `/runtime/cores/webmsx/index.html?machine=${isMsx2 ? 'MSX2PE' : 'MSX1E'}`,
-        apple2: '/runtime/cores/apple2/index.html?theme=classic',
+        apple2: '/runtime/cores/apple2/index.html?appmode=embed&theme=dark',
         xroar: '/runtime/cores/xroar/index.html?machine=dragon64&cart=dragondos',
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: '/runtime/cores/trs80/index.html?model=3',

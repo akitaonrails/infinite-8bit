@@ -62,6 +62,13 @@ function machineDetailsMarkup(exhibit) {
                 <p class="machine-details-desc">${escape(exhibit.description)}</p>
             </div>
         </div>
+        <figure class="internals-card" data-internals-figure>
+            <button type="button" class="internals-trigger" data-internals-open title="Click to inspect full-resolution motherboard &amp; exploded hardware view">
+                <img src="/assets/internals/${escape(exhibit.id)}.webp" alt="Exploded internal hardware and motherboard view of ${escape(exhibit.name)}" loading="lazy" onerror="this.closest('figure').hidden=true">
+                <span class="internals-badge">Inside the Hardware · Click to zoom ⤢</span>
+            </button>
+            <figcaption>Exploded cutaway view of the ${escape(exhibit.name)} chassis, motherboard, and signature 8-bit chips (${escape(exhibit.machine)}).</figcaption>
+        </figure>
         <dl class="detail-meta machine-specs">
             <div><dt>Family</dt><dd>${escape(exhibit.family)}</dd></div>
             <div><dt>Region</dt><dd>${escape(exhibit.region)}</dd></div>
@@ -101,6 +108,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         stagedBySource.get(entry.software).push(entry);
     }
 
+    const stagedCount = titles.filter(t => (stagedBySource.get(t.source)?.length || 0) > 0).length;
     const prefs = loadMonitorPrefs();
     const defaultPhosphor = exhibit.phosphor || 'color';
 
@@ -200,6 +208,14 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                         </div>
                     </form>
                 </dialog>
+                <dialog class="monitor-settings internals-lightbox" data-internals-dialog>
+                    <div class="lightbox-head">
+                        <h2>${escape(exhibit.name)} — Inside the Hardware</h2>
+                        <button type="button" class="button small primary" data-internals-close>Close</button>
+                    </div>
+                    <img src="/assets/internals/${escape(exhibit.id)}.webp" alt="Full-resolution exploded motherboard view of ${escape(exhibit.name)}">
+                    <p class="lightbox-caption">${escape(exhibit.machine)} — ${escape(exhibit.description)}</p>
+                </dialog>
             </div>
             <p class="player-status" role="status" aria-live="polite">Ready. Click Power On to boot ${escape(exhibit.name)}.</p>
             <div class="visual-keyboard-panel" data-vk-panel hidden></div>
@@ -237,7 +253,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             </details>
 
             <details class="drawer" id="drawer-software">
-                <summary>Software Library (${titles.length})</summary>
+                <summary>Software Library (${stagedCount} ready)</summary>
                 <div class="drawer-tray">
                     <div class="toolbar">
                         <div class="tabs" data-lib-tabs>
@@ -269,6 +285,12 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             }
         });
     }
+
+    // Exploded hardware internals lightbox
+    const internalsDialog = root.querySelector('[data-internals-dialog]');
+    root.querySelector('[data-internals-open]')?.addEventListener('click', () => internalsDialog?.showModal());
+    root.querySelector('[data-internals-close]')?.addEventListener('click', () => internalsDialog?.close());
+    internalsDialog?.addEventListener('click', ev => { if (ev.target === internalsDialog) internalsDialog.close(); });
 
     // Attach 3D room backdrop behind the CRT
     attachBackdrop(root.querySelector('#player'), exhibit).catch(() => {});
@@ -639,7 +661,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             if (activeCat !== 'all' && cat !== activeCat) return false;
             if (q && !`${item.name} ${item.note} ${cat}`.toLowerCase().includes(q)) return false;
             return true;
-        });
+        }).sort((a, b) => Number((stagedBySource.get(b.source)?.length || 0) > 0) - Number((stagedBySource.get(a.source)?.length || 0) > 0));
         libGrid.innerHTML = filtered.map(item => {
             const files = stagedBySource.get(item.source) || [];
             const cat = normalizeSoftwareCategory(item);
@@ -655,7 +677,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                 <div class="media-buttons">
                     ${files.length
                         ? files.map((f, i) => `<button type="button" class="button small primary" data-mount-lib="${escape(item.id)}" data-file-idx="${i}">${files.length > 1 ? `Mount Disk ${i + 1}` : `Mount &amp; Boot (${escape(item.kind)})`}</button>`).join('')
-                        : `<span class="status archive">Stage via scripts/media.py</span>`}
+                        : `<span class="status archive">Drop local ${escape(item.kind.toLowerCase())} onto CRT</span>`}
                 </div>
             </article>`;
         }).join('') || '<p class="floppy-empty">No matching titles.</p>';

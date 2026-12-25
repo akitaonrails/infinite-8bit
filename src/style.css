@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
 a { color: var(--link); text-underline-offset: .22em; }
 button, input, select, textarea { font: inherit; }
@@ -138,12 +139,13 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .leave-pc { position: fixed; z-index: 6; top: 14px; left: 16px; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 4px; background: var(--panel); color: var(--cream); font-weight: 600; text-decoration: none; border: 1px solid var(--edge); }
 .leave-pc:hover { background: var(--cream); color: var(--dark-ink); }
 
-#player { width: min(1040px, calc(100% - 28px)); margin: 62px auto 16px; position: relative; z-index: 2; }
-.crt { padding: clamp(10px, 2vw, 24px); padding-bottom: 12px; border: 1px solid #a89268; border-radius: 14px; background: #dccba0; box-shadow: inset 0 3px #efe2bf, inset 0 -5px #b8a276, 0 18px 40px rgb(0 0 0 / .45); color: var(--dark-ink); }
-.bezel { padding: 10px; border-radius: 10px; background: #26231e; box-shadow: inset 0 4px 12px rgb(0 0 0 / .7); }
+#player { width: min(880px, calc((100dvh - 196px) * 4 / 3), calc(100vw - 32px)); margin: 56px auto 10px; position: relative; z-index: 2; }
+.crt { padding: clamp(10px, 1.5vw, 18px); padding-bottom: 10px; border: 1px solid #a89268; border-radius: 14px; background: #dccba0; box-shadow: inset 0 3px #efe2bf, inset 0 -5px #b8a276, 0 18px 40px rgb(0 0 0 / .45); color: var(--dark-ink); }
+.bezel { padding: 8px; border-radius: 10px; background: #26231e; box-shadow: inset 0 4px 12px rgb(0 0 0 / .7); }
 .guest-screen { position: relative; aspect-ratio: 4 / 3; width: 100%; background: #0a0f0c; border-radius: 6px; overflow: hidden; outline: none; }
 .guest-screen.dropping { outline: 4px dashed var(--lime); outline-offset: -6px; }
-.crt-canvas, .core-host, .embedded-core-frame, .embedded-core-host { width: 100%; height: 100%; display: block; border: 0; }
+.crt-canvas, .core-host { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border: 0; }
+.embedded-core-frame, .embedded-core-host { width: 100%; height: 100%; display: block; border: 0; }
 
 .screen-overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; background: radial-gradient(circle at center, #182b1e 0%, #09100b 100%); color: #d8f8dc; }
 .screen-overlay h2 { font: 42px/1 VT323, monospace; margin: 0; color: #7dff8a; }
@@ -221,6 +223,17 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 
 .machine-details-head h2 { margin: 0 0 6px; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .machine-details-desc { margin: 0 0 12px; color: var(--ink); line-height: 1.5; max-width: 78ch; }
+.internals-card { margin: 0 0 14px; border-radius: 8px; overflow: hidden; background: #f3ecdc; border: 1px solid var(--line); }
+.internals-trigger { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #f3ecdc; cursor: zoom-in; overflow: hidden; }
+.internals-trigger img { display: block; width: 100%; max-height: 360px; object-fit: contain; transition: transform .22s ease; }
+.internals-trigger:hover img { transform: scale(1.015); }
+.internals-badge { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 4px; background: rgb(28 14 9 / .86); color: var(--cream); font: 16px/1.2 VT323, monospace; letter-spacing: .02em; }
+.internals-card figcaption { padding: 8px 12px; font-size: .82rem; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); }
+.internals-lightbox { width: min(1160px, calc(100vw - 32px)); max-height: 92dvh; padding: 16px 18px; }
+.internals-lightbox img { display: block; width: 100%; max-height: 74dvh; object-fit: contain; border-radius: 6px; background: #f3ecdc; border: 1px solid var(--line); }
+.lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.lightbox-head h2 { margin: 0; font-size: 1.15rem; }
+.lightbox-caption { margin: 10px 0 0; font-size: .86rem; color: var(--muted); }
 .machine-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 18px; padding: 12px 14px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
 .doc-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .doc-section h3 { margin: 0 0 10px; font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }

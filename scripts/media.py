@@ -257,11 +257,26 @@ def fetch_cached(url: str, cache_dir: Path, expected_sha256: str | None = None) 
     return target
 
 
+MEDIA_EXTS = {
+    ".d64", ".g64", ".d71", ".prg", ".crt", ".tap", ".t64", ".p", ".81",
+    ".tzx", ".z80", ".sna", ".dsk", ".cdt", ".voc", ".ssd", ".dsd", ".adl", ".uef",
+    ".rom", ".mx1", ".mx2", ".cas", ".vdk", ".jvc", ".ccc", ".do", ".po", ".woz", ".nib",
+    ".atr", ".xfd", ".xex", ".car", ".jv1", ".dmk", ".cmd", ".bin", ".20", ".40", ".60", ".a0",
+}
+
+
 def extract_bytes(source_path: Path, member: str | None = None) -> tuple[bytes, str]:
     if member:
         with zipfile.ZipFile(source_path, "r") as zf:
             data = zf.read(member)
             return data, Path(member).name
+    if source_path.suffix.lower() == ".zip" and zipfile.is_zipfile(source_path):
+        with zipfile.ZipFile(source_path, "r") as zf:
+            names = [n for n in zf.namelist() if not n.endswith("/") and not Path(n).name.startswith(".")]
+            preferred = [n for n in names if Path(n).suffix.lower() in MEDIA_EXTS]
+            chosen = preferred[0] if preferred else (names[0] if names else None)
+            if chosen:
+                return zf.read(chosen), Path(chosen).name
     return source_path.read_bytes(), source_path.name
 
 
