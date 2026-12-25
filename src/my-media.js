@@ -10,7 +10,18 @@ export function personalMediaDrawerMarkup(exhibit, kind) {
     const isTape = kind === 'cassette';
     const title = isTape ? 'cassette' : 'floppy';
     const placeholder = isTape ? 'My BASIC Tape' : 'My Work Disk';
-    return `<form data-personal-create="${kind}" class="floppy-create">
+    const banner = isTape ? '/assets/media-cassette.webp' : '/assets/media-floppy.webp';
+    const bannerDesc = isTape
+        ? 'Blank & personal data cassettes saved in your browser — record BASIC programs or swap tapes anytime.'
+        : 'Blank & personal formatted floppy disks saved in your browser — save files inside the machine and Save & Eject.';
+    return `<div class="media-banner ${isTape ? 'is-tape' : 'is-floppy'}">
+        <img src="${banner}" alt="Classic 8-bit ${title} media" loading="lazy">
+        <div class="media-banner-copy">
+            <h3>${isTape ? 'Personal Data Cassettes' : 'Personal Floppy Disks'}</h3>
+            <p>${bannerDesc}</p>
+        </div>
+    </div>
+    <form data-personal-create="${kind}" class="floppy-create">
         <label>${isTape ? 'Tape label' : 'Disk name'} <input name="name" maxlength="40" placeholder="${placeholder}"></label>
         <label>Format <select name="preset">${presets.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}</select></label>
         <label>Import local file (optional) <input name="files" type="file" ${isTape ? '' : 'multiple'}></label>
@@ -63,14 +74,20 @@ export function attachPersonalMedia(root, exhibit, kind, { mountSlot, readSlot, 
             const slotId = mountedToSlot.get(rec.id);
             const compatible = compatibleExts.has(rec.ext);
             const card = document.createElement('div');
-            card.className = `software-card personal-media-card ${kind === 'cassette' ? 'is-tape' : 'is-floppy'}`;
+            card.className = `software-card personal-media-card skeuo-media ${kind === 'cassette' ? 'skeuo-tape is-tape' : 'skeuo-floppy is-floppy'}`;
             const sizeKb = Math.max(1, Math.round((rec.image?.byteLength || 0) / 1024));
+            const visual = kind === 'cassette'
+                ? `<div class="tape-shell" aria-hidden="true"><span class="tape-reel"></span><span class="tape-window"></span><span class="tape-reel"></span></div>`
+                : `<div class="floppy-shell" aria-hidden="true"><span class="floppy-shutter"></span><span class="floppy-hub"></span><span class="floppy-notch"></span></div>`;
             card.innerHTML = `
-                <div class="media-card-head">
-                    <strong></strong>
-                    <span class="badge">.${rec.ext} · ${sizeKb} KB</span>
+                ${visual}
+                <div class="skeuo-label">
+                    <div class="media-card-head">
+                        <strong></strong>
+                        <span class="badge">.${rec.ext} · ${sizeKb} KB</span>
+                    </div>
+                    <p class="media-card-meta">${slotId ? `Mounted in ${slots.find(s => s.id === slotId)?.label || slotId}` : (compatible ? 'Ready to mount' : 'Created for another system format')}</p>
                 </div>
-                <p class="media-card-meta">${slotId ? `Mounted in ${slots.find(s => s.id === slotId)?.label || slotId}` : (compatible ? 'Ready to mount' : 'Created for another system format')}</p>
                 <div class="media-buttons"></div>
             `;
             card.querySelector('strong').textContent = rec.name;

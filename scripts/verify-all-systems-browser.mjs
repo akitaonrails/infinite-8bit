@@ -133,9 +133,9 @@ try {
         await cdp.send('Page.navigate', { url });
         await new Promise(r => setTimeout(r, 1400));
 
-        // Click Power On
+        // Dismiss Quick Start guide if open, then click Power On
         await cdp.send('Runtime.evaluate', {
-            expression: `document.querySelector('[data-action=power]')?.click()`,
+            expression: `document.querySelector('[data-guide-close]')?.click(); document.querySelector('[data-action=power]')?.click()`,
         });
 
         // Wait for core boot & rendering

@@ -162,8 +162,32 @@ export function translateCharacter(keyboardType, char) {
     return table[char] || table[char.toUpperCase()] || null;
 }
 
+const UTF_REPLACEMENTS = [
+    [/[\u201C\u201D\u201E\u201F\u00AB\u00BB]/g, '"'],
+    [/[\u2018\u2019\u201A\u201B\u00B4\u2032`]/g, "'"],
+    [/[\u2013\u2014\u2015\u2212\u2010\u2011]/g, '-'],
+    [/\u00D7/g, '*'],
+    [/\u00F7/g, '/'],
+    [/\u2260/g, '<>'],
+    [/\u2264/g, '<='],
+    [/\u2265/g, '>='],
+    [/\u03C0/gi, 'PI'],
+    [/\u2026/g, '...'],
+    [/\u00DF/g, 'ss'],
+    [/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' '],
+    [/[\u200B-\u200D\uFEFF]/g, ''],
+    [/\t/g, '  '],
+];
+
 export function normalizePasteText(keyboardType, rawText) {
-    const text = String(rawText ?? '').replace(/\r\n?/g, '\n');
+    let text = String(rawText ?? '').replace(/\r\n?/g, '\n');
+    for (const [pattern, replacement] of UTF_REPLACEMENTS) {
+        text = text.replace(pattern, replacement);
+    }
+    // Strip diacritics from accented Latin letters (e.g. áàâãçéêíóôõúñü -> aaaaceeiooounu)
+    text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    // Keep only printable ASCII + newline so unsupported Unicode never jams vintage key scanners
+    text = text.replace(/[^\x20-\x7E\n]/g, '');
     // Machines whose BASIC prompt is uppercase-primary
     if (['pet', 'c64', 'plus4', 'zx81', 'dragon32', 'trs80'].includes(keyboardType)) {
         return text.toUpperCase();
@@ -178,17 +202,29 @@ export function createPasteInjector(keyboardType, sendKey) {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     async function tapStep(step, charDelayMs) {
+        // 50 Hz PAL / 60 Hz NTSC 8-bit matrix scanners poll every 16-20ms; hold >= 2.5 frames so no key is dropped
+        const hasMod = Boolean(step.shift || step.sym || step.ctrl);
+        const modLead = Math.max(45, Math.floor(charDelayMs * 0.85));
+        const holdMs = Math.max(55, Math.floor(charDelayMs * 1.1));
+        const modTrail = Math.max(42, Math.floor(charDelayMs * 0.8));
+        const gapMs = Math.max(42, Math.floor(charDelayMs * 0.8));
+
         if (step.shift) sendKey('ShiftLeft', true, { symbolic: true });
         if (step.sym) sendKey('ControlRight', true, { symbolic: true });
         if (step.ctrl) sendKey('ControlLeft', true, { symbolic: true });
-        await sleep(Math.max(12, Math.floor(charDelayMs * 0.35)));
+        if (hasMod) await sleep(modLead);
+
         sendKey(step.code, true, { symbolic: true });
-        await sleep(Math.max(18, Math.floor(charDelayMs * 0.65)));
+        await sleep(holdMs);
         sendKey(step.code, false, { symbolic: true });
-        if (step.ctrl) sendKey('ControlLeft', false, { symbolic: true });
-        if (step.sym) sendKey('ControlRight', false, { symbolic: true });
-        if (step.shift) sendKey('ShiftLeft', false, { symbolic: true });
-        await sleep(Math.max(12, Math.floor(charDelayMs * 0.4)));
+
+        if (hasMod) {
+            await sleep(modTrail);
+            if (step.ctrl) sendKey('ControlLeft', false, { symbolic: true });
+            if (step.sym) sendKey('ControlRight', false, { symbolic: true });
+            if (step.shift) sendKey('ShiftLeft', false, { symbolic: true });
+        }
+        await sleep(gapMs);
     }
 
     return {

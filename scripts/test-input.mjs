@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JOY_DOWN, JOY_FIRE1, JOY_LEFT, JOY_RIGHT, JOY_UP, mapGamepadSnapshot } from '../src/input/gamepad.js';
 import { createPasteInjector, normalizePasteText, translateCharacter } from '../src/input/keyboard.js';
+import { detokenizeCommodoreBasic } from '../src/emulators/screen-copy.js';
 import { KEYBOARD_LAYOUTS } from '../src/input/keymaps/index.js';
 import catalog from '../src/catalog.json' with { type: 'json' };
 
@@ -50,9 +51,9 @@ test('Symbolic keyboard translator maps exotic vintage punctuation correctly', (
     assert.deepEqual(translateCharacter('bbc', '*'), { code: 'Quote', shift: true });
 });
 
-test('Clipboard paste normalizes line endings, uppercases BASIC-only systems, and injects keystrokes', async () => {
-    assert.equal(normalizePasteText('c64', '10 print "hi"\r\n20 run'), '10 PRINT "HI"\n20 RUN');
-    assert.equal(normalizePasteText('bbc', '10 PRINT "Hi"\r\n'), '10 PRINT "Hi"\n');
+test('Clipboard paste normalizes UTF-8 smart quotes, diacritics, math symbols, and injects keystrokes', async () => {
+    assert.equal(normalizePasteText('c64', '10 print “Olá, 世界!” — 2×3≠5\r\n20 run'), '10 PRINT "OLA, !" - 2*3<>5\n20 RUN');
+    assert.equal(normalizePasteText('bbc', '10 PRINT “Café” — π\r\n'), '10 PRINT "Cafe" - PI\n');
 
     const events = [];
     const paster = createPasteInjector('c64', (code, down) => events.push([code, down]));
@@ -62,6 +63,14 @@ test('Clipboard paste normalizes line endings, uppercases BASIC-only systems, an
     assert.ok(events.some(([c, d]) => c === 'ShiftLeft' && d === true));
     assert.ok(events.some(([c, d]) => c === 'Digit2' && d === true));
     assert.ok(events.some(([c, d]) => c === 'KeyA' && d === true));
+});
+
+test('Commodore BASIC RAM detokenizer recovers typed BASIC lines for Copy to Host Clipboard', () => {
+    const ram = new Uint8Array(4096);
+    // Line 10: PRINT "HI" at $0801 (next=$080E, line=10, token 0x99 PRINT, space, "HI", 0x00, 0x00 0x00)
+    const bytes = [0x0E, 0x08, 10, 0, 0x99, 0x20, 0x22, 0x48, 0x49, 0x22, 0x00, 0x00, 0x00];
+    ram.set(bytes, 0x0801);
+    assert.equal(detokenizeCommodoreBasic(ram, 0x0801), '10 PRINT "HI"');
 });
 
 test('Every exhibit in catalog references a defined visual keyboard layout', () => {

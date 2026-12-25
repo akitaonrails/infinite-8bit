@@ -10,6 +10,7 @@ import { createKeyboardController } from './input/keyboard.js';
 import { renderVisualKeyboard } from './input/keymaps/index.js';
 import { mediaUrl } from './media-url.js';
 import { attachPersonalMedia, personalMediaDrawerMarkup } from './my-media.js';
+import { quickGuideDialogMarkup, setGuideDismissed, shouldShowGuide } from './quick-guide.js';
 import { normalizeSoftwareCategory, softwareFor } from './software.js';
 import { clearSaveStates, download, saveStateStore } from './storage.js';
 import { attachBackdrop } from './timeline/backdrop.js';
@@ -131,21 +132,40 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                 </div>
                 <div class="crt-bottom">
                     <div class="crt-brand">
-                        <button type="button" class="power-switch" data-action="power" aria-pressed="false" title="Power On / Off">
+                        <button type="button" class="power-switch skeuo-btn" data-action="power" aria-pressed="false" data-tip="Power On / Off" title="Power On / Off">
                             <i class="power"></i><span>POWER</span>
                         </button>
-                        <button type="button" class="button small" data-action="reset" disabled>Reset</button>
-                        <button type="button" class="button small" data-action="open-paste" disabled title="Paste text or BASIC listing (Ctrl+Shift+V)">Paste BASIC</button>
-                        <button type="button" class="button small" data-action="toggle-kb" aria-pressed="false">Keyboard Map</button>
-                        <select class="kb-mode-select" data-kb-mode aria-label="Keyboard mapping mode" title="Symbolic maps modern punctuation; Positional maps raw physical keys">
-                            <option value="symbolic">Keys: Symbolic</option>
-                            <option value="positional">Keys: Positional</option>
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="reset" disabled data-tip="Reset computer" title="Reset computer" aria-label="Reset computer">
+                            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 1 2 5"/><path d="M3 4v6h6"/></svg>
+                            <span class="btn-label">Reset</span>
+                        </button>
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="open-paste" disabled data-tip="Paste UTF-8 text or BASIC program (Ctrl+Shift+V)" title="Paste text or BASIC listing (Ctrl+Shift+V)" aria-label="Paste BASIC">
+                            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="12" height="14" rx="2"/><path d="M8 2h4v3H8z"/><path d="M10 8v6m-2.5-2.5L10 14l2.5-2.5"/></svg>
+                            <span class="btn-label">Paste</span>
+                        </button>
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="copy-screen" disabled data-tip="Copy BASIC program or screen text/image to host clipboard" title="Copy BASIC program or screen text/image to host clipboard" aria-label="Copy BASIC or Screen">
+                            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/><path d="M12 14V9.5M9.8 11.5L12 9.3l2.2 2.2"/></svg>
+                            <span class="btn-label">Copy</span>
+                        </button>
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="toggle-kb" aria-pressed="false" data-tip="Toggle interactive vintage keyboard map" title="Toggle interactive vintage keyboard map" aria-label="Keyboard Map">
+                            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8h1m2 0h1m2 0h1m2 0h1M5 11h1m2 0h4m2 0h1"/></svg>
+                            <span class="btn-label">Keys</span>
+                        </button>
+                        <select class="kb-mode-select skeuo-select" data-kb-mode aria-label="Keyboard mapping mode" title="Symbolic maps modern punctuation; Positional maps raw physical keys">
+                            <option value="symbolic">Symbolic</option>
+                            <option value="positional">Positional</option>
                         </select>
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="open-guide" data-tip="Quick Start Guide: how to mount &amp; load software" title="Quick Start Guide" aria-label="Quick Start Guide">
+                            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.8 7.5a2.3 2.3 0 0 1 4.4.8c0 1.4-2.2 1.8-2.2 3.2"/><circle cx="10" cy="14.5" r=".6" fill="currentColor"/></svg>
+                        </button>
                     </div>
                     <div class="crt-controls">
                         <div class="joy-bar">${joystickControlsMarkup(exhibit)}</div>
                         <details class="crt-menu">
-                            <summary class="button small">Monitor ▾</summary>
+                            <summary class="button small skeuo-btn icon-btn" data-tip="CRT display, audio, save states &amp; fullscreen" title="Display, Audio, Save States &amp; Fullscreen">
+                                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="2"/><path d="M7 17h6M10 14v3"/></svg>
+                                <span>CRT ▾</span>
+                            </summary>
                             <div class="crt-menu-pop">
                                 <button type="button" data-monitor="settings">Display &amp; Audio…</button>
                                 <button type="button" data-monitor="save-state">Save State</button>
@@ -216,6 +236,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                     <img src="/assets/internals/${escape(exhibit.id)}.webp" alt="Full-resolution exploded motherboard view of ${escape(exhibit.name)}">
                     <p class="lightbox-caption">${escape(exhibit.machine)} — ${escape(exhibit.description)}</p>
                 </dialog>
+                ${quickGuideDialogMarkup(exhibit)}
             </div>
             <p class="player-status" role="status" aria-live="polite">Ready. Click Power On to boot ${escape(exhibit.name)}.</p>
             <div class="visual-keyboard-panel" data-vk-panel hidden></div>
@@ -275,13 +296,17 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         </div>
     </div>`;
 
-    // Keep only one bottom drawer open at a time
+    // Keep only one bottom drawer (or the floating keyboard map) open at a time
     const drawers = [...root.querySelectorAll('.drawer-dock > details.drawer')];
     for (const d of drawers) {
         d.addEventListener('toggle', () => {
             if (!d.open) return;
             for (const other of drawers) {
                 if (other !== d && other.open) other.open = false;
+            }
+            if (!vkPanel.hidden) {
+                vkPanel.hidden = true;
+                kbToggleBtn.setAttribute('aria-pressed', 'false');
             }
         });
     }
@@ -304,6 +329,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     const powerButtons = [...root.querySelectorAll('[data-action=power]')];
     const resetBtn = root.querySelector('[data-action=reset]');
     const pasteBtn = root.querySelector('[data-action=open-paste]');
+    const copyBtn = root.querySelector('[data-action=copy-screen]');
+    const guideBtn = root.querySelector('[data-action=open-guide]');
+    const guideDialog = root.querySelector('[data-guide-dialog]');
     const kbToggleBtn = root.querySelector('[data-action=toggle-kb]');
     const kbModeSelect = root.querySelector('[data-kb-mode]');
     const vkPanel = root.querySelector('[data-vk-panel]');
@@ -324,6 +352,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
 
     let driver = null;
     let powered = false;
+    let guideTimer = 0;
 
     const say = msg => { statusEl.textContent = msg; };
 
@@ -362,18 +391,23 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     function updateSlotLabel(slotId, label) {
         const el = root.querySelector(`[data-slot-name="${slotId}"]`);
         const ej = root.querySelector(`[data-slot-eject="${slotId}"]`);
-        if (el) el.textContent = label || 'Empty';
+        if (el) {
+            el.textContent = label || 'Empty';
+            el.title = label || '';
+        }
         if (ej) ej.disabled = !label || !powered;
     }
 
-    async function mountIntoSlot(slotId, bytes, filename) {
+    async function mountIntoSlot(slotId, bytes, filename, opts = {}) {
         if (!powered) await powerOn();
         const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId) || exhibit.mediaSlots?.[0];
         if (slot?.kind === 'cassette') foley.cassetteClick();
         else foley.floppySeek();
-        await driver.mountMedia(slotId, bytes, filename);
+        await driver.mountMedia(slotId, bytes, filename, opts);
         updateSlotLabel(slotId, filename);
-        say(`Mounted ${filename} in ${slot?.label || slotId}.`);
+        say(opts.autostart
+            ? `Mounted & booting ${filename} in ${slot?.label || slotId}…`
+            : `Mounted ${filename} in ${slot?.label || slotId}.`);
     }
 
     const floppyMgr = hasFloppy ? attachPersonalMedia(root, exhibit, 'floppy', {
@@ -392,6 +426,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
 
     async function powerOn(initialMedia = null) {
         if (powered) return;
+        clearTimeout(guideTimer);
+        if (guideDialog?.open) guideDialog.close();
         foley.powerSwitch();
         overlay.querySelector('[data-action=power]').disabled = true;
         try {
@@ -419,6 +455,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             }
             resetBtn.disabled = false;
             pasteBtn.disabled = false;
+            copyBtn.disabled = false;
             gamepads.start();
             floppyMgr?.refresh();
             cassetteMgr?.refresh();
@@ -449,6 +486,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         }
         resetBtn.disabled = true;
         pasteBtn.disabled = true;
+        copyBtn.disabled = true;
         floppyMgr?.refresh();
         cassetteMgr?.refresh();
         say(`${exhibit.name} powered off.`);
@@ -458,7 +496,49 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         btn.addEventListener('click', () => (powered ? powerOff() : powerOn()));
     }
     resetBtn.addEventListener('click', () => { driver?.reset(); say('Machine reset.'); });
+
+    // Quick Start tutorial popup (with "Don't show again" persistence)
+    const guideNoShow = root.querySelector('[data-guide-noshow]');
+    const guideNoShowAll = root.querySelector('[data-guide-noshow-all]');
+    function closeGuide() {
+        clearTimeout(guideTimer);
+        if (guideNoShow?.checked) setGuideDismissed(exhibit.id, true, false);
+        if (guideNoShowAll?.checked) setGuideDismissed(exhibit.id, true, true);
+        guideDialog?.close();
+    }
+    guideBtn?.addEventListener('click', () => guideDialog?.showModal());
+    root.querySelector('[data-guide-close]')?.addEventListener('click', closeGuide);
+    guideDialog?.addEventListener('click', ev => { if (ev.target === guideDialog) closeGuide(); });
+    if (shouldShowGuide(exhibit.id) && !navigator.webdriver) {
+        guideTimer = setTimeout(() => { if (!powered && guideDialog && !guideDialog.open) guideDialog.showModal(); }, 250);
+    }
+
+    // Copy BASIC program or screen text/image to host clipboard
+    copyBtn?.addEventListener('click', async () => {
+        if (!powered || !driver) return;
+        try {
+            const extracted = await driver.extractText?.();
+            if (extracted?.text) {
+                await navigator.clipboard.writeText(extracted.text);
+                say(`Copied ${extracted.kind} (${extracted.text.length} chars) to host clipboard.`);
+                return;
+            }
+            if (exhibit.driver === 'libretro' && window.ClipboardItem && navigator.clipboard?.write) {
+                const blob = await crt.capturePng();
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                say('Copied CRT screen image to host clipboard.');
+                return;
+            }
+            say('Direct RAM text extraction is supported on Commodore BASIC systems; use Monitor → Save Screenshot for bitmap screens.');
+        } catch (err) {
+            say(`Clipboard copy blocked: ${err.message || err}`);
+        }
+    });
     kbToggleBtn.addEventListener('click', () => {
+        const opening = vkPanel.hidden;
+        if (opening) {
+            for (const d of drawers) d.open = false;
+        }
         vkPanel.hidden = !vkPanel.hidden;
         kbToggleBtn.setAttribute('aria-pressed', String(!vkPanel.hidden));
     });
@@ -554,7 +634,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             } else if (cmd.special === 'plus4-office') {
                 driver.sendKey('F1', true); await new Promise(r => setTimeout(r, 60)); driver.sendKey('F1', false);
             } else if (cmd.text) {
-                await keyboard.paster.paste(cmd.text, { charDelayMs: 40 });
+                await keyboard.paster.paste(cmd.text, { charDelayMs: 55, lineDelayMs: 260 });
             }
             screenBox.focus({ preventScroll: true });
         });
@@ -705,7 +785,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const bytes = new Uint8Array(await resp.arrayBuffer());
         const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
         const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
-        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`);
+        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`, { autostart: true });
+        for (const d of drawers) d.open = false;
     });
     renderLibrary();
 

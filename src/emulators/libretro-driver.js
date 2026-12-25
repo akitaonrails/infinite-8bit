@@ -1,6 +1,7 @@
 // Standalone Libretro-WASM driver (zero RetroArch dependency).
 // Drives our minimal C/Emscripten host compiled with VICE, Fuse, Caprice32, Atari800, or EightyOne.
 import { CODE_TO_RETROK, createAudioSink } from './driver.js';
+import { extractViceText } from './screen-copy.js';
 import {
     JOY_DOWN,
     JOY_FIRE1,
@@ -254,16 +255,34 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             if (!mod) return;
             mod.ccall('host_set_option', null, ['string', 'string'], [key, String(value)]);
         },
-        async mountMedia(slotId, bytes, filename) {
+        async mountMedia(slotId, bytes, filename, { autostart = false } = {}) {
             if (!mod) return;
             const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
             const path = `/content/${slotId}_${safeName}`;
             mod.FS.writeFile(path, bytes);
             mountedPaths.set(slotId, path);
             onDriveActivity?.(slotId, true);
-            const swap = mod.cwrap('host_swap_disk', 'number', ['string']);
-            swap(path);
+            if (autostart) {
+                const load = mod.cwrap('host_load_game', 'number', ['string']);
+                load(path);
+            } else {
+                const swap = mod.cwrap('host_swap_disk', 'number', ['string']);
+                swap(path);
+            }
             setTimeout(() => onDriveActivity?.(slotId, false), 500);
+        },
+        async extractText() {
+            if (!mod) return null;
+            const size = mod._host_serialize_size();
+            if (!size) return null;
+            const ptr = mod._malloc(size);
+            try {
+                if (!mod._host_serialize(ptr, size)) return null;
+                const snap = new Uint8Array(mod.HEAPU8.subarray(ptr, ptr + size));
+                return extractViceText(exhibit.id, snap);
+            } finally {
+                mod._free(ptr);
+            }
         },
         async readMedia(slotId) {
             if (!mod) return null;
