@@ -1,0 +1,88 @@
+// Unified adapter for native web / Emscripten 8-bit emulators:
+// - jsbeeb (BBC Micro Model B & Master 128 — with 6502/65C02 Tube Co-Processor + Music 5000 + Speech!)
+// - WebMSX (MSX1 SCC + MSX2+ 4MB RAM + FM-PAC + SCC-I + Moonsound OPL4 + WebRTC NetPlay!)
+// - Apple2TS (Enhanced Apple IIe 128KB + Mockingboard Dual-AY + Dual Disk II + SmartPort!)
+// - XRoar WASM (Dragon 64 64KB + DragonDOS!)
+// - Oricutron WASM (Oric Atmos 48KB + Microdisc 3" FDD!)
+// - trs-80-emulator (TRS-80 Model III 48KB + Quad FDD + Cassette!)
+
+import { runtimeUrl } from '../media-url.js';
+
+export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity }) {
+    const isMaster = exhibit.id === 'bbc-master';
+    const isMsx2 = exhibit.id === 'msx2';
+    const corePath = {
+        jsbeeb: `/runtime/cores/jsbeeb/index.html?model=${encodeURIComponent(exhibit.defaultModel || 'B-DFS1.2')}&coProcessor=true&music5000=true${isMaster ? '' : '&hasSpeech=true'}&embed=1`,
+        webmsx: `/runtime/cores/webmsx/index.html?machine=${isMsx2 ? 'MSX2PE' : 'MSX1E'}`,
+        apple2: '/runtime/cores/apple2/index.html?theme=classic',
+        xroar: '/runtime/cores/xroar/index.html?machine=dragon64&cart=dragondos',
+        oricutron: '/runtime/cores/oricutron/index.html',
+        trs80: '/runtime/cores/trs80/index.html?model=3',
+    }[exhibit.driver];
+
+    let iframe = null;
+    const mounted = new Map();
+
+    return {
+        kind: exhibit.driver,
+        supportsSaveState: false,
+        async start() {
+            onStatus?.(`Starting ${exhibit.driver} runtime…`);
+            const probe = await fetch(runtimeUrl(corePath.split('?')[0]), { method: 'HEAD' }).catch(() => null);
+            if (!probe?.ok) {
+                throw new Error(
+                    `Runtime "${exhibit.driver}" is not staged yet. Run "emulators/build-cores.sh ${exhibit.driver}" to stage it.`,
+                );
+            }
+            iframe = document.createElement('iframe');
+            iframe.className = 'embedded-core-frame';
+            iframe.src = runtimeUrl(corePath);
+            iframe.allow = 'gamepad; autoplay';
+            iframe.title = exhibit.name;
+            container.replaceChildren(iframe);
+            await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
+            onStatus?.(`${exhibit.name} running (${exhibit.driver}).`);
+        },
+        async mountMedia(slotId, bytes, filename) {
+            mounted.set(slotId, new Uint8Array(bytes));
+            onDriveActivity?.(slotId, true);
+            iframe?.contentWindow?.postMessage(
+                { type: 'infinite8bit:mount', slotId, filename, bytes },
+                '*',
+                [bytes.slice().buffer],
+            );
+            setTimeout(() => onDriveActivity?.(slotId, false), 450);
+        },
+        async readMedia(slotId) {
+            return mounted.get(slotId) || null;
+        },
+        async ejectMedia(slotId) {
+            mounted.delete(slotId);
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:eject', slotId }, '*');
+        },
+        sendKey(code, down, meta = {}) {
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:key', code, down, key: meta.key }, '*');
+            try {
+                iframe?.contentWindow?.dispatchEvent(
+                    new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: meta.key || '', bubbles: true }),
+                );
+            } catch { /* ignore */ }
+        },
+        setJoystick(port, mask, analogX, analogY, mode) {
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:joystick', port, mask, analogX, analogY, mode }, '*');
+        },
+        setMuted(muted) {
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:mute', muted }, '*');
+        },
+        reset() {
+            iframe?.contentWindow?.postMessage({ type: 'infinite8bit:reset' }, '*');
+        },
+        destroy() {
+            if (iframe) {
+                iframe.src = 'about:blank';
+                iframe.remove();
+                iframe = null;
+            }
+        },
+    };
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dragon 32 / 64 — XRoar</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; display: grid; place-items: center; }
+  canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+<script>
+  // Required XRoar WASM UI callback stubs
+  function ui_done_initialising() {}
+  function ui_menu_add() {}
+  function ui_menu_add_str() {}
+  function ui_menu_clear() {}
+  function ui_menu_select() {}
+  function ui_menu_select_str() {}
+  function ui_set_checkbox() {}
+  function ui_set_fullscreen() {}
+  function ui_set_html() {}
+  function ui_set_value() {}
+  function ui_update_ccr() {}
+  function ui_update_disk_info() {}
+  function ui_update_hd_filename() {}
+  function ui_update_tape_input_filename() {}
+  function ui_update_tape_playing() {}
+
+  const params = new URLSearchParams(location.search);
+  const machine = params.get('machine') || 'dragon64';
+  const args = ['-machine', machine, '-no-vo-colour-killer', '-no-disk-auto-os9', '-ao-fragments', '3'];
+  if (params.get('cart')) args.push('-cart', params.get('cart'));
+
+  var wasm_load_file = null;
+  var wasm_hard_reset = null;
+  var wasm_eject_disk = null;
+  var wasm_eject_tape = null;
+  var wasm_js_set_axis = null;
+  var wasm_js_set_button = null;
+
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    arguments: args,
+    print: function () {},
+    printErr: function (msg) { console.warn('[xroar]', msg); },
+    onRuntimeInitialized: function () {
+      wasm_load_file = Module.cwrap('wasm_load_file', null, ['string', 'number', 'number']);
+      wasm_hard_reset = Module.cwrap('wasm_hard_reset', null, []);
+      wasm_eject_disk = Module.cwrap('wasm_eject_disk', null, ['number']);
+      wasm_eject_tape = Module.cwrap('wasm_eject_tape', null, []);
+      wasm_js_set_axis = Module.cwrap('wasm_js_set_axis', null, ['number', 'number']);
+      wasm_js_set_button = Module.cwrap('wasm_js_set_button', null, ['number', 'number']);
+    },
+  };
+
+  window.addEventListener('message', function (ev) {
+    const msg = ev.data || {};
+    if (msg.type === 'infinite8bit:mount' && msg.bytes && typeof FS !== 'undefined' && wasm_load_file) {
+      const safe = (msg.filename || 'media.cas').replace(/[^a-zA-Z0-9._-]/g, '_');
+      try {
+        FS.writeFile('/' + safe, new Uint8Array(msg.bytes));
+        const isDisk = /\.(vdk|dsk|jvc|dmk)$/i.test(safe);
+        wasm_load_file('/' + safe, isDisk ? 0 : 1, 0);
+      } catch (err) { console.warn('[xroar mount]', err); }
+    } else if (msg.type === 'infinite8bit:eject') {
+      if (msg.slotId === 'tape0') wasm_eject_tape && wasm_eject_tape();
+      else wasm_eject_disk && wasm_eject_disk(0);
+    } else if (msg.type === 'infinite8bit:reset') {
+      wasm_hard_reset && wasm_hard_reset();
+    } else if (msg.type === 'infinite8bit:joystick' && wasm_js_set_axis && wasm_js_set_button) {
+      wasm_js_set_axis(0, Math.round((msg.analogX || 0) * 32767));
+      wasm_js_set_axis(1, Math.round((msg.analogY || 0) * 32767));
+      wasm_js_set_button(0, (msg.mask & 16) ? 1 : 0);
+    }
+  });
+</script>
+<script async src="xroar.js"></script>
+</body>
+</html>

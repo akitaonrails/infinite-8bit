@@ -1,0 +1,9 @@
+[
+  {
+    "AllowedHeaders": ["Range", "If-Range", "Origin"],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedOrigins": ["https://infinite8bit.example.com"],
+    "ExposeHeaders": ["Content-Range", "Content-Length", "Accept-Ranges", "ETag"],
+    "MaxAgeSeconds": 86400
+  }
+]

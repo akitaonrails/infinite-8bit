@@ -1,0 +1,11 @@
+.git/
+node_modules/
+dist/
+public/media/
+public/runtime/
+emulators/build/
+emulators/src/
+.env
+.env.*
+__pycache__/
+*.pyc

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#1c0e09"/>
+  <rect x="7" y="9" width="50" height="36" rx="5" fill="#dccba0" stroke="#a89268" stroke-width="2"/>
+  <rect x="13" y="15" width="38" height="24" rx="3" fill="#102818"/>
+  <text x="17" y="31" font-family="monospace" font-size="11" font-weight="bold" fill="#5dff4a">8BIT&gt;</text>
+  <rect x="10" y="48" width="44" height="8" rx="2" fill="#23262e"/>
+  <rect x="38" y="48" width="3" height="8" fill="#e8315a"/>
+  <rect x="41" y="48" width="3" height="8" fill="#f0892f"/>
+  <rect x="44" y="48" width="3" height="8" fill="#ffd23e"/>
+  <rect x="47" y="48" width="3" height="8" fill="#17b39e"/>
+</svg>

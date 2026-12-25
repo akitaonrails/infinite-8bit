@@ -1,0 +1,48 @@
+import { Config, ModelType, RunningState, Trs80, CassettePlayer } from "trs80-emulator";
+import { CanvasScreen, WebKeyboard, WebSoundPlayer } from "trs80-emulator-web";
+import { decodeTrs80File, decodeTrs80CassetteFile } from "trs80-base";
+
+const container = document.getElementById("screen")!;
+// Maxed era-correct TRS-80 Model III: 48 KB RAM, Level II BASIC ROM, 4 floppy drives, cassette, sound
+const config = Config.makeDefault(ModelType.MODEL3);
+const screen = new CanvasScreen(640);
+container.appendChild(screen.getNode());
+
+const keyboard = new WebKeyboard();
+const cassette = new CassettePlayer();
+const soundPlayer = new WebSoundPlayer();
+const trs80 = new Trs80(config, screen, keyboard, cassette, soundPlayer);
+
+trs80.reset();
+trs80.setRunningState(RunningState.STARTED);
+
+window.addEventListener("message", ev => {
+    const msg = ev.data || {};
+    if (msg.type === "infinite8bit:mount" && msg.bytes) {
+        const bytes = new Uint8Array(msg.bytes);
+        const name = String(msg.filename || "disk.dsk");
+        try {
+            if (name.toLowerCase().endsWith(".cas") || name.toLowerCase().endsWith(".wav")) {
+                const cas = decodeTrs80CassetteFile(bytes);
+                if (cas) cassette.setCasFile(cas, 0);
+            } else {
+                const decoded = decodeTrs80File(bytes, { filename: name });
+                if (decoded.className === "FloppyDisk" || "readSector" in decoded) {
+                    trs80.loadFloppyDisk(decoded as any, 0);
+                    trs80.reset();
+                } else {
+                    trs80.runTrs80File(decoded);
+                }
+            }
+        } catch (err) {
+            console.warn("[trs80 mount]", err);
+        }
+    } else if (msg.type === "infinite8bit:eject") {
+        trs80.loadFloppyDisk(undefined, 0);
+    } else if (msg.type === "infinite8bit:reset") {
+        trs80.reset();
+    } else if (msg.type === "infinite8bit:mute") {
+        if (msg.muted) soundPlayer.mute();
+        else soundPlayer.unmute();
+    }
+});

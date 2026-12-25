@@ -1,0 +1,299 @@
+{
+  "description": "Verified archival software & games manifest for Infinite 8-Bit (downloaded via scripts/media.py into ~/.local/share/infinite-8bit/media).",
+  "items": [
+    {
+      "software": "apple2/karateka",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/a2_Karateka_1984_Broderbund_a3/Karateka_1984_Broderbund_a3.dsk",
+      "filename": "Karateka_1984_Broderbund_a3.dsk"
+    },
+    {
+      "software": "apple2/lode-runner",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/a2_Lode_Runner_1983_Broderbund_cr_Reset_Vector/Lode_Runner_1983_Broderbund_cr_Reset_Vector.do",
+      "filename": "Lode_Runner_1983_Broderbund_cr_Reset_Vector.do"
+    },
+    {
+      "software": "apple2/oregon-trail",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/OregonTrailMainframe/OREGON1975APPLE.DSK",
+      "filename": "OREGON1975APPLE.DSK"
+    },
+    {
+      "software": "apple2/prince-of-persia",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/wozaday_Prince_of_Persia/00playable.woz",
+      "filename": "00playable.woz"
+    },
+    {
+      "software": "apple2/visicalc",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/a2_VisiCalc_1984_Software_Arts/VisiCalc_1984_Software_Arts.do",
+      "filename": "VisiCalc_1984_Software_Arts.do"
+    },
+    {
+      "software": "apple2/zork1",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/a2_Zork_I_The_Great_Underground_Empire_1980_Infocom/Zork_I_The_Great_Underground_Empire_1980_Infocom.dsk",
+      "filename": "Zork_I_The_Great_Underground_Empire_1980_Infocom.dsk"
+    },
+    {
+      "software": "atari800/alley-cat",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_Alley_Cat_1983_Synapse_Software_US_k_file/Alley_Cat_1983_Synapse_Software_US_k_file.atr",
+      "filename": "Alley_Cat_1983_Synapse_Software_US_k_file.atr"
+    },
+    {
+      "software": "atari800/ballblazer",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_Ballblazer_1985_Epyx_US_Tournament_Certified/Ballblazer_1985_Epyx_US_Tournament_Certified.atr",
+      "filename": "Ballblazer_1985_Epyx_US_Tournament_Certified.atr"
+    },
+    {
+      "software": "atari800/dropzone",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_Dropzone_1984_U.S._Gold_GB_k_file/Dropzone_1984_U.S._Gold_GB_k_file.atr",
+      "filename": "Dropzone_1984_U.S._Gold_GB_k_file.atr"
+    },
+    {
+      "software": "atari800/fractalus",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_Rescue_on_Fractalus_1985_Epyx_US_t_4/Rescue_on_Fractalus_1985_Epyx_US_t_4.atr",
+      "filename": "Rescue_on_Fractalus_1985_Epyx_US_t_4.atr"
+    },
+    {
+      "software": "atari800/star-raiders",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_cart_Star_Raiders_1979_Atari_US/Star_Raiders_1979_Atari_US.rom",
+      "filename": "Star_Raiders_1979_Atari_US.rom"
+    },
+    {
+      "software": "bbc/elite",
+      "exhibit": "bbc-b",
+      "local": "bbc/elite.ssd",
+      "filename": "elite.ssd"
+    },
+    {
+      "software": "c64/boulder-dash",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/Boulder_Dash_1984_First_Star_cr_Nova/Boulder_Dash_1984_First_Star_cr_Nova.d64",
+      "filename": "Boulder_Dash_1984_First_Star_cr_Nova.d64"
+    },
+    {
+      "software": "c64/bruce-lee",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/Bruce_Lee_1984_Datasoft_h_TBC/Bruce_Lee_1984_Datasoft_h_TBC.d64",
+      "filename": "Bruce_Lee_1984_Datasoft_h_TBC.d64"
+    },
+    {
+      "software": "c64/geos20",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_Geos_Demo_v2.0_19xx_Berkeley_de/Geos_Demo_v2.0_19xx_Berkeley_de.d64",
+      "filename": "Geos_Demo_v2.0_19xx_Berkeley_de.d64"
+    },
+    {
+      "software": "c64/ik-plus",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/International_Karate_1986_System_3/International_Karate_1986_System_3.d64",
+      "filename": "International_Karate_1986_System_3.d64"
+    },
+    {
+      "software": "c64/impossible-mission",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/impossible_mission_202309/impossible_mission.d64",
+      "filename": "impossible_mission.d64"
+    },
+    {
+      "software": "c64/last-ninja",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/Last_Ninja_The_1987_System_3_Side_A/Last_Ninja_The_1987_System_3_Side_A.d64",
+      "filename": "Last_Ninja_The_1987_System_3_Side_A.d64"
+    },
+    {
+      "software": "c64/maniac-mansion",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/Maniac_Mansion_1987_Lucasfilm_de_Side_A_cr_TSK/Maniac_Mansion_1987_Lucasfilm_de_Side_A_cr_TSK.d64",
+      "filename": "Maniac_Mansion_1987_Lucasfilm_de_Side_A_cr_TSK.d64"
+    },
+    {
+      "software": "c64/mule",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_M.U.L.E._1983_Electronic_Arts/M.U.L.E._1983_Electronic_Arts.d64",
+      "filename": "M.U.L.E._1983_Electronic_Arts.d64"
+    },
+    {
+      "software": "c64/paradroid",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/Sid_Magic_Vol.1_1986-09_Paradroid/Sid_Magic_Vol.1_1986-09_Paradroid.d64",
+      "filename": "Sid_Magic_Vol.1_1986-09_Paradroid.d64"
+    },
+    {
+      "software": "c64/turrican2",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_Turrican_II_The_Final_Fight_1991_Rainbow_Arts_Side_A_t_5/Turrican_II_The_Final_Fight_1991_Rainbow_Arts_Side_A_t_5.d64",
+      "filename": "Turrican_II_The_Final_Fight_1991_Rainbow_Arts_Side_A_t_5.d64"
+    },
+    {
+      "software": "c64/wizball",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_Wizball_1987_Ocean/Wizball_1987_Ocean.d64",
+      "filename": "Wizball_1987_Ocean.d64"
+    },
+    {
+      "software": "cpc/abadia",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/amstrad_abadia_del_crimen_64/amstrad_abadia_del_crimen_64.dsk",
+      "filename": "amstrad_abadia_del_crimen_64.dsk"
+    },
+    {
+      "software": "cpc/barbarian",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Barbarian_1987_Palace_Software/Barbarian_1987_Palace_Software.dsk",
+      "filename": "Barbarian_1987_Palace_Software.dsk"
+    },
+    {
+      "software": "cpc/fruity-frank",
+      "exhibit": "cpc-464",
+      "url": "https://archive.org/download/Fruity_Frank_1984_Kuma_Computers/Fruity_Frank_1984_Kuma_Computers.dsk",
+      "filename": "Fruity_Frank_1984_Kuma_Computers.dsk"
+    },
+    {
+      "software": "cpc/gryzor",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Gryzor_1987_Ocean_Software/Gryzor_1987_Ocean_Software.dsk",
+      "filename": "Gryzor_1987_Ocean_Software.dsk"
+    },
+    {
+      "software": "cpc/harrier-attack",
+      "exhibit": "cpc-464",
+      "url": "https://archive.org/download/Harrier_Attack_1984_Durell_Software_Amsoft/Harrier_Attack_1984_Durell_Software_Amsoft.dsk",
+      "filename": "Harrier_Attack_1984_Durell_Software_Amsoft.dsk"
+    },
+    {
+      "software": "cpc/roland-ropes",
+      "exhibit": "cpc-464",
+      "url": "https://archive.org/download/Roland_on_the_Ropes_1985_Indescomp_Amsoft/Roland_on_the_Ropes_1985_Indescomp_Amsoft.dsk",
+      "filename": "Roland_on_the_Ropes_1985_Indescomp_Amsoft.dsk"
+    },
+    {
+      "software": "cpc/sorcery-plus",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Sorcery_1985_Virgin_Games_Amsoft/Sorcery_1985_Virgin_Games_Amsoft.dsk",
+      "filename": "Sorcery_1985_Virgin_Games_Amsoft.dsk"
+    },
+    {
+      "software": "msx/metal-gear",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/mg1je/MG1je.rom",
+      "filename": "MG1je.rom"
+    },
+    {
+      "software": "pet/lunar-lander",
+      "exhibit": "pet-4032",
+      "url": "https://archive.org/download/d64_petgame_lunar_lander/PET_Games_Disk_06_19xx_-.d64",
+      "filename": "PET_Games_Disk_06_19xx_-.d64"
+    },
+    {
+      "software": "pet/microchess",
+      "exhibit": "pet-4032",
+      "url": "https://archive.org/download/d64_petgame_chess_game_tg/PET_Games_Disk_04_19xx_-.d64",
+      "filename": "PET_Games_Disk_04_19xx_-.d64"
+    },
+    {
+      "software": "pet/space-invaders",
+      "exhibit": "pet-4032",
+      "url": "https://archive.org/download/Space_Invaders_19xx_-/Space_Invaders_19xx_-.prg",
+      "filename": "Space_Invaders_19xx_-.prg"
+    },
+    {
+      "software": "vic20/gridrunner",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Gridrunner_1983_Llamasoft/Gridrunner_1983_Llamasoft.d64",
+      "filename": "Gridrunner_1983_Llamasoft.d64"
+    },
+    {
+      "software": "vic20/omega-race",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/d64_Omega_Race_1982_Commodore/Omega_Race_1982_Commodore.d64",
+      "filename": "Omega_Race_1982_Commodore.d64"
+    },
+    {
+      "software": "zx/chaos",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Chaos_The_Battle_of_the_Wizards_1985_Games_Workshop/Chaos_The_Battle_of_the_Wizards_1985_Games_Workshop.z80",
+      "filename": "Chaos_The_Battle_of_the_Wizards_1985_Games_Workshop.z80"
+    },
+    {
+      "software": "zx/head-over-heels",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Head_over_Heels_1987_Ocean_a/Head_over_Heels_1987_Ocean_a.z80",
+      "filename": "Head_over_Heels_1987_Ocean_a.z80"
+    },
+    {
+      "software": "zx/jet-set-willy",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Jet_Set_Willy_1984_Software_Projects/Jet_Set_Willy_1984_Software_Projects.z80",
+      "filename": "Jet_Set_Willy_1984_Software_Projects.z80"
+    },
+    {
+      "software": "zx/knight-lore",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Knight_Lore_1984_Ultimate_Play_The_Game/Knight_Lore_1984_Ultimate_Play_The_Game.z80",
+      "filename": "Knight_Lore_1984_Ultimate_Play_The_Game.z80"
+    },
+    {
+      "software": "zx/lords-of-midnight",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Lords_of_Midnight_The_1984_Beyond_Software/Lords_of_Midnight_The_1984_Beyond_Software.z80",
+      "filename": "Lords_of_Midnight_The_1984_Beyond_Software.z80"
+    },
+    {
+      "software": "zx/manic-miner",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Manic_Miner_1983_Software_Projects/Manic_Miner_1983_Software_Projects.z80",
+      "filename": "Manic_Miner_1983_Software_Projects.z80"
+    },
+    {
+      "software": "zx/r-type",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_R_Type_1988_Electric_Dreams_Software_b/R_Type_1988_Electric_Dreams_Software_b.z80",
+      "filename": "R_Type_1988_Electric_Dreams_Software_b.z80"
+    },
+    {
+      "software": "zx/skool-daze",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Skool_Daze_1985_Microsphere_a/Skool_Daze_1985_Microsphere_a.z80",
+      "filename": "Skool_Daze_1985_Microsphere_a.z80"
+    },
+    {
+      "software": "zx/tasword",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Tasword_2_Tutor_1983_Tasman_Software_a/Tasword_2_Tutor_1983_Tasman_Software_a.z80",
+      "filename": "Tasword_2_Tutor_1983_Tasman_Software_a.z80"
+    },
+    {
+      "software": "zx81/1k-chess",
+      "exhibit": "zx81",
+      "url": "https://archive.org/download/ZX-Chess_II_1981_Artic_Computing/ZX-Chess_II_1981_Artic_Computing.p",
+      "filename": "ZX-Chess_II_1981_Artic_Computing.p"
+    },
+    {
+      "software": "zx81/3d-monster-maze",
+      "exhibit": "zx81",
+      "url": "https://archive.org/download/3D_Monster_Maze_19xx_J.K._Greye_Software/3D_Monster_Maze_19xx_J.K._Greye_Software.p",
+      "filename": "3D_Monster_Maze_19xx_J.K._Greye_Software.p"
+    },
+    {
+      "software": "zx81/flight-sim",
+      "exhibit": "zx81",
+      "url": "https://archive.org/download/Flight_Simulation_1981_Psion_Software_16K/Flight_Simulation_1981_Psion_Software_16K.p",
+      "filename": "Flight_Simulation_1981_Psion_Software_16K.p"
+    },
+    {
+      "software": "zx81/mazogs",
+      "exhibit": "zx81",
+      "url": "https://archive.org/download/Mazogs_1981_Bug-Byte_Software/Mazogs_1981_Bug-Byte_Software.p",
+      "filename": "Mazogs_1981_Bug-Byte_Software.p"
+    }
+  ]
+}

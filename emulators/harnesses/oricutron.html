@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oric Atmos — Oricutron</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; display: grid; place-items: center; }
+  canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+<script>
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    arguments: ['-m', 'atmos', '-d', 'microdisc'],
+    print: function () {},
+    printErr: function (msg) { console.warn('[oricutron]', msg); },
+  };
+  window.addEventListener('message', function (ev) {
+    var msg = ev.data || {};
+    if (msg.type === 'infinite8bit:mount' && msg.bytes && typeof FS !== 'undefined') {
+      var safe = (msg.filename || 'media.tap').replace(/[^a-zA-Z0-9._-]/g, '_');
+      try {
+        var dir = safe.toLowerCase().endsWith('.dsk') ? '/disks' : '/tapes';
+        try { FS.mkdir(dir); } catch (e) {}
+        FS.writeFile(dir + '/' + safe, new Uint8Array(msg.bytes));
+      } catch (err) { console.warn('[oricutron mount]', err); }
+    } else if (msg.type === 'infinite8bit:reset') {
+      location.reload();
+    }
+  });
+</script>
+<script async src="Oricutron.js"></script>
+</body>
+</html>

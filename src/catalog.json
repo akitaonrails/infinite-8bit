@@ -1,0 +1,563 @@
+[
+  {
+    "id": "pet-4032",
+    "year": 1977,
+    "name": "Commodore PET 2001 / 4032",
+    "family": "Commodore",
+    "region": "North America / Europe",
+    "machine": "MOS 6502 · 32 KB · IEEE-488 Disk · Green CRT",
+    "phosphor": "green",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "vice_xpet",
+    "defaultModel": "4032",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Drive 8 (Floppy)", "kind": "floppy", "formats": ["d64", "prg"] },
+      { "id": "tape0", "label": "Datasette", "kind": "cassette", "formats": ["tap", "t64", "prg"] }
+    ],
+    "keyboard": "pet",
+    "joystick": { "type": "keyboard", "ports": 0, "presets": ["arrows-space", "wasd-space"] },
+    "quickCommands": [
+      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n" },
+      { "label": "Load Disk", "text": "LOAD \"*\",8\nRUN\n" },
+      { "label": "Load Tape", "text": "LOAD\n" }
+    ],
+    "description": "One of the 1977 Trinity that launched personal computing. An all-in-one metal wedge with a crisp green CRT and iconic PETSCII graphics keyboard.",
+    "documentaries": [
+      { "title": "Commodore History Part 1 — The PET", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=eP9y_7it3ZM" },
+      { "title": "Commodore PET Repair and Restore", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=uHbhH7ISL_Y" },
+      { "title": "Commodore History Series", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7Y6LLPlfsHKcvBCgqaudzVY" }
+    ]
+  },
+  {
+    "id": "trs80-m3",
+    "year": 1980,
+    "name": "Tandy TRS-80 Model III",
+    "family": "Tandy",
+    "region": "North America",
+    "machine": "Zilog Z80 · 48 KB · Monochrome CRT",
+    "phosphor": "bw",
+    "aspect": [4, 3],
+    "driver": "trs80",
+    "core": "trs80",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Drive :0 (5.25\")", "kind": "floppy", "formats": ["dsk", "jv1", "dmk", "cmd"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cas", "wav"] }
+    ],
+    "keyboard": "trs80",
+    "joystick": { "type": "keyboard", "ports": 0, "presets": ["arrows-space"] },
+    "quickCommands": [
+      { "label": "DIR", "text": "DIR\n" },
+      { "label": "BASIC", "text": "BASIC\n" },
+      { "label": "CLOAD", "text": "CLOAD\n" }
+    ],
+    "description": "Radio Shack's unified successor to the 1977 Model I, combining the Z80 CPU, dual 5.25-inch floppy drives, and a crisp silver-gray monochrome CRT.",
+    "documentaries": [
+      { "title": "How the Tandy Color Computer Works (Tandy / TRS-80 Lineage)", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=r2Tq8jdS6mY" },
+      { "title": "The Basics of BASIC, the Programming Language of the 1980s", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=seM9SqTsRG4" },
+      { "title": "How Old School Floppy Drives Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=EHRc-QMoUE4" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "vic20",
+    "year": 1981,
+    "name": "Commodore VIC-20",
+    "family": "Commodore",
+    "region": "Global",
+    "machine": "MOS 6502 · 35 KB Max RAM · VIC · 1541",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "vice_xvic",
+    "mediaSlots": [
+      { "id": "disk0", "label": "1541 Drive 8", "kind": "floppy", "formats": ["d64", "prg"] },
+      { "id": "tape0", "label": "Datasette", "kind": "cassette", "formats": ["tap", "t64", "prg"] },
+      { "id": "cart0", "label": "Cartridge", "kind": "cartridge", "formats": ["crt", "prg", "20", "40", "60", "a0"] }
+    ],
+    "keyboard": "c64",
+    "joystick": { "type": "db9", "ports": 1, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "Load Disk", "text": "LOAD \"*\",8,1\n" },
+      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n" },
+      { "label": "Load Tape", "text": "LOAD\n" }
+    ],
+    "description": "The first home computer to sell over one million units. Chunky colorful pixels, cartridge games, and the classic breadbin silhouette.",
+    "documentaries": [
+      { "title": "Commodore History Part 2 — The VIC-20", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=yg04GyhS3ss" },
+      { "title": "Commodore History Series", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7Y6LLPlfsHKcvBCgqaudzVY" }
+    ]
+  },
+  {
+    "id": "zx81",
+    "year": 1981,
+    "name": "Sinclair ZX81",
+    "family": "Sinclair",
+    "region": "United Kingdom / Europe",
+    "machine": "Zilog Z80A · 16 KB RAM · Zon-X AY · B&W",
+    "phosphor": "bw",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "81",
+    "mediaSlots": [
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["p", "tzx", "81"] }
+    ],
+    "keyboard": "zx81",
+    "joystick": { "type": "keyboard", "ports": 0, "presets": ["zx81-5678", "zx81-qaop"] },
+    "quickCommands": [
+      { "label": "LOAD \"\"", "text": "J\"\"\n" },
+      { "label": "RUN", "text": "R\n" }
+    ],
+    "description": "Clive Sinclair's ultra-affordable black wedge that introduced Britain and Europe to home computing via a touch-sensitive single-keystroke BASIC membrane.",
+    "documentaries": [
+      { "title": "Documentary — The Sinclair ZX80, ZX81, and Timex Sinclair 1000", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=1Jr7Q1yJOUM" },
+      { "title": "How Old School Cassette Tape Drives Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_9SM9lG47Ew" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "bbc-b",
+    "year": 1981,
+    "name": "BBC Micro Model B",
+    "family": "Acorn",
+    "region": "United Kingdom",
+    "machine": "6502 + Tube Co-Pro · Music 5000 · Speech · DFS",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "jsbeeb",
+    "core": "jsbeeb",
+    "defaultModel": "B-DFS1.2",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Drive 0 (5.25\" DFS)", "kind": "floppy", "formats": ["ssd", "dsd"] },
+      { "id": "disk1", "label": "Drive 1 (5.25\" DFS)", "kind": "floppy", "formats": ["ssd", "dsd"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["uef", "csw"] }
+    ],
+    "keyboard": "bbc",
+    "joystick": { "type": "analog", "ports": 1, "presets": ["bbc-zx-return", "analog"] },
+    "quickCommands": [
+      { "label": "*CAT", "text": "*CAT\n" },
+      { "label": "Shift+Break", "special": "bbc-autoboot" },
+      { "label": "CHAIN \"\"", "text": "CHAIN \"\"\n" }
+    ],
+    "description": "Built by Acorn for the BBC Computer Literacy Project. Famous for blazing-fast BBC BASIC, Teletext Mode 7, red function keys, and birthing Elite.",
+    "documentaries": [
+      { "title": "The Basics of BASIC, the Programming Language of the 1980s", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=seM9SqTsRG4" },
+      { "title": "How Machine Language Works", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=HWpi9n2H3kE" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "c64",
+    "year": 1982,
+    "name": "Commodore 64",
+    "family": "Commodore",
+    "region": "Global",
+    "machine": "6510 · 64 KB + 512 KB 1750 REU · ReSID · 1541",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "vice_x64sc",
+    "mediaSlots": [
+      { "id": "disk0", "label": "1541 Drive 8", "kind": "floppy", "formats": ["d64", "g64", "prg"] },
+      { "id": "tape0", "label": "Datasette", "kind": "cassette", "formats": ["tap", "t64", "prg"] },
+      { "id": "cart0", "label": "Cartridge", "kind": "cartridge", "formats": ["crt"] }
+    ],
+    "keyboard": "c64",
+    "joystick": { "type": "db9", "ports": 2, "defaultPort": 2, "swappable": true },
+    "quickCommands": [
+      { "label": "LOAD \"*\",8,1", "text": "LOAD \"*\",8,1\nRUN\n" },
+      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n" },
+      { "label": "Load Tape", "text": "LOAD\n" }
+    ],
+    "description": "The best-selling single computer model of all time. Hardware sprites, the legendary SID synthesizer chip, and an unmatched library of games and demos.",
+    "documentaries": [
+      { "title": "Commodore History Part 3 — The Commodore 64 (Complete)", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=BpXFB8ZEH30" },
+      { "title": "Commodore History Part 7 — Disk Drives", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=6QBXY8dx8ZA" },
+      { "title": "How Oldschool Graphics Worked Part 1 — Commodore & Nintendo", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=Tfh0ytz8S0k" },
+      { "title": "Commodore History Series", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7Y6LLPlfsHKcvBCgqaudzVY" }
+    ]
+  },
+  {
+    "id": "zx-spectrum-48",
+    "year": 1982,
+    "name": "Sinclair ZX Spectrum 48K",
+    "family": "Sinclair",
+    "region": "United Kingdom / Europe",
+    "machine": "Zilog Z80A · 48 KB · Rubber Keys",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "fuse",
+    "defaultModel": "48k",
+    "mediaSlots": [
+      { "id": "tape0", "label": "Cassette Deck", "kind": "cassette", "formats": ["tap", "tzx", "z80", "sna"] }
+    ],
+    "keyboard": "spectrum",
+    "joystick": { "type": "spectrum", "modes": ["kempston", "sinclair1", "sinclair2", "cursor", "qaop"], "defaultMode": "kempston" },
+    "quickCommands": [
+      { "label": "LOAD \"\"", "special": "spectrum-load" },
+      { "label": "RUN", "text": "R\n" }
+    ],
+    "description": "The beating heart of British and European bedroom coding. Unmistakable rainbow stripe, multi-legend rubber keys, and thousands of inventive cassette games.",
+    "documentaries": [
+      { "title": "Timex Sinclair 2068 — The American ZX Spectrum", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=fTKckoSj-OE" },
+      { "title": "Documentary — The Sinclair ZX80, ZX81, and Timex Sinclair 1000", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=1Jr7Q1yJOUM" },
+      { "title": "How Old School Cassette Tape Drives Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_9SM9lG47Ew" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "dragon32",
+    "year": 1982,
+    "name": "Dragon 32",
+    "family": "Dragon / CoCo",
+    "region": "Wales / United Kingdom",
+    "machine": "Motorola 6809E · 64 KB (Dragon 64) · DragonDOS",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "xroar",
+    "core": "xroar",
+    "defaultModel": "dragon32",
+    "mediaSlots": [
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cas", "wav"] },
+      { "id": "disk0", "label": "DragonDOS Drive 1", "kind": "floppy", "formats": ["vdk", "dsk", "jvc"] },
+      { "id": "cart0", "label": "Cartridge", "kind": "cartridge", "formats": ["rom", "ccc"] }
+    ],
+    "keyboard": "dragon32",
+    "joystick": { "type": "analog", "ports": 2, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "CLOAD", "text": "CLOAD\n" },
+      { "label": "CLOADM:EXEC", "text": "CLOADM:EXEC\n" },
+      { "label": "DIR", "text": "DIR\n" }
+    ],
+    "description": "Built in Port Talbot, Wales around Motorola's elegant 6809E CPU. Architecturally kin to the Tandy Color Computer with a strong UK software scene.",
+    "documentaries": [
+      { "title": "How the Tandy Color Computer Works (6809 Sibling Architecture)", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=r2Tq8jdS6mY" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "apple2e",
+    "year": 1983,
+    "name": "Apple IIe",
+    "family": "Apple",
+    "region": "North America / Global",
+    "machine": "Enhanced IIe 128 KB · Mockingboard · Dual Disk II",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "apple2",
+    "core": "apple2",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Disk II Drive 1", "kind": "floppy", "formats": ["dsk", "do", "po", "woz", "nib"] },
+      { "id": "disk1", "label": "Disk II Drive 2", "kind": "floppy", "formats": ["dsk", "do", "po", "woz", "nib"] }
+    ],
+    "keyboard": "apple2e",
+    "joystick": { "type": "analog", "ports": 1, "presets": ["analog", "arrows-space"] },
+    "quickCommands": [
+      { "label": "CATALOG", "text": "CATALOG\n" },
+      { "label": "PR#6 (Boot)", "text": "PR#6\n" }
+    ],
+    "description": "The enduring 8-bit classic that preceded the Macintosh. Home to VisiCalc, The Oregon Trail, Ultima, Lode Runner, and the original Prince of Persia.",
+    "documentaries": [
+      { "title": "How the Apple ][ Works!", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=VStscvYLYLs" },
+      { "title": "The Apple IIe on a Card", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=tvZ43JqrvXA" },
+      { "title": "How Oldschool Graphics Work, Part 2 — Apple and Atari", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_rsycfDliZU" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "atari-800xl",
+    "year": 1983,
+    "name": "Atari 800XL",
+    "family": "Atari",
+    "region": "North America / Central Europe",
+    "machine": "6502C · 128 KB (130XE) · Stereo POKEY · SIO",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "atari800",
+    "defaultModel": "800xl",
+    "mediaSlots": [
+      { "id": "disk0", "label": "1050 Drive D1:", "kind": "floppy", "formats": ["atr", "xfd", "xex"] },
+      { "id": "tape0", "label": "1010 Cassette", "kind": "cassette", "formats": ["cas"] },
+      { "id": "cart0", "label": "Cartridge", "kind": "cartridge", "formats": ["car", "rom"] }
+    ],
+    "keyboard": "atari800xl",
+    "joystick": { "type": "db9", "ports": 2, "defaultPort": 1, "consoleKeys": true },
+    "quickCommands": [
+      { "label": "DOS", "text": "DOS\n" },
+      { "label": "BYE", "text": "BYE\n" }
+    ],
+    "description": "Designed by Jay Miner's team with dedicated ANTIC/GTIA graphics and POKEY audio chips. A cult legend in both the US and Poland/Central Europe.",
+    "documentaries": [
+      { "title": "How Atari 8-Bit Computers Work!", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=WDAZAgrzNoo" },
+      { "title": "How Oldschool Graphics Work, Part 2 — Apple and Atari", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_rsycfDliZU" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "msx1",
+    "year": 1983,
+    "name": "MSX (MSX1)",
+    "family": "MSX",
+    "region": "Japan / Europe / Brazil",
+    "machine": "Z80A · 512 KB Mapper · SCC Sound · 3.5\" FDD · NetPlay",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "webmsx",
+    "core": "webmsx",
+    "defaultModel": "MSX1E",
+    "mediaSlots": [
+      { "id": "cart0", "label": "Slot 1 (Cartridge)", "kind": "cartridge", "formats": ["rom", "mx1"] },
+      { "id": "disk0", "label": "Drive A: (3.5\")", "kind": "floppy", "formats": ["dsk"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cas", "wav"] }
+    ],
+    "keyboard": "msx",
+    "joystick": { "type": "msx", "ports": 2, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "FILES", "text": "FILES\n" },
+      { "label": "BLOAD CAS:", "text": "BLOAD \"CAS:\",R\n" },
+      { "label": "RUN \"CAS:\"", "text": "RUN \"CAS:\"\n" }
+    ],
+    "description": "The unified home-computer standard backed by Microsoft and Japanese electronics giants—wildly popular in Japan, the Netherlands, Spain, and Brazil (Gradiente Expert & Sharp Hotbit).",
+    "documentaries": [
+      { "title": "How Oldschool Sound/Music Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=q_3d1x2VPxk" },
+      { "title": "How Vintage Game Controllers Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=WVnwfwXnNiQ" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "plus4",
+    "year": 1984,
+    "name": "Commodore Plus/4",
+    "family": "Commodore",
+    "region": "Europe / North America",
+    "machine": "MOS 7501 · 64 KB · TED · Built-in 3+1",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "vice_xplus4",
+    "mediaSlots": [
+      { "id": "disk0", "label": "1551/1541 Drive 8", "kind": "floppy", "formats": ["d64", "prg"] },
+      { "id": "tape0", "label": "1531 Datasette", "kind": "cassette", "formats": ["tap", "prg"] }
+    ],
+    "keyboard": "c64",
+    "joystick": { "type": "db9", "ports": 2, "defaultPort": 1, "swappable": true },
+    "quickCommands": [
+      { "label": "DIRECTORY", "text": "DIRECTORY\n" },
+      { "label": "DLOAD", "text": "DLOAD \"*\"\nRUN\n" },
+      { "label": "3-Plus-1 (F1)", "special": "plus4-office" }
+    ],
+    "description": "Commodore's sleek dark-charcoal machine with 121-color TED video, BASIC 3.5, and a built-in ROM office suite—beloved across Central Europe and Hungary.",
+    "documentaries": [
+      { "title": "Commodore History Part 4 — The Plus/4, C16, and C116", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=ICiZbUypMlQ" },
+      { "title": "Commodore History Series", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7Y6LLPlfsHKcvBCgqaudzVY" }
+    ]
+  },
+  {
+    "id": "oric-atmos",
+    "year": 1984,
+    "name": "Oric Atmos",
+    "family": "Oric",
+    "region": "United Kingdom / France",
+    "machine": "MOS 6502A · 48 KB · AY-3-8912",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "oricutron",
+    "core": "oricutron",
+    "mediaSlots": [
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["tap"] },
+      { "id": "disk0", "label": "Microdisc (3\")", "kind": "floppy", "formats": ["dsk"] }
+    ],
+    "keyboard": "oric",
+    "joystick": { "type": "keyboard", "ports": 1, "presets": ["arrows-space", "ijk"] },
+    "quickCommands": [
+      { "label": "CLOAD \"\"", "text": "CLOAD \"\"\n" },
+      { "label": "DIR", "text": "DIR\n" }
+    ],
+    "description": "An icon of 1984 industrial design in vivid red and black. Huge in France and the UK with crisp 6502 BASIC and rich AY-3-8912 audio.",
+    "documentaries": [
+      { "title": "How Oldschool Sound/Music Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=q_3d1x2VPxk" },
+      { "title": "How Old School Cassette Tape Drives Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_9SM9lG47Ew" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "cpc-464",
+    "year": 1984,
+    "name": "Amstrad CPC 464",
+    "family": "Amstrad",
+    "region": "United Kingdom / France / Spain",
+    "machine": "Z80A · 128 KB + DDI-1 3\" Floppy · Cassette",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "cap32",
+    "defaultModel": "464",
+    "mediaSlots": [
+      { "id": "tape0", "label": "Built-in Datacorder", "kind": "cassette", "formats": ["cdt", "voc", "sna"] },
+      { "id": "disk0", "label": "DDI-1 Drive A:", "kind": "floppy", "formats": ["dsk"] }
+    ],
+    "keyboard": "cpc",
+    "joystick": { "type": "cpc", "ports": 2, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "RUN \"\"", "text": "RUN\"\"\n" },
+      { "label": "|TAPE", "text": "|TAPE\nRUN\"\"\n" }
+    ],
+    "description": "Alan Sugar's complete out-of-the-box system with color-coded keys, integrated cassette deck, Locomotive BASIC, and dedicated green or color monitor.",
+    "documentaries": [
+      { "title": "How Old School Cassette Tape Drives Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_9SM9lG47Ew" },
+      { "title": "How Oldschool Sound/Music Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=q_3d1x2VPxk" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "c128",
+    "year": 1985,
+    "name": "Commodore 128",
+    "family": "Commodore",
+    "region": "Global",
+    "machine": "C128DCR · 8502+Z80 · 64K VDC + 512K REU · CP/M 3",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "vice_x128",
+    "mediaSlots": [
+      { "id": "disk0", "label": "1571 Drive 8", "kind": "floppy", "formats": ["d71", "d64", "prg"] },
+      { "id": "tape0", "label": "Datasette", "kind": "cassette", "formats": ["tap", "prg"] }
+    ],
+    "keyboard": "c128",
+    "joystick": { "type": "db9", "ports": 2, "defaultPort": 2, "swappable": true },
+    "quickCommands": [
+      { "label": "DIRECTORY", "text": "DIRECTORY\n" },
+      { "label": "GO64", "text": "GO64\nY\n" },
+      { "label": "GRAPHIC 5 (80-col)", "text": "GRAPHIC 5\n" }
+    ],
+    "description": "Three computers in one sleek chassis: native 128 KB mode with 80-column RGB, full C64 hardware compatibility, and a real Z80 processor running CP/M 3.0.",
+    "documentaries": [
+      { "title": "Commodore History Part 5 — The C128", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=wzMsgnnDIRE" },
+      { "title": "Commodore 128 Complete Restoration and Board Repair", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=wLp6bzG9exk" },
+      { "title": "Commodore History Series", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7Y6LLPlfsHKcvBCgqaudzVY" }
+    ]
+  },
+  {
+    "id": "cpc-6128",
+    "year": 1985,
+    "name": "Amstrad CPC 6128",
+    "family": "Amstrad",
+    "region": "United Kingdom / France / Spain",
+    "machine": "Z80A · 576 KB Max RAM · 3\" Floppy · CP/M Plus",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "cap32",
+    "defaultModel": "6128",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Drive A: (3\" Floppy)", "kind": "floppy", "formats": ["dsk"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cdt", "sna"] }
+    ],
+    "keyboard": "cpc",
+    "joystick": { "type": "cpc", "ports": 2, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "CAT", "text": "CAT\n" },
+      { "label": "RUN \"DISC", "text": "RUN\"DISC\n" },
+      { "label": "|CPM", "text": "|CPM\n" }
+    ],
+    "description": "The refined 128 KB CPC with a built-in 3-inch Hitachi floppy drive, AMSDOS, and CP/M Plus—a powerhouse across France, Spain, and the UK.",
+    "documentaries": [
+      { "title": "How Old School Floppy Drives Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=EHRc-QMoUE4" },
+      { "title": "How Oldschool Sound/Music Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=q_3d1x2VPxk" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "msx2",
+    "year": 1985,
+    "name": "MSX2",
+    "family": "MSX",
+    "region": "Japan / Europe / Brazil",
+    "machine": "MSX2+ · 4 MB RAM · FM-PAC + SCC-I + OPL4 · NetPlay",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "webmsx",
+    "core": "webmsx",
+    "defaultModel": "MSX2E",
+    "mediaSlots": [
+      { "id": "cart0", "label": "Slot 1 (Cartridge)", "kind": "cartridge", "formats": ["rom", "mx2"] },
+      { "id": "disk0", "label": "Drive A: (720K 3.5\")", "kind": "floppy", "formats": ["dsk"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cas"] }
+    ],
+    "keyboard": "msx",
+    "joystick": { "type": "msx", "ports": 2, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "FILES", "text": "FILES\n" },
+      { "label": "MSX-DOS DIR", "text": "DIR\n" }
+    ],
+    "description": "Yamaha's V9938 graphics and 3.5-inch floppies elevated MSX into the pinnacle of 8-bit gaming—birthplace of Metal Gear, Vampire Killer, and SD Snatcher.",
+    "documentaries": [
+      { "title": "How Oldschool Sound/Music Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=q_3d1x2VPxk" },
+      { "title": "How Vintage Game Controllers Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=WVnwfwXnNiQ" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "bbc-master",
+    "year": 1986,
+    "name": "BBC Master 128",
+    "family": "Acorn",
+    "region": "United Kingdom",
+    "machine": "65SC12 · 128 KB + Tube Co-Pro · Music 5000 · ADFS",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "jsbeeb",
+    "core": "jsbeeb",
+    "defaultModel": "Master",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Drive 0 (DFS/ADFS)", "kind": "floppy", "formats": ["ssd", "dsd", "adl"] },
+      { "id": "disk1", "label": "Drive 1 (DFS/ADFS)", "kind": "floppy", "formats": ["ssd", "dsd", "adl"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["uef"] }
+    ],
+    "keyboard": "bbc",
+    "joystick": { "type": "analog", "ports": 1, "presets": ["bbc-zx-return", "analog"] },
+    "quickCommands": [
+      { "label": "*CAT", "text": "*CAT\n" },
+      { "label": "Shift+Break", "special": "bbc-autoboot" },
+      { "label": "*BASIC", "text": "*BASIC\n" }
+    ],
+    "description": "Acorn's ultimate 8-bit workstation, expanding the BBC Micro with 128 KB RAM, built-in View/ViewSheet ROMs, numeric keypad, and battery-backed CMOS.",
+    "documentaries": [
+      { "title": "The Basics of BASIC, the Programming Language of the 1980s", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=seM9SqTsRG4" },
+      { "title": "How Machine Language Works", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=HWpi9n2H3kE" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "zx-spectrum-128",
+    "year": 1987,
+    "name": "Sinclair ZX Spectrum 128K / +3",
+    "family": "Sinclair",
+    "region": "United Kingdom / Spain / Europe",
+    "machine": "Z80A · 128 KB (+3) · TurboSound 2×AY · 3\" Floppy",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "libretro",
+    "core": "fuse",
+    "defaultModel": "plus3",
+    "mediaSlots": [
+      { "id": "disk0", "label": "Drive A: (3\" +3DOS)", "kind": "floppy", "formats": ["dsk"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["tap", "tzx", "z80", "sna"] }
+    ],
+    "keyboard": "spectrum",
+    "joystick": { "type": "spectrum", "modes": ["kempston", "sinclair1", "sinclair2", "cursor", "qaop"], "defaultMode": "kempston" },
+    "quickCommands": [
+      { "label": "CAT", "text": "CAT\n" },
+      { "label": "Loader (Enter)", "text": "\n" }
+    ],
+    "description": "The mature Amstrad-era Spectrum combining 128 KB banked memory, 3-channel AY-3-8912 synthesizer audio, a proper sculpted keyboard, and a 3-inch floppy drive.",
+    "documentaries": [
+      { "title": "Timex Sinclair 2068 — The American ZX Spectrum", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=fTKckoSj-OE" },
+      { "title": "How Oldschool Sound/Music Worked", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=q_3d1x2VPxk" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  }
+]

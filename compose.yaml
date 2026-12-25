@@ -1,0 +1,25 @@
+name: infinite-8bit
+services:
+  web:
+    image: ${INFINITE_8BIT_IMAGE:-infinite-8bit:local}
+    build:
+      context: .
+    restart: unless-stopped
+    ports:
+      - "${INFINITE_8BIT_BIND:-127.0.0.1}:${INFINITE_8BIT_PORT:-3129}:8080"
+    environment:
+      INFINITE_8BIT_ASSET_BASE_URL: "${INFINITE_8BIT_ASSET_BASE_URL:-}"
+      INFINITE_8BIT_MEDIA_BASE_URL: "${INFINITE_8BIT_MEDIA_BASE_URL:-}"
+      INFINITE_8BIT_RUNTIME_BASE_URL: "${INFINITE_8BIT_RUNTIME_BASE_URL:-}"
+    volumes:
+      - "${INFINITE_8BIT_MEDIA:-${HOME}/.local/share/infinite-8bit/media}:/usr/share/nginx/html/media:ro"
+      - "${INFINITE_8BIT_RUNTIME:-${HOME}/.local/share/infinite-8bit/runtime}:/usr/share/nginx/html/runtime:ro"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    security_opt:
+      - no-new-privileges:true

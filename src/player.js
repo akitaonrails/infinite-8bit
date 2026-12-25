@@ -1,0 +1,697 @@
+// Interactive 8-bit CRT player workbench:
+// WebGL2 CRT shader, Gamepad-to-Joystick mapper, Symbolic/Positional keyboard + visual SVG keymap,
+// Clipboard BASIC Paste modal, My Floppies & My Cassettes, Software Library, and Save States.
+
+import { createCrtRenderer } from './crt-shader.js';
+import { createDriveAudio } from './drive-audio.js';
+import { createEmulatorDriver } from './emulators/driver.js';
+import { createGamepadManager } from './input/gamepad.js';
+import { createKeyboardController } from './input/keyboard.js';
+import { renderVisualKeyboard } from './input/keymaps/index.js';
+import { mediaUrl } from './media-url.js';
+import { attachPersonalMedia, personalMediaDrawerMarkup } from './my-media.js';
+import { normalizeSoftwareCategory, softwareFor } from './software.js';
+import { clearSaveStates, download, saveStateStore } from './storage.js';
+import { attachBackdrop } from './timeline/backdrop.js';
+
+const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[ch]);
+
+const MONITOR_PREFS_KEY = 'infinite-8bit-monitor';
+
+function loadMonitorPrefs() {
+    try { return JSON.parse(localStorage.getItem(MONITOR_PREFS_KEY)) || {}; }
+    catch { return {}; }
+}
+
+function saveMonitorPrefs(prefs) {
+    try { localStorage.setItem(MONITOR_PREFS_KEY, JSON.stringify(prefs)); }
+    catch { /* ignore */ }
+}
+
+function joystickControlsMarkup(exhibit) {
+    const j = exhibit.joystick || {};
+    const parts = [];
+    if (j.swappable || j.ports >= 2) {
+        parts.push(`<button type="button" class="button small" data-joy-swap>Port ${j.defaultPort || 1}</button>`);
+    }
+    if (j.modes?.length) {
+        parts.push(`<select data-joy-mode aria-label="Joystick mode">${j.modes.map(m =>
+            `<option value="${m}" ${m === j.defaultMode ? 'selected' : ''}>${m.toUpperCase()}</option>`).join('')}</select>`);
+    } else if (j.presets?.length) {
+        parts.push(`<select data-joy-mode aria-label="Joystick mode">${j.presets.map(m =>
+            `<option value="${m}">${m}</option>`).join('')}</select>`);
+    }
+    parts.push(`<label class="inline-check"><input type="checkbox" data-joy-autofire> Autofire</label>`);
+    parts.push(`<span class="joy-badge" data-joy-status>No gamepad</span>`);
+    return parts.join('');
+}
+
+function machineDetailsMarkup(exhibit) {
+    const docs = exhibit.documentaries || [];
+    const slotsText = (exhibit.mediaSlots || []).map(s => `${s.label} (${s.formats.map(f => '.' + f).join(', ')})`).join(' · ');
+    const joy = exhibit.joystick || {};
+    const joyText = joy.modes?.length
+        ? `${joy.type.toUpperCase()} (${joy.modes.join(', ')})`
+        : joy.ports ? `${joy.type.toUpperCase()} · ${joy.ports} port${joy.ports > 1 ? 's' : ''}` : 'Keyboard-mapped presets';
+    return `
+        <div class="machine-details-head">
+            <div>
+                <h2>${escape(exhibit.name)} <span class="badge">${exhibit.year}</span></h2>
+                <p class="machine-details-desc">${escape(exhibit.description)}</p>
+            </div>
+        </div>
+        <dl class="detail-meta machine-specs">
+            <div><dt>Family</dt><dd>${escape(exhibit.family)}</dd></div>
+            <div><dt>Region</dt><dd>${escape(exhibit.region)}</dd></div>
+            <div><dt>Configuration</dt><dd>${escape(exhibit.machine)}</dd></div>
+            <div><dt>Keyboard Map</dt><dd>${escape((exhibit.keyboard || 'standard').toUpperCase())}</dd></div>
+            <div><dt>Joystick / Gamepad</dt><dd>${escape(joyText)}</dd></div>
+            <div><dt>Storage &amp; Media</dt><dd>${escape(slotsText || 'Built-in ROM')}</dd></div>
+            ${exhibit.driver === 'webmsx' ? '<div><dt>Networking</dt><dd>Built-in WebRTC NetPlay (via WebMSX toolbar)</dd></div>' : ''}
+        </dl>
+        ${docs.length ? `
+            <div class="doc-section">
+                <h3>Documentaries — The 8-Bit Guy</h3>
+                <div class="doc-grid">
+                    ${docs.map(doc => `
+                        <a class="doc-card" href="${escape(doc.url)}" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-icon" aria-hidden="true">${doc.kind === 'playlist' ? '☰' : '▶'}</span>
+                            <span class="doc-body">
+                                <strong>${escape(doc.title)}</strong>
+                                <span class="doc-meta">${escape(doc.channel || 'The 8-Bit Guy')} · ${doc.kind === 'playlist' ? 'YouTube Playlist' : 'YouTube Documentary'} ↗</span>
+                            </span>
+                        </a>
+                    `).join('')}
+                </div>
+            </div>
+        ` : ''}
+    `;
+}
+
+export async function mountPlayer(root, exhibit, mediaIndex) {
+    const hasFloppy = (exhibit.mediaSlots || []).some(s => s.kind === 'floppy');
+    const hasCassette = (exhibit.mediaSlots || []).some(s => s.kind === 'cassette');
+    const titles = softwareFor(exhibit);
+    const stagedMedia = mediaIndex?.library || [];
+    const stagedBySource = new Map();
+    for (const entry of stagedMedia) {
+        if (!stagedBySource.has(entry.software)) stagedBySource.set(entry.software, []);
+        stagedBySource.get(entry.software).push(entry);
+    }
+
+    const prefs = loadMonitorPrefs();
+    const defaultPhosphor = exhibit.phosphor || 'color';
+
+    root.innerHTML = `
+    <div class="exhibit-page">
+        <a class="leave-pc" href="/#${escape(exhibit.id)}">← Timeline</a>
+        <section id="player" class="player-stage">
+            <div class="crt" data-phosphor="${escape(defaultPhosphor)}">
+                <div class="bezel">
+                    <div class="guest-screen" data-drop-zone tabindex="0" aria-label="${escape(exhibit.name)} screen">
+                        <canvas class="crt-canvas" width="640" height="480"></canvas>
+                        <div class="core-host" data-core-host hidden></div>
+                        <div class="screen-overlay" data-screen-overlay>
+                            <h2>${escape(exhibit.name)}</h2>
+                            <p>${escape(exhibit.machine)}</p>
+                            <button type="button" class="button primary" data-action="power">Power On</button>
+                            <p class="overlay-hint" data-overlay-hint>Drop a disk, tape, or cartridge image anywhere on the CRT.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="crt-bottom">
+                    <div class="crt-brand">
+                        <button type="button" class="power-switch" data-action="power" aria-pressed="false" title="Power On / Off">
+                            <i class="power"></i><span>POWER</span>
+                        </button>
+                        <button type="button" class="button small" data-action="reset" disabled>Reset</button>
+                        <button type="button" class="button small" data-action="open-paste" disabled title="Paste text or BASIC listing (Ctrl+Shift+V)">Paste BASIC</button>
+                        <button type="button" class="button small" data-action="toggle-kb" aria-pressed="false">Keyboard Map</button>
+                        <select class="kb-mode-select" data-kb-mode aria-label="Keyboard mapping mode" title="Symbolic maps modern punctuation; Positional maps raw physical keys">
+                            <option value="symbolic">Keys: Symbolic</option>
+                            <option value="positional">Keys: Positional</option>
+                        </select>
+                    </div>
+                    <div class="crt-controls">
+                        <div class="joy-bar">${joystickControlsMarkup(exhibit)}</div>
+                        <details class="crt-menu">
+                            <summary class="button small">Monitor ▾</summary>
+                            <div class="crt-menu-pop">
+                                <button type="button" data-monitor="settings">Display &amp; Audio…</button>
+                                <button type="button" data-monitor="save-state">Save State</button>
+                                <button type="button" data-monitor="load-state">Restore State</button>
+                                <button type="button" data-monitor="screenshot">Save Screenshot</button>
+                                <button type="button" data-monitor="fullscreen">Fullscreen</button>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <dialog class="monitor-settings" data-settings-dialog>
+                    <form method="dialog" class="settings-form">
+                        <h2>${escape(exhibit.name)} — Display &amp; Audio</h2>
+                        <label>Phosphor
+                            <select name="phosphor">
+                                <option value="auto">Auto (${escape(defaultPhosphor)})</option>
+                                <option value="color">Color CRT</option>
+                                <option value="green">Green P31</option>
+                                <option value="amber">Amber P3</option>
+                                <option value="bw">Black &amp; White</option>
+                            </select>
+                        </label>
+                        <label>Scaling
+                            <select name="scaling">
+                                <option value="sharp">Sharp pixels (Nearest)</option>
+                                <option value="smooth">CRT smooth (Linear)</option>
+                            </select>
+                        </label>
+                        <label class="inline-check"><input type="checkbox" name="curvature" ${prefs.curvature !== false ? 'checked' : ''}> CRT screen curvature</label>
+                        <label class="inline-check"><input type="checkbox" name="scanlines" ${prefs.scanlines !== false ? 'checked' : ''}> Scanlines &amp; shadow mask</label>
+                        <label class="inline-check"><input type="checkbox" name="muted" ${prefs.muted ? 'checked' : ''}> Mute computer audio</label>
+                        <label class="inline-check"><input type="checkbox" name="driveAudio" ${prefs.driveAudio !== false ? 'checked' : ''}> Floppy &amp; cassette mechanical sounds</label>
+                        <div class="media-buttons">
+                            <button type="button" class="button small" data-monitor="clear-states">Clear saved states</button>
+                            <button type="submit" class="button small primary">Close</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <dialog class="monitor-settings paste-dialog" data-paste-dialog>
+                    <form class="settings-form" data-paste-form>
+                        <h2>Paste Text / BASIC into ${escape(exhibit.name)}</h2>
+                        <p>Types your text directly into the emulator using ${escape(exhibit.keyboard.toUpperCase())} key translation. Works great for pasting BASIC listings from your host clipboard.</p>
+                        <textarea name="text" rows="8" placeholder="10 PRINT &quot;HELLO INFINITE 8-BIT!&quot;&#10;20 GOTO 10&#10;RUN"></textarea>
+                        <div class="paste-row">
+                            <label>Typing speed
+                                <select name="speed">
+                                    <option value="55">Safe (Slow 8-bit BASIC)</option>
+                                    <option value="35" selected>Normal</option>
+                                    <option value="20">Fast</option>
+                                </select>
+                            </label>
+                            <button type="button" class="button small" data-paste-clipboard>Read Host Clipboard</button>
+                        </div>
+                        <p class="paste-progress" data-paste-progress aria-live="polite"></p>
+                        <div class="media-buttons">
+                            <button type="submit" class="button small primary" data-paste-go>Type into Machine</button>
+                            <button type="button" class="button small" data-paste-cancel>Cancel / Close</button>
+                        </div>
+                    </form>
+                </dialog>
+            </div>
+            <p class="player-status" role="status" aria-live="polite">Ready. Click Power On to boot ${escape(exhibit.name)}.</p>
+            <div class="visual-keyboard-panel" data-vk-panel hidden></div>
+        </section>
+
+        <div class="drawer-dock" role="region" aria-label="Machine drawers">
+            <details class="drawer" id="drawer-details">
+                <summary>Machine Details</summary>
+                <div class="drawer-tray">${machineDetailsMarkup(exhibit)}</div>
+            </details>
+
+            <details class="drawer" id="drawer-drives">
+                <summary>Drives &amp; Commands</summary>
+                <div class="drawer-tray">
+                    <div class="slot-grid">
+                        ${(exhibit.mediaSlots || []).map(slot => `
+                            <div class="slot-card" data-slot="${escape(slot.id)}">
+                                <strong>${escape(slot.label)}</strong>
+                                <span class="slot-formats">${slot.formats.map(f => '.' + f).join(' ')}</span>
+                                <p class="slot-mounted" data-slot-name="${escape(slot.id)}">Empty</p>
+                                <div class="media-buttons">
+                                    <label class="button small">Load local file…<input type="file" hidden data-slot-file="${escape(slot.id)}" accept="${slot.formats.map(f => '.' + f).join(',')}"></label>
+                                    <button type="button" class="button small" data-slot-eject="${escape(slot.id)}" disabled>Eject</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${exhibit.quickCommands?.length ? `
+                        <div class="quick-cmds">
+                            <strong>Quick Commands:</strong>
+                            ${exhibit.quickCommands.map((cmd, idx) => `<button type="button" class="button small" data-quick-cmd="${idx}">${escape(cmd.label)}</button>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            </details>
+
+            <details class="drawer" id="drawer-software">
+                <summary>Software Library (${titles.length})</summary>
+                <div class="drawer-tray">
+                    <div class="toolbar">
+                        <div class="tabs" data-lib-tabs>
+                            <button type="button" class="button small" aria-pressed="true" data-cat="all">All</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Game">Games</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Productivity">Productivity</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Programming">Programming</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Creativity">Creativity</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Demo">Demos</button>
+                        </div>
+                        <input type="search" data-lib-search placeholder="Search ${escape(exhibit.name)} software…">
+                    </div>
+                    <div class="software-grid" data-lib-grid></div>
+                </div>
+            </details>
+
+            ${hasFloppy ? `<details class="drawer" id="drawer-floppies"><summary>My Floppies</summary><div class="drawer-tray">${personalMediaDrawerMarkup(exhibit, 'floppy')}</div></details>` : ''}
+            ${hasCassette ? `<details class="drawer" id="drawer-cassettes"><summary>My Cassettes</summary><div class="drawer-tray">${personalMediaDrawerMarkup(exhibit, 'cassette')}</div></details>` : ''}
+        </div>
+    </div>`;
+
+    // Keep only one bottom drawer open at a time
+    const drawers = [...root.querySelectorAll('.drawer-dock > details.drawer')];
+    for (const d of drawers) {
+        d.addEventListener('toggle', () => {
+            if (!d.open) return;
+            for (const other of drawers) {
+                if (other !== d && other.open) other.open = false;
+            }
+        });
+    }
+
+    // Attach 3D room backdrop behind the CRT
+    attachBackdrop(root.querySelector('#player'), exhibit).catch(() => {});
+
+    const crtEl = root.querySelector('.crt');
+    const canvas = root.querySelector('.crt-canvas');
+    const coreHost = root.querySelector('[data-core-host]');
+    const overlay = root.querySelector('[data-screen-overlay]');
+    const statusEl = root.querySelector('[role=status]');
+    const screenBox = root.querySelector('.guest-screen');
+    const powerButtons = [...root.querySelectorAll('[data-action=power]')];
+    const resetBtn = root.querySelector('[data-action=reset]');
+    const pasteBtn = root.querySelector('[data-action=open-paste]');
+    const kbToggleBtn = root.querySelector('[data-action=toggle-kb]');
+    const kbModeSelect = root.querySelector('[data-kb-mode]');
+    const vkPanel = root.querySelector('[data-vk-panel]');
+    const settingsDialog = root.querySelector('[data-settings-dialog]');
+    const pasteDialog = root.querySelector('[data-paste-dialog]');
+    const pasteForm = root.querySelector('[data-paste-form]');
+    const pasteProgress = root.querySelector('[data-paste-progress]');
+    const menu = root.querySelector('.crt-menu');
+
+    const crt = createCrtRenderer(canvas, {
+        curvature: prefs.curvature !== false,
+        scanlines: prefs.scanlines !== false,
+        phosphor: prefs.phosphor && prefs.phosphor !== 'auto' ? prefs.phosphor : defaultPhosphor,
+        scaling: prefs.scaling || 'sharp',
+    });
+    const foley = createDriveAudio();
+    foley.setEnabled({ floppy: prefs.driveAudio !== false, cassette: prefs.driveAudio !== false, power: true });
+
+    let driver = null;
+    let powered = false;
+
+    const say = msg => { statusEl.textContent = msg; };
+
+    const keyboard = createKeyboardController(exhibit, {
+        onKey(code, down, meta) { driver?.sendKey(code, down, meta); },
+        onHighlight(code, down) { visualKeyboard.highlight(code, down); },
+    });
+
+    const visualKeyboard = renderVisualKeyboard(vkPanel, exhibit.keyboard, {
+        onVirtualKey(code, down) {
+            driver?.sendKey(code, down, { virtual: true });
+            screenBox.focus({ preventScroll: true });
+        },
+    });
+
+    const gamepads = createGamepadManager(exhibit, {
+        onJoystick(port, mask, ax, ay, mode) { driver?.setJoystick(port, mask, ax, ay, mode); },
+        onKey(code, down) { driver?.sendKey(code, down, { gamepad: true }); },
+        onStatus(st) {
+            const badge = root.querySelector('[data-joy-status]');
+            if (badge) badge.textContent = st.connected.length ? `Pad ${st.connected.length} connected` : 'No gamepad';
+            const swapBtn = root.querySelector('[data-joy-swap]');
+            if (swapBtn) swapBtn.textContent = `Port ${st.port}`;
+        },
+    });
+
+    const resizeObserver = new ResizeObserver(() => {
+        const rect = screenBox.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            crt.resize(rect.width * dpr, rect.height * dpr);
+        }
+    });
+    resizeObserver.observe(screenBox);
+
+    function updateSlotLabel(slotId, label) {
+        const el = root.querySelector(`[data-slot-name="${slotId}"]`);
+        const ej = root.querySelector(`[data-slot-eject="${slotId}"]`);
+        if (el) el.textContent = label || 'Empty';
+        if (ej) ej.disabled = !label || !powered;
+    }
+
+    async function mountIntoSlot(slotId, bytes, filename) {
+        if (!powered) await powerOn();
+        const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId) || exhibit.mediaSlots?.[0];
+        if (slot?.kind === 'cassette') foley.cassetteClick();
+        else foley.floppySeek();
+        await driver.mountMedia(slotId, bytes, filename);
+        updateSlotLabel(slotId, filename);
+        say(`Mounted ${filename} in ${slot?.label || slotId}.`);
+    }
+
+    const floppyMgr = hasFloppy ? attachPersonalMedia(root, exhibit, 'floppy', {
+        mountSlot: mountIntoSlot,
+        readSlot: slotId => driver?.readMedia(slotId),
+        ejectSlot: async slotId => { await driver?.ejectMedia(slotId); updateSlotLabel(slotId, ''); },
+        isRunning: () => powered,
+    }) : null;
+
+    const cassetteMgr = hasCassette ? attachPersonalMedia(root, exhibit, 'cassette', {
+        mountSlot: mountIntoSlot,
+        readSlot: slotId => driver?.readMedia(slotId),
+        ejectSlot: async slotId => { await driver?.ejectMedia(slotId); updateSlotLabel(slotId, ''); },
+        isRunning: () => powered,
+    }) : null;
+
+    async function powerOn(initialMedia = null) {
+        if (powered) return;
+        foley.powerSwitch();
+        overlay.querySelector('[data-action=power]').disabled = true;
+        try {
+            const useCanvas = exhibit.driver === 'libretro';
+            canvas.hidden = !useCanvas;
+            coreHost.hidden = useCanvas;
+            driver = await createEmulatorDriver(exhibit, {
+                container: coreHost,
+                onFrame(rgba, w, h) { crt.presentRgba(rgba, w, h); },
+                onStatus: say,
+                onDriveActivity(slotId, active) {
+                    if (!active) return;
+                    const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId);
+                    if (slot?.kind === 'cassette') foley.cassetteClick();
+                    else foley.floppySeek();
+                },
+            });
+            await driver.start(initialMedia);
+            driver.setMuted(Boolean(prefs.muted));
+            powered = true;
+            overlay.hidden = true;
+            for (const btn of powerButtons) {
+                btn.setAttribute('aria-pressed', 'true');
+                btn.querySelector('.power')?.classList.add('lit');
+            }
+            resetBtn.disabled = false;
+            pasteBtn.disabled = false;
+            gamepads.start();
+            floppyMgr?.refresh();
+            cassetteMgr?.refresh();
+            screenBox.focus({ preventScroll: true });
+        } catch (err) {
+            overlay.querySelector('[data-action=power]').disabled = false;
+            say(err.message || String(err));
+            overlay.querySelector('[data-overlay-hint]').textContent = err.message || String(err);
+        }
+    }
+
+    async function powerOff() {
+        if (!powered) return;
+        foley.powerSwitch();
+        await floppyMgr?.saveMounted();
+        await cassetteMgr?.saveMounted();
+        keyboard.paster.cancel();
+        keyboard.releaseAll();
+        gamepads.stop();
+        driver?.destroy();
+        driver = null;
+        powered = false;
+        overlay.hidden = false;
+        overlay.querySelector('[data-action=power]').disabled = false;
+        for (const btn of powerButtons) {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.querySelector('.power')?.classList.remove('lit');
+        }
+        resetBtn.disabled = true;
+        pasteBtn.disabled = true;
+        floppyMgr?.refresh();
+        cassetteMgr?.refresh();
+        say(`${exhibit.name} powered off.`);
+    }
+
+    for (const btn of powerButtons) {
+        btn.addEventListener('click', () => (powered ? powerOff() : powerOn()));
+    }
+    resetBtn.addEventListener('click', () => { driver?.reset(); say('Machine reset.'); });
+    kbToggleBtn.addEventListener('click', () => {
+        vkPanel.hidden = !vkPanel.hidden;
+        kbToggleBtn.setAttribute('aria-pressed', String(!vkPanel.hidden));
+    });
+    kbModeSelect.addEventListener('change', () => {
+        keyboard.setMode(kbModeSelect.value);
+        say(`Keyboard mode: ${kbModeSelect.value}.`);
+    });
+
+    // Joystick toolbar events
+    root.querySelector('[data-joy-swap]')?.addEventListener('click', () => {
+        gamepads.swapPorts();
+        const port = gamepads.getState().port;
+        if (exhibit.driver === 'libretro' && exhibit.family === 'Commodore') {
+            driver?.setOption?.('vice_joyport', String(port));
+        }
+        say(`Primary joystick routed to Port ${port}.`);
+    });
+    root.querySelector('[data-joy-mode]')?.addEventListener('change', ev => {
+        gamepads.setMode(ev.target.value);
+        if (exhibit.core === 'fuse') {
+            const map = { kempston: 'Kempston', sinclair1: 'Sinclair 1', sinclair2: 'Sinclair 2', cursor: 'Cursor' };
+            if (map[ev.target.value]) driver?.setOption?.('fuse_joypad_a', map[ev.target.value]);
+        }
+        say(`Joystick mode set to ${ev.target.value}.`);
+    });
+    root.querySelector('[data-joy-autofire]')?.addEventListener('change', ev => {
+        gamepads.setAutofire(ev.target.checked);
+    });
+
+    // Keyboard capture on CRT screen + Ctrl+Shift+V shortcut for Paste BASIC
+    screenBox.addEventListener('keydown', event => {
+        if (!powered) return;
+        if (event.ctrlKey && event.shiftKey && event.code === 'KeyV') {
+            event.preventDefault();
+            pasteDialog.showModal();
+            return;
+        }
+        if (keyboard.handleKeyDown(event)) event.preventDefault();
+    });
+    screenBox.addEventListener('keyup', event => {
+        if (!powered) return;
+        if (keyboard.handleKeyUp(event)) event.preventDefault();
+    });
+    screenBox.addEventListener('blur', () => keyboard.releaseAll());
+
+    // Drag & drop local disk/tape/cartridge onto CRT
+    screenBox.addEventListener('dragover', ev => { ev.preventDefault(); screenBox.classList.add('dropping'); });
+    screenBox.addEventListener('dragleave', () => screenBox.classList.remove('dropping'));
+    screenBox.addEventListener('drop', async ev => {
+        ev.preventDefault();
+        screenBox.classList.remove('dropping');
+        const file = ev.dataTransfer?.files?.[0];
+        if (!file) return;
+        const ext = file.name.split('.').pop()?.toLowerCase();
+        const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
+        if (!slot) return;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        await mountIntoSlot(slot.id, bytes, file.name);
+    });
+
+    // Local file pickers & eject buttons
+    for (const input of root.querySelectorAll('[data-slot-file]')) {
+        input.addEventListener('change', async () => {
+            const file = input.files?.[0];
+            if (!file) return;
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            await mountIntoSlot(input.dataset.slotFile, bytes, file.name);
+            input.value = '';
+        });
+    }
+    for (const btn of root.querySelectorAll('[data-slot-eject]')) {
+        btn.addEventListener('click', async () => {
+            await driver?.ejectMedia(btn.dataset.slotEject);
+            updateSlotLabel(btn.dataset.slotEject, '');
+            say('Media ejected.');
+        });
+    }
+
+    // Quick commands (e.g. LOAD "*",8,1 / *CAT / RUN"")
+    for (const btn of root.querySelectorAll('[data-quick-cmd]')) {
+        btn.addEventListener('click', async () => {
+            if (!powered) await powerOn();
+            const cmd = exhibit.quickCommands[Number(btn.dataset.quickCmd)];
+            if (!cmd) return;
+            if (cmd.special === 'spectrum-load') {
+                // In 48K BASIC K-mode: J = LOAD, Sym+P twice = ""
+                driver.sendKey('KeyJ', true); await new Promise(r => setTimeout(r, 40)); driver.sendKey('KeyJ', false);
+                await keyboard.paster.paste('""\n', { charDelayMs: 60 });
+            } else if (cmd.special === 'bbc-autoboot') {
+                driver.sendKey('ShiftLeft', true); driver.sendKey('F12', true);
+                await new Promise(r => setTimeout(r, 80));
+                driver.sendKey('F12', false); driver.sendKey('ShiftLeft', false);
+            } else if (cmd.special === 'plus4-office') {
+                driver.sendKey('F1', true); await new Promise(r => setTimeout(r, 60)); driver.sendKey('F1', false);
+            } else if (cmd.text) {
+                await keyboard.paster.paste(cmd.text, { charDelayMs: 40 });
+            }
+            screenBox.focus({ preventScroll: true });
+        });
+    }
+
+    // Paste BASIC / Clipboard modal
+    pasteBtn.addEventListener('click', () => {
+        pasteProgress.textContent = '';
+        pasteDialog.showModal();
+    });
+    root.querySelector('[data-paste-clipboard]').addEventListener('click', async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            pasteForm.elements.text.value = text;
+            pasteProgress.textContent = `Loaded ${text.length} characters from clipboard.`;
+        } catch {
+            pasteProgress.textContent = 'Clipboard read blocked by browser; paste manually into the box above (Ctrl+V).';
+        }
+    });
+    root.querySelector('[data-paste-cancel]').addEventListener('click', () => {
+        keyboard.paster.cancel();
+        pasteDialog.close();
+    });
+    pasteForm.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const text = pasteForm.elements.text.value;
+        const speed = Number(pasteForm.elements.speed.value) || 35;
+        if (!text.trim()) return;
+        if (!powered) await powerOn();
+        pasteProgress.textContent = `Typing 0 / ${text.length}…`;
+        const sent = await keyboard.paster.paste(text, {
+            charDelayMs: speed,
+            lineDelayMs: speed * 4,
+            onProgress(done, total) { pasteProgress.textContent = `Typing ${done} / ${total}…`; },
+        });
+        pasteProgress.textContent = `Typed ${sent} characters.`;
+        setTimeout(() => { if (pasteDialog.open) pasteDialog.close(); screenBox.focus({ preventScroll: true }); }, 300);
+    });
+
+    // Monitor menu actions & Display settings
+    crtEl.addEventListener('click', async ev => {
+        const btn = ev.target.closest('[data-monitor]');
+        if (!btn) return;
+        const cmd = btn.dataset.monitor;
+        menu.open = false;
+        if (cmd === 'settings') {
+            settingsDialog.showModal();
+        } else if (cmd === 'fullscreen') {
+            await crtEl.requestFullscreen?.();
+        } else if (cmd === 'screenshot') {
+            const png = await crt.capturePng();
+            download(png, `${exhibit.id}-${new Date().toISOString().replace(/[:.]/g, '-')}.png`);
+            say('Screenshot saved.');
+        } else if (cmd === 'save-state') {
+            if (!driver?.supportsSaveState) { say('Save states are not supported by this core.'); return; }
+            const state = await driver.saveState();
+            if (!state) { say('Unable to capture save state.'); return; }
+            await saveStateStore(exhibit.id, { bytes: state });
+            say(`Session state saved (${Math.round(state.byteLength / 1024)} KB).`);
+        } else if (cmd === 'load-state') {
+            if (!driver?.supportsSaveState) { say('Save states are not supported by this core.'); return; }
+            const saved = await saveStateStore(exhibit.id);
+            if (!saved?.bytes) { say('No saved state found for this machine.'); return; }
+            const ok = await driver.loadState(new Uint8Array(saved.bytes));
+            say(ok ? 'Saved state restored.' : 'Failed to restore saved state.');
+        } else if (cmd === 'clear-states') {
+            await clearSaveStates(exhibit.id);
+            say('Cleared saved states for this machine.');
+        }
+    });
+
+    settingsDialog.querySelector('form').addEventListener('change', ev => {
+        const els = ev.currentTarget.elements;
+        const nextPrefs = {
+            phosphor: els.phosphor.value,
+            scaling: els.scaling.value,
+            curvature: els.curvature.checked,
+            scanlines: els.scanlines.checked,
+            muted: els.muted.checked,
+            driveAudio: els.driveAudio.checked,
+        };
+        saveMonitorPrefs(nextPrefs);
+        const effPhosphor = nextPrefs.phosphor === 'auto' ? defaultPhosphor : nextPrefs.phosphor;
+        crtEl.dataset.phosphor = effPhosphor;
+        crt.setOptions({
+            curvature: nextPrefs.curvature,
+            scanlines: nextPrefs.scanlines,
+            phosphor: effPhosphor,
+            scaling: nextPrefs.scaling,
+        });
+        driver?.setMuted(nextPrefs.muted);
+        foley.setEnabled({ floppy: nextPrefs.driveAudio, cassette: nextPrefs.driveAudio, power: true });
+    });
+
+    // Software Library drawer filtering & 1-click mount
+    let activeCat = 'all';
+    const libGrid = root.querySelector('[data-lib-grid]');
+    const libSearch = root.querySelector('[data-lib-search]');
+
+    function renderLibrary() {
+        const q = (libSearch.value || '').trim().toLowerCase();
+        const filtered = titles.filter(item => {
+            const cat = normalizeSoftwareCategory(item);
+            if (activeCat !== 'all' && cat !== activeCat) return false;
+            if (q && !`${item.name} ${item.note} ${cat}`.toLowerCase().includes(q)) return false;
+            return true;
+        });
+        libGrid.innerHTML = filtered.map(item => {
+            const files = stagedBySource.get(item.source) || [];
+            const cat = normalizeSoftwareCategory(item);
+            const cls = cat === 'Game' ? 'is-game' : item.kind === 'Cassette' ? 'on-cd' : '';
+            return `<article class="software-card ${cls}">
+                <div>
+                    <div class="media-card-head">
+                        <h3>${escape(item.name)}</h3>
+                        <span class="badge">${item.year} · ${escape(cat)}</span>
+                    </div>
+                    <p>${escape(item.note)}</p>
+                </div>
+                <div class="media-buttons">
+                    ${files.length
+                        ? files.map((f, i) => `<button type="button" class="button small primary" data-mount-lib="${escape(item.id)}" data-file-idx="${i}">${files.length > 1 ? `Mount Disk ${i + 1}` : `Mount &amp; Boot (${escape(item.kind)})`}</button>`).join('')
+                        : `<span class="status archive">Stage via scripts/media.py</span>`}
+                </div>
+            </article>`;
+        }).join('') || '<p class="floppy-empty">No matching titles.</p>';
+    }
+
+    root.querySelector('[data-lib-tabs]').addEventListener('click', ev => {
+        const btn = ev.target.closest('[data-cat]');
+        if (!btn) return;
+        activeCat = btn.dataset.cat;
+        for (const b of root.querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b === btn));
+        renderLibrary();
+    });
+    libSearch.addEventListener('input', renderLibrary);
+    libGrid.addEventListener('click', async ev => {
+        const btn = ev.target.closest('[data-mount-lib]');
+        if (!btn) return;
+        const item = titles.find(t => t.id === btn.dataset.mountLib);
+        const entry = (stagedBySource.get(item?.source) || [])[Number(btn.dataset.fileIdx) || 0];
+        if (!item || !entry) return;
+        if (item.joystick?.port) gamepads.setPort(item.joystick.port);
+        if (item.joystick?.mode) gamepads.setMode(item.joystick.mode);
+        say(`Downloading ${item.name}…`);
+        const resp = await fetch(mediaUrl(entry.url));
+        if (!resp.ok) { say(`Could not fetch ${entry.url}.`); return; }
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
+        const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
+        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`);
+    });
+    renderLibrary();
+
+    window.addEventListener('beforeunload', () => {
+        floppyMgr?.saveMounted();
+        cassetteMgr?.saveMounted();
+        resizeObserver.disconnect();
+        crt.destroy();
+        foley.destroy();
+    });
+}
