@@ -12,7 +12,7 @@ import { mediaUrl } from './media-url.js';
 import { attachPersonalMedia, personalMediaDrawerMarkup } from './my-media.js';
 import { quickGuideDialogMarkup, setGuideDismissed, shouldShowGuide } from './quick-guide.js';
 import { normalizeSoftwareCategory, softwareFor } from './software.js';
-import { clearSaveStates, download, saveStateStore } from './storage.js';
+import { clearSaveStates, download, mediaStore, saveStateStore } from './storage.js';
 import { attachBackdrop } from './timeline/backdrop.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -99,9 +99,10 @@ function machineDetailsMarkup(exhibit) {
 }
 
 export async function mountPlayer(root, exhibit, mediaIndex) {
+    const hasCartridge = (exhibit.mediaSlots || []).some(s => s.kind === 'cartridge');
     const hasFloppy = (exhibit.mediaSlots || []).some(s => s.kind === 'floppy');
     const hasCassette = (exhibit.mediaSlots || []).some(s => s.kind === 'cassette');
-    const titles = softwareFor(exhibit);
+    const allTitles = softwareFor(exhibit);
     const stagedMedia = mediaIndex?.library || [];
     const stagedBySource = new Map();
     for (const entry of stagedMedia) {
@@ -109,7 +110,18 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         stagedBySource.get(entry.software).push(entry);
     }
 
-    const stagedCount = titles.filter(t => (stagedBySource.get(t.source)?.length || 0) > 0).length;
+    const CART_EXTS = new Set(['rom', 'crt', 'mx1', 'mx2', 'car', 'ccc', 'bin', '20', '40', '60', 'a0']);
+    const isCartridgeTitle = item => {
+        const files = stagedBySource.get(item.source) || [];
+        if (files.length) return files.some(f => CART_EXTS.has((f.ext || '').toLowerCase()));
+        return item.kind === 'Cartridge';
+    };
+
+    // Prioritize Cartridges -> Floppies -> Cassettes with zero redundancy between Cartridges & Software Library
+    const cartridgeTitles = hasCartridge ? allTitles.filter(isCartridgeTitle) : [];
+    const libraryTitles = hasCartridge ? allTitles.filter(t => !isCartridgeTitle(t)) : allTitles;
+    const cartReadyCount = cartridgeTitles.filter(t => (stagedBySource.get(t.source)?.length || 0) > 0).length;
+    const libReadyCount = libraryTitles.filter(t => (stagedBySource.get(t.source)?.length || 0) > 0).length;
     const prefs = loadMonitorPrefs();
     const defaultPhosphor = exhibit.phosphor || 'color';
 
@@ -272,8 +284,33 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                 </div>
             </details>
 
+            ${hasCartridge ? `
+            <details class="drawer" id="drawer-cartridges">
+                <summary>Cartridges (${cartReadyCount} ready)</summary>
+                <div class="drawer-tray">
+                    <div class="media-banner is-cart">
+                        <img src="/assets/media-cartridge.webp" alt="Classic 8-bit ROM cartridges" loading="lazy">
+                        <div class="media-banner-copy">
+                            <h3>ROM Cartridges — Instant Plug &amp; Boot</h3>
+                            <p>Authentic ROM cartridges auto-boot immediately with zero load commands. Insert one below or save your own local ROMs in browser storage.</p>
+                        </div>
+                    </div>
+                    <div class="cart-grid" data-cart-grid></div>
+                    <form class="floppy-create cart-upload" data-cart-upload>
+                        <label>Add your own ROM cartridge (${(exhibit.mediaSlots.find(s => s.kind === 'cartridge')?.formats || ['rom']).map(f => '.' + f).join(' ')})
+                            <input type="file" name="file" accept="${(exhibit.mediaSlots.find(s => s.kind === 'cartridge')?.formats || ['rom']).map(f => '.' + f).join(',')}">
+                        </label>
+                        <div class="media-buttons">
+                            <button type="submit" class="button small primary">Save &amp; Insert Cartridge</button>
+                        </div>
+                    </form>
+                    <div class="cart-grid personal-cart-grid" data-personal-carts></div>
+                </div>
+            </details>` : ''}
+
+            ${libraryTitles.length ? `
             <details class="drawer" id="drawer-software">
-                <summary>Software Library (${stagedCount} ready)</summary>
+                <summary>Software Library (${libReadyCount} ready)</summary>
                 <div class="drawer-tray">
                     <div class="toolbar">
                         <div class="tabs" data-lib-tabs>
@@ -284,11 +321,11 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                             <button type="button" class="button small" aria-pressed="false" data-cat="Creativity">Creativity</button>
                             <button type="button" class="button small" aria-pressed="false" data-cat="Demo">Demos</button>
                         </div>
-                        <input type="search" data-lib-search placeholder="Search ${escape(exhibit.name)} software…">
+                        <input type="search" data-lib-search placeholder="Search ${escape(exhibit.name)} floppies &amp; tapes…">
                     </div>
                     <div class="software-grid" data-lib-grid></div>
                 </div>
-            </details>
+            </details>` : ''}
 
             ${hasFloppy ? `<details class="drawer" id="drawer-floppies"><summary>My Floppies</summary><div class="drawer-tray">${personalMediaDrawerMarkup(exhibit, 'floppy')}</div></details>` : ''}
             ${hasCassette ? `<details class="drawer" id="drawer-cassettes"><summary>My Cassettes</summary><div class="drawer-tray">${personalMediaDrawerMarkup(exhibit, 'cassette')}</div></details>` : ''}
@@ -737,19 +774,146 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         foley.setEnabled({ floppy: nextPrefs.driveAudio, cassette: nextPrefs.driveAudio, power: true });
     });
 
-    // Software Library drawer filtering & 1-click mount
+    // Curated & Personal ROM Cartridges drawer (prioritized before Floppies & Cassettes)
+    const cartGrid = root.querySelector('[data-cart-grid]');
+    const personalCartGrid = root.querySelector('[data-personal-carts]');
+    const cartUploadForm = root.querySelector('[data-cart-upload]');
+    const cartSlot = (exhibit.mediaSlots || []).find(s => s.kind === 'cartridge');
+
+    async function launchLibraryItem(item, fileIdx = 0) {
+        const entry = (stagedBySource.get(item?.source) || [])[fileIdx];
+        if (!item || !entry) return;
+        if (item.joystick?.port) gamepads.setPort(item.joystick.port);
+        if (item.joystick?.mode) gamepads.setMode(item.joystick.mode);
+        say(`Downloading ${item.name}…`);
+        const resp = await fetch(mediaUrl(entry.url));
+        if (!resp.ok) { say(`Could not fetch ${entry.url}.`); return; }
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
+        const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
+        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`, { autostart: true });
+        for (const d of drawers) d.open = false;
+    }
+
+    if (cartGrid) {
+        const sortedCarts = [...cartridgeTitles].sort(
+            (a, b) => Number((stagedBySource.get(b.source)?.length || 0) > 0) - Number((stagedBySource.get(a.source)?.length || 0) > 0),
+        );
+        cartGrid.innerHTML = sortedCarts.map(item => {
+            const files = stagedBySource.get(item.source) || [];
+            const cat = normalizeSoftwareCategory(item);
+            const ext = (files[0]?.ext || 'rom').toUpperCase();
+            return `<article class="skeuo-media skeuo-cart">
+                <div class="cart-shell" aria-hidden="true">
+                    <span class="cart-ribs"></span>
+                    <span class="cart-tag">${escape(ext)}</span>
+                    <span class="cart-ribs"></span>
+                </div>
+                <div class="skeuo-label cart-label">
+                    <div class="media-card-head">
+                        <strong>${escape(item.name)}</strong>
+                        <span class="badge">${item.year} · ${escape(cat)}</span>
+                    </div>
+                    <p class="media-card-meta">${escape(item.note)}</p>
+                </div>
+                <div class="media-buttons">
+                    ${files.length
+                        ? `<button type="button" class="button small primary" data-mount-cart="${escape(item.id)}">Insert &amp; Boot Cartridge</button>`
+                        : `<span class="status archive">Drop local .${escape(cartSlot?.formats?.[0] || 'rom')} onto CRT</span>`}
+                </div>
+                <div class="cart-pins" aria-hidden="true"></div>
+            </article>`;
+        }).join('') || '<p class="floppy-empty">Upload your own ROM cartridge below or drop a cartridge image onto the CRT.</p>';
+
+        cartGrid.addEventListener('click', async ev => {
+            const btn = ev.target.closest('[data-mount-cart]');
+            if (!btn) return;
+            const item = cartridgeTitles.find(t => t.id === btn.dataset.mountCart);
+            await launchLibraryItem(item, 0);
+        });
+    }
+
+    async function renderPersonalCarts() {
+        if (!personalCartGrid || !cartSlot) return;
+        const compat = new Set(cartSlot.formats);
+        const saved = (await mediaStore()).filter(m => m.kind === 'cartridge' && compat.has(m.ext));
+        saved.sort((a, b) => a.name.localeCompare(b.name));
+        personalCartGrid.innerHTML = saved.map(rec => `
+            <article class="skeuo-media skeuo-cart">
+                <div class="cart-shell" aria-hidden="true"><span class="cart-ribs"></span><span class="cart-tag">.${escape(rec.ext.toUpperCase())}</span><span class="cart-ribs"></span></div>
+                <div class="skeuo-label cart-label">
+                    <div class="media-card-head">
+                        <strong>${escape(rec.name)}</strong>
+                        <span class="badge">${Math.max(1, Math.round((rec.image?.byteLength || 0) / 1024))} KB</span>
+                    </div>
+                    <p class="media-card-meta">Personal ROM saved in browser</p>
+                </div>
+                <div class="media-buttons">
+                    <button type="button" class="button small primary" data-user-cart-boot="${escape(rec.id)}">Insert &amp; Boot</button>
+                    <button type="button" class="button small" data-user-cart-del="${escape(rec.id)}">Delete</button>
+                </div>
+                <div class="cart-pins" aria-hidden="true"></div>
+            </article>
+        `).join('');
+    }
+    personalCartGrid?.addEventListener('click', async ev => {
+        const bootBtn = ev.target.closest('[data-user-cart-boot]');
+        if (bootBtn) {
+            const rec = await mediaStore(bootBtn.dataset.userCartBoot);
+            if (!rec || !cartSlot) return;
+            await mountIntoSlot(cartSlot.id, new Uint8Array(rec.image), `${rec.name}.${rec.ext}`, { autostart: true });
+            for (const d of drawers) d.open = false;
+            return;
+        }
+        const delBtn = ev.target.closest('[data-user-cart-del]');
+        if (delBtn && window.confirm('Delete this saved cartridge?')) {
+            await mediaStore(delBtn.dataset.userCartDel, () => undefined);
+            await renderPersonalCarts();
+        }
+    });
+    cartUploadForm?.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const file = cartUploadForm.elements.file?.files?.[0];
+        if (!file || !cartSlot) return;
+        const ext = file.name.split('.').pop()?.toLowerCase() || 'rom';
+        const name = file.name.replace(/\.[^.]+$/, '').slice(0, 40);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const id = crypto.randomUUID();
+        await mediaStore(id, () => ({ id, kind: 'cartridge', name, ext, image: bytes, createdAt: Date.now(), updatedAt: Date.now() }));
+        cartUploadForm.reset();
+        await renderPersonalCarts();
+        await mountIntoSlot(cartSlot.id, bytes, file.name, { autostart: true });
+        for (const d of drawers) d.open = false;
+    });
+    renderPersonalCarts();
+
+    // Software Library drawer filtering & 1-click mount (ordered Ready -> Floppies -> Cassettes)
     let activeCat = 'all';
     const libGrid = root.querySelector('[data-lib-grid]');
     const libSearch = root.querySelector('[data-lib-search]');
 
+    function kindPriority(item) {
+        const files = stagedBySource.get(item.source) || [];
+        const ext = (files[0]?.ext || '').toLowerCase();
+        if (CART_EXTS.has(ext) || item.kind === 'Cartridge') return 0;
+        if (['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(ext) || item.kind === 'Cassette') return 2;
+        return 1;
+    }
+
     function renderLibrary() {
-        const q = (libSearch.value || '').trim().toLowerCase();
-        const filtered = titles.filter(item => {
+        if (!libGrid) return;
+        const q = (libSearch?.value || '').trim().toLowerCase();
+        const filtered = libraryTitles.filter(item => {
             const cat = normalizeSoftwareCategory(item);
             if (activeCat !== 'all' && cat !== activeCat) return false;
             if (q && !`${item.name} ${item.note} ${cat}`.toLowerCase().includes(q)) return false;
             return true;
-        }).sort((a, b) => Number((stagedBySource.get(b.source)?.length || 0) > 0) - Number((stagedBySource.get(a.source)?.length || 0) > 0));
+        }).sort((a, b) => {
+            const ra = (stagedBySource.get(a.source)?.length || 0) > 0 ? 0 : 1;
+            const rb = (stagedBySource.get(b.source)?.length || 0) > 0 ? 0 : 1;
+            if (ra !== rb) return ra - rb;
+            return kindPriority(a) - kindPriority(b);
+        });
         libGrid.innerHTML = filtered.map(item => {
             const files = stagedBySource.get(item.source) || [];
             const cat = normalizeSoftwareCategory(item);
@@ -766,7 +930,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                     ${files.length
                         ? files.map((f, i) => {
                             const fext = (f.ext || '').toLowerCase();
-                            const fkind = ['rom', 'crt', 'mx1', 'mx2', 'car', 'ccc'].includes(fext) ? 'Cartridge'
+                            const fkind = CART_EXTS.has(fext) ? 'Cartridge'
                                 : ['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) ? 'Cassette'
                                 : 'Floppy';
                             return `<button type="button" class="button small primary" data-mount-lib="${escape(item.id)}" data-file-idx="${i}">${files.length > 1 ? `Mount Disk ${i + 1}` : `Mount &amp; Boot (${fkind})`}</button>`;
@@ -777,30 +941,19 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         }).join('') || '<p class="floppy-empty">No matching titles.</p>';
     }
 
-    root.querySelector('[data-lib-tabs]').addEventListener('click', ev => {
+    root.querySelector('[data-lib-tabs]')?.addEventListener('click', ev => {
         const btn = ev.target.closest('[data-cat]');
         if (!btn) return;
         activeCat = btn.dataset.cat;
         for (const b of root.querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b === btn));
         renderLibrary();
     });
-    libSearch.addEventListener('input', renderLibrary);
-    libGrid.addEventListener('click', async ev => {
+    libSearch?.addEventListener('input', renderLibrary);
+    libGrid?.addEventListener('click', async ev => {
         const btn = ev.target.closest('[data-mount-lib]');
         if (!btn) return;
-        const item = titles.find(t => t.id === btn.dataset.mountLib);
-        const entry = (stagedBySource.get(item?.source) || [])[Number(btn.dataset.fileIdx) || 0];
-        if (!item || !entry) return;
-        if (item.joystick?.port) gamepads.setPort(item.joystick.port);
-        if (item.joystick?.mode) gamepads.setMode(item.joystick.mode);
-        say(`Downloading ${item.name}…`);
-        const resp = await fetch(mediaUrl(entry.url));
-        if (!resp.ok) { say(`Could not fetch ${entry.url}.`); return; }
-        const bytes = new Uint8Array(await resp.arrayBuffer());
-        const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
-        const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
-        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`, { autostart: true });
-        for (const d of drawers) d.open = false;
+        const item = libraryTitles.find(t => t.id === btn.dataset.mountLib);
+        await launchLibraryItem(item, Number(btn.dataset.fileIdx) || 0);
     });
     renderLibrary();
 

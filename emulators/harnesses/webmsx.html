@@ -42,6 +42,9 @@
       const data = new Uint8Array(msg.bytes);
       const autostart = msg.autostart !== false;
       room.fileLoader.loadFromContent(name, data, openType, 0, autostart);
+      if (autostart && openType === 'DISK') {
+        setTimeout(function () { room.machine && room.machine.reset && room.machine.reset(); }, 250);
+      }
     } else if (msg.type === 'infinite8bit:type' && msg.text && room.machine && room.machine.typeString) {
       room.machine.typeString(String(msg.text));
     } else if (msg.type === 'infinite8bit:key' && msg.down && msg.key && room.machine && room.machine.typeString) {

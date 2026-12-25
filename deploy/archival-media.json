@@ -38,6 +38,12 @@
       "filename": "Zork_I_The_Great_Underground_Empire_1980_Infocom.dsk"
     },
     {
+      "software": "atari800/action",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/action-034-m-ver-5-modded-code/Action%20034M%20ver5%20modded%20code.bin",
+      "filename": "Action 034M ver5 modded code.bin"
+    },
+    {
       "software": "atari800/alley-cat",
       "exhibit": "atari-800xl",
       "url": "https://archive.org/download/a8b_Alley_Cat_1983_Synapse_Software_US_k_file/Alley_Cat_1983_Synapse_Software_US_k_file.atr",
@@ -48,6 +54,18 @@
       "exhibit": "atari-800xl",
       "url": "https://archive.org/download/a8b_Ballblazer_1985_Epyx_US_Tournament_Certified/Ballblazer_1985_Epyx_US_Tournament_Certified.atr",
       "filename": "Ballblazer_1985_Epyx_US_Tournament_Certified.atr"
+    },
+    {
+      "software": "atari800/centipede",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_cart_Centipede_1981_Atari_US_proto/Centipede_1981_Atari_US_proto.rom",
+      "filename": "Centipede_1981_Atari_US_proto.rom"
+    },
+    {
+      "software": "atari800/donkey-kong",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_cart_Donkey_Kong_1983_Atari_US/Donkey_Kong_1983_Atari_US.rom",
+      "filename": "Donkey_Kong_1983_Atari_US.rom"
     },
     {
       "software": "atari800/dropzone",
@@ -170,6 +188,12 @@
       "filename": "Sid_Magic_Vol.1_1986-09_Paradroid.d64"
     },
     {
+      "software": "c64/simons-basic",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/simons-basic-handbook-jane-g-reh-brady-communications-company-incm/simons-basic.crt",
+      "filename": "simons-basic.crt"
+    },
+    {
       "software": "c64/turrican2",
       "exhibit": "c64",
       "url": "https://archive.org/download/d64_Turrican_II_The_Final_Fight_1991_Rainbow_Arts_Side_A_t_5/Turrican_II_The_Final_Fight_1991_Rainbow_Arts_Side_A_t_5.d64",
@@ -262,26 +286,50 @@
     {
       "software": "msx/antarctic-adventure",
       "exhibit": "msx1",
-      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FAntarctic%20Adventure%20-%20European%20Version%20%281984%29%28Konami%29%28JP%29%5Bcr%20El%20Halcon%20Pirata%5D.zip",
-      "filename": "Antarctic Adventure - European Version (1984)(Konami)(JP)[cr El Halcon Pirata].zip"
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FAntarctic%20Adventure%20-%20European%20Version%20%281984%29%28Konami%29%28JP%29%5BRC-701%5D.zip",
+      "filename": "Antarctic Adventure - European Version (1984)(Konami)(JP)[RC-701].zip"
+    },
+    {
+      "software": "msx/galaga",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FGalaga%20%281984%29%28Namcot%29%28JP%29.zip",
+      "filename": "Galaga (1984)(Namcot)(JP).zip"
     },
     {
       "software": "msx/goonies",
       "exhibit": "msx1",
-      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FGoonies%2C%20The%20%281986%29%28Konami%29%28JP%29.zip",
-      "filename": "Goonies, The (1986)(Konami)(JP).zip"
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FGoonies%2C%20The%20%281986%29%28Konami%29%28JP%29%5BRC-734%5D.zip",
+      "filename": "Goonies, The (1986)(Konami)(JP)[RC-734].zip"
     },
     {
       "software": "msx/kings-valley",
       "exhibit": "msx1",
-      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FKing%27s%20Valley%20%281985%29%28Konami%29%28JP%29.zip",
-      "filename": "King's Valley (1985)(Konami)(JP).zip"
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FKing%27s%20Valley%20%281985%29%28Konami%29%28JP%29%5BRC-727%5D.zip",
+      "filename": "King's Valley (1985)(Konami)(JP)[RC-727].zip"
     },
     {
       "software": "msx/knightmare",
       "exhibit": "msx1",
-      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FKnightmare.%20Majyo%20Densetsu%20%281986%29%28Konami%29%28JP%29.zip",
-      "filename": "Knightmare. Majyo Densetsu (1986)(Konami)(JP).zip"
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FKnightmare.%20Majyo%20Densetsu%20%281986%29%28Konami%29%28JP%29%5BRC-739%5D.zip",
+      "filename": "Knightmare. Majyo Densetsu (1986)(Konami)(JP)[RC-739].zip"
+    },
+    {
+      "software": "msx/nemesis",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FGradius.%20Nemesis%20%281986%29%28Konami%29%28JP%29%5BSCC%2B%5D%5BRC-742%5D.zip",
+      "filename": "Gradius. Nemesis (1986)(Konami)(JP)[SCC+][RC-742].zip"
+    },
+    {
+      "software": "msx/penguin-adventure",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FYume%20Tairiku%20Adventure.%20Penguin%20Adventure%20%281986%29%28Konami%29%28JP%29%5BRC-743%5D.zip",
+      "filename": "Yume Tairiku Adventure. Penguin Adventure (1986)(Konami)(JP)[RC-743].zip"
+    },
+    {
+      "software": "msx/road-fighter",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FRoad%20Fighter%20%281985%29%28Konami%29%28JP%29%5BRC-730%5D.zip",
+      "filename": "Road Fighter (1985)(Konami)(JP)[RC-730].zip"
     },
     {
       "software": "msx/metal-gear",
@@ -376,14 +424,14 @@
     {
       "software": "vic20/gridrunner",
       "exhibit": "vic20",
-      "url": "https://archive.org/download/Gridrunner_1983_Llamasoft/Gridrunner_1983_Llamasoft.d64",
-      "filename": "Gridrunner_1983_Llamasoft.d64"
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BCRT%5D%20%28TOSEC-v2011-12-15_CM%29%2FGridrunner%20%281982%29%28HES%29%28NTSC%29%5BA000%5D.zip",
+      "filename": "Gridrunner (1982)(HES)(NTSC)[A000].zip"
     },
     {
       "software": "vic20/omega-race",
       "exhibit": "vic20",
-      "url": "https://archive.org/download/d64_Omega_Race_1982_Commodore/Omega_Race_1982_Commodore.d64",
-      "filename": "Omega_Race_1982_Commodore.d64"
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BCRT%5D%20%28TOSEC-v2011-12-15_CM%29%2FOmega%20Race%20%281982%29%28Commodore%29%5BA000%5D.zip",
+      "filename": "Omega Race (1982)(Commodore)[A000].zip"
     },
     {
       "software": "vic20/radar-rat-race",
