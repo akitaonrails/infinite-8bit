@@ -36,15 +36,20 @@
 
   const params = new URLSearchParams(location.search);
   const machine = params.get('machine') || 'dragon64';
-  const args = ['-machine', machine, '-no-vo-colour-killer', '-no-disk-auto-os9', '-ao-fragments', '3'];
+  const args = ['-machine', machine, '-no-vo-colour-killer', '-ao-fragments', '3'];
   if (params.get('cart')) args.push('-cart', params.get('cart'));
 
   var wasm_load_file = null;
+  var wasm_queue_basic = null;
   var wasm_hard_reset = null;
   var wasm_eject_disk = null;
   var wasm_eject_tape = null;
   var wasm_js_set_axis = null;
   var wasm_js_set_button = null;
+
+  function safeWrap(name, ret, argTypes) {
+    return typeof Module['_' + name] === 'function' ? Module.cwrap(name, ret, argTypes) : null;
+  }
 
   var Module = {
     canvas: document.getElementById('canvas'),
@@ -52,12 +57,17 @@
     print: function () {},
     printErr: function (msg) { console.warn('[xroar]', msg); },
     onRuntimeInitialized: function () {
-      wasm_load_file = Module.cwrap('wasm_load_file', null, ['string', 'number', 'number']);
-      wasm_hard_reset = Module.cwrap('wasm_hard_reset', null, []);
-      wasm_eject_disk = Module.cwrap('wasm_eject_disk', null, ['number']);
-      wasm_eject_tape = Module.cwrap('wasm_eject_tape', null, []);
-      wasm_js_set_axis = Module.cwrap('wasm_js_set_axis', null, ['number', 'number']);
-      wasm_js_set_button = Module.cwrap('wasm_js_set_button', null, ['number', 'number']);
+      wasm_load_file = safeWrap('wasm_load_file', null, ['string', 'number', 'number']);
+      wasm_queue_basic = safeWrap('wasm_queue_basic', null, ['string']);
+      wasm_hard_reset = safeWrap('wasm_hard_reset', null, []);
+      wasm_eject_disk = safeWrap('wasm_eject_disk', null, ['number']);
+      wasm_eject_tape = safeWrap('wasm_eject_tape', null, []);
+      wasm_js_set_axis = safeWrap('wasm_js_set_axis', null, ['number', 'number']);
+      wasm_js_set_button = safeWrap('wasm_js_set_button', null, ['number', 'number']);
+      // Dismiss DragonDOS / DOSPLUS "PRESS ANY KEY" banner automatically so BASIC reaches OK prompt
+      if (params.get('cart') && wasm_queue_basic) {
+        setTimeout(function () { try { wasm_queue_basic(' '); } catch (e) {} }, 1800);
+      }
     },
   };
 
@@ -70,11 +80,18 @@
         const isDisk = /\.(vdk|dsk|jvc|dmk)$/i.test(safe);
         wasm_load_file('/' + safe, isDisk ? 0 : 1, 0);
       } catch (err) { console.warn('[xroar mount]', err); }
+    } else if (msg.type === 'infinite8bit:type' && msg.text && wasm_queue_basic) {
+      try {
+        // XRoar's native wasm_queue_basic injects characters directly into BASIC/DragonDOS with zero dropped keys
+        const clean = String(msg.text).replace(/\r\n?/g, '\n').replace(/\n/g, '\r');
+        wasm_queue_basic(clean);
+      } catch (err) { console.warn('[xroar type]', err); }
     } else if (msg.type === 'infinite8bit:eject') {
-      if (msg.slotId === 'tape0') wasm_eject_tape && wasm_eject_tape();
-      else wasm_eject_disk && wasm_eject_disk(0);
+      if (msg.slotId === 'tape0' && wasm_eject_tape) wasm_eject_tape();
+      else if (wasm_eject_disk) wasm_eject_disk(0);
     } else if (msg.type === 'infinite8bit:reset') {
-      wasm_hard_reset && wasm_hard_reset();
+      if (wasm_hard_reset) wasm_hard_reset();
+      else location.reload();
     } else if (msg.type === 'infinite8bit:joystick' && wasm_js_set_axis && wasm_js_set_button) {
       wasm_js_set_axis(0, Math.round((msg.analogX || 0) * 32767));
       wasm_js_set_axis(1, Math.round((msg.analogY || 0) * 32767));

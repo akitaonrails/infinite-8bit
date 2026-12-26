@@ -818,7 +818,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                 await powerOn();
                 if (!powered) return;
                 say(`Booting ${exhibit.name} before sending "${cmd.label}"…`);
-                await new Promise(r => setTimeout(r, 1800));
+                await new Promise(r => setTimeout(r, 2800));
             }
             say(`Sending quick command: ${cmd.label}`);
             screenBox.focus({ preventScroll: true });
@@ -827,14 +827,14 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                 driver.sendKey('KeyJ', true, { key: 'j' }); await new Promise(r => setTimeout(r, 55)); driver.sendKey('KeyJ', false, { key: 'j' });
                 await keyboard.paster.paste('""\n', { charDelayMs: 65 });
             } else if (cmd.special === 'bbc-autoboot') {
-                driver.sendKey('ShiftLeft', true, { key: 'Shift' }); driver.sendKey('F12', true, { key: 'F12' });
-                await new Promise(r => setTimeout(r, 100));
-                driver.sendKey('F12', false, { key: 'F12' }); driver.sendKey('ShiftLeft', false, { key: 'Shift' });
+                driver.sendKey('ShiftLeft', true, { key: 'Shift', shift: true }); driver.sendKey('F12', true, { key: 'F12', shift: true });
+                await new Promise(r => setTimeout(r, 120));
+                driver.sendKey('F12', false, { key: 'F12', shift: true }); driver.sendKey('ShiftLeft', false, { key: 'Shift', shift: false });
             } else if (cmd.special === 'plus4-office') {
                 driver.sendKey('F1', true, { key: 'F1' }); await new Promise(r => setTimeout(r, 80)); driver.sendKey('F1', false, { key: 'F1' });
             } else if (cmd.text) {
                 if (driver.typeText) driver.typeText(normalizePasteText(exhibit.keyboard, cmd.text));
-                else await keyboard.paster.paste(cmd.text, { charDelayMs: 60, lineDelayMs: 260 });
+                else await keyboard.paster.paste(cmd.text, { charDelayMs: 60, lineDelayMs: cmd.lineDelayMs || 260 });
             }
             screenBox.focus({ preventScroll: true });
         });

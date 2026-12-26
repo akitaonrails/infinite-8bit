@@ -163,13 +163,13 @@ const CPC_OVERRIDES = {
 const TABLES = {
     pet: asciiTable(PET_4032B_OVERRIDES, true),
     c64: asciiTable(COMMODORE_OVERRIDES, true),
-    c128: asciiTable(COMMODORE_OVERRIDES, false),
+    c128: asciiTable(COMMODORE_OVERRIDES, true),
     plus4: asciiTable(COMMODORE_OVERRIDES, true),
     spectrum: asciiTable(SPECTRUM_OVERRIDES, false),
     zx81: asciiTable({ '"': { code: 'KeyP', shift: true }, '=': { code: 'KeyL', shift: true }, '+': { code: 'KeyK', shift: true }, '-': { code: 'KeyJ', shift: true }, '*': { code: 'KeyB', shift: true }, '/': { code: 'KeyV', shift: true }, '(': { code: 'KeyI', shift: true }, ')': { code: 'KeyO', shift: true }, ',': { code: 'Period', shift: true }, '.': { code: 'Period', shift: false }, ':': { code: 'KeyZ', shift: true }, ';': { code: 'KeyX', shift: true }, '?': { code: 'KeyC', shift: true } }, true),
     bbc: asciiTable(BBC_OVERRIDES, false),
     cpc: asciiTable(CPC_OVERRIDES, false),
-    atari800xl: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit9', shift: true }, ')': { code: 'Digit0', shift: true }, '*': { code: 'Quote', shift: false }, '+': { code: 'BracketRight', shift: false }, '-': { code: 'Minus', shift: false }, '=': { code: 'Equal', shift: false } }, false),
+    atari800xl: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit9', shift: true }, ')': { code: 'Digit0', shift: true }, '*': { code: 'Quote', shift: false }, '+': { code: 'BracketRight', shift: false }, '-': { code: 'Minus', shift: false }, '=': { code: 'Equal', shift: false } }, true),
     oric: asciiTable({}, false),
     dragon32: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit8', shift: true }, ')': { code: 'Digit9', shift: true }, ':': { code: 'BracketLeft', shift: false }, '*': { code: 'BracketLeft', shift: true }, ';': { code: 'Semicolon', shift: false }, '+': { code: 'Semicolon', shift: true }, '-': { code: 'Minus', shift: false }, '=': { code: 'Minus', shift: true } }, true),
     apple2e: asciiTable({}, false),
@@ -241,7 +241,7 @@ export function normalizePasteText(keyboardType, rawText) {
     }
     text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     text = text.replace(/[^\x20-\x7E\n]/g, '');
-    if (['pet', 'c64', 'plus4', 'zx81', 'dragon32', 'trs80'].includes(keyboardType)) {
+    if (['pet', 'c64', 'c128', 'plus4', 'zx81', 'dragon32', 'trs80', 'atari800xl'].includes(keyboardType)) {
         return text.toUpperCase();
     }
     return text;

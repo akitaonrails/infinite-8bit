@@ -16,6 +16,20 @@ const trs80 = new Trs80(config, screen, keyboard, cassette, soundPlayer);
 trs80.reset();
 trs80.setRunningState(RunningState.STARTED);
 
+let typeQueue: Promise<void> = Promise.resolve();
+function typeText(raw: string): void {
+    const text = String(raw || "").replace(/\r\n?/g, "\n");
+    typeQueue = typeQueue.then(async () => {
+        for (const ch of text) {
+            const key = ch === "\n" ? "Enter" : ch;
+            keyboard.keyEvent(key, true);
+            await new Promise(r => setTimeout(r, 70));
+            keyboard.keyEvent(key, false);
+            await new Promise(r => setTimeout(r, ch === "\n" ? 220 : 55));
+        }
+    });
+}
+
 window.addEventListener("message", ev => {
     const msg = ev.data || {};
     if (msg.type === "infinite8bit:mount" && msg.bytes) {
@@ -37,6 +51,10 @@ window.addEventListener("message", ev => {
         } catch (err) {
             console.warn("[trs80 mount]", err);
         }
+    } else if (msg.type === "infinite8bit:type" && msg.text) {
+        typeText(String(msg.text));
+    } else if (msg.type === "infinite8bit:key" && msg.key) {
+        keyboard.keyEvent(String(msg.key), Boolean(msg.down));
     } else if (msg.type === "infinite8bit:eject") {
         trs80.loadFloppyDisk(undefined, 0);
     } else if (msg.type === "infinite8bit:reset") {

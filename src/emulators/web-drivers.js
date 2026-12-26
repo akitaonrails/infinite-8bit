@@ -100,11 +100,32 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                 [bytes.slice().buffer],
             );
         },
-        ...(exhibit.driver === 'webmsx' ? {
-            typeText(text) {
-                iframe?.contentWindow?.postMessage({ type: 'infinite8bit:type', text }, '*');
-            },
-        } : {}),
+        typeText(text) {
+            const str = String(text || '');
+            if (!str) return;
+            if (['webmsx', 'xroar', 'oricutron', 'trs80'].includes(exhibit.driver)) {
+                iframe?.contentWindow?.postMessage({ type: 'infinite8bit:type', text: str }, '*');
+                return;
+            }
+            // jsbeeb and Apple2TS both implement native paste buffers on same-origin iframe elements
+            try {
+                const win = iframe?.contentWindow;
+                const doc = iframe?.contentDocument;
+                if (!win || !doc) return;
+                const payload = exhibit.driver === 'apple2' ? str.replace(/\r?\n/g, '\r') : str;
+                const target = exhibit.driver === 'apple2'
+                    ? (doc.getElementById('apple2canvas') || doc.querySelector('canvas') || win)
+                    : (doc.getElementById('paste-text') || doc.querySelector('canvas') || win);
+                const dt = new DataTransfer();
+                dt.setData('text/plain', payload);
+                const pasteEv = new ClipboardEvent('paste', {
+                    clipboardData: dt,
+                    bubbles: true,
+                    cancelable: true,
+                });
+                target.dispatchEvent(pasteEv);
+            } catch { /* ignore */ }
+        },
         async readMedia(slotId) {
             return mounted.get(slotId) || null;
         },

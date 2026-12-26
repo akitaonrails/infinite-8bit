@@ -18,8 +18,8 @@
     "keyboard": "pet",
     "joystick": { "type": "keyboard", "ports": 0, "presets": ["arrows-space", "wasd-space"] },
     "quickCommands": [
-      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n" },
-      { "label": "Load Disk", "text": "LOAD \"*\",8\nRUN\n" },
+      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n", "lineDelayMs": 2200 },
+      { "label": "Load Disk", "text": "LOAD \"*\",8\nRUN\n", "lineDelayMs": 2200 },
       { "label": "Load Tape", "text": "LOAD\n" }
     ],
     "description": "One of the 1977 Trinity that launched personal computing. An all-in-one metal wedge with a crisp green CRT and iconic PETSCII graphics keyboard.",
@@ -47,6 +47,7 @@
     "keyboard": "trs80",
     "joystick": { "type": "keyboard", "ports": 0, "presets": ["arrows-space"] },
     "quickCommands": [
+      { "label": "Start BASIC (Enter×2)", "text": "\n\n" },
       { "label": "DIR", "text": "DIR\n" },
       { "label": "BASIC", "text": "BASIC\n" },
       { "label": "CLOAD", "text": "CLOAD\n" }
@@ -79,7 +80,7 @@
     "joystick": { "type": "db9", "ports": 1, "defaultPort": 1 },
     "quickCommands": [
       { "label": "Load Disk", "text": "LOAD \"*\",8,1\n" },
-      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n" },
+      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n", "lineDelayMs": 2200 },
       { "label": "Load Tape", "text": "LOAD\n" }
     ],
     "description": "The first home computer to sell over one million units. Chunky colorful pixels, cartridge games, and the classic breadbin silhouette.",
@@ -165,8 +166,8 @@
     "keyboard": "c64",
     "joystick": { "type": "db9", "ports": 2, "defaultPort": 2, "swappable": true },
     "quickCommands": [
-      { "label": "LOAD \"*\",8,1", "text": "LOAD \"*\",8,1\nRUN\n" },
-      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n" },
+      { "label": "LOAD \"*\",8,1", "text": "LOAD \"*\",8,1\nRUN\n", "lineDelayMs": 2400 },
+      { "label": "Directory", "text": "LOAD \"$\",8\nLIST\n", "lineDelayMs": 2200 },
       { "label": "Load Tape", "text": "LOAD\n" }
     ],
     "description": "The best-selling single computer model of all time. Hardware sprites, the legendary SID synthesizer chip, and an unmatched library of games and demos.",
@@ -196,7 +197,7 @@
     "joystick": { "type": "spectrum", "modes": ["kempston", "sinclair1", "sinclair2", "cursor", "qaop"], "defaultMode": "kempston" },
     "quickCommands": [
       { "label": "LOAD \"\"", "special": "spectrum-load" },
-      { "label": "RUN", "text": "R\n" }
+      { "label": "RUN", "text": "r\n" }
     ],
     "description": "The beating heart of British and European bedroom coding. Unmistakable rainbow stripe, multi-legend rubber keys, and thousands of inventive cassette games.",
     "documentaries": [
@@ -228,7 +229,8 @@
     "quickCommands": [
       { "label": "CLOAD", "text": "CLOAD\n" },
       { "label": "CLOADM:EXEC", "text": "CLOADM:EXEC\n" },
-      { "label": "DIR", "text": "DIR\n" }
+      { "label": "DIR", "text": "DIR\n" },
+      { "label": "BOOT (OS-9)", "text": "BOOT\n" }
     ],
     "description": "Built in Port Talbot, Wales around Motorola's elegant 6809E CPU. Architecturally kin to the Tandy Color Computer with a strong UK software scene.",
     "documentaries": [
@@ -345,7 +347,7 @@
     "joystick": { "type": "db9", "ports": 2, "defaultPort": 1, "swappable": true },
     "quickCommands": [
       { "label": "DIRECTORY", "text": "DIRECTORY\n" },
-      { "label": "DLOAD", "text": "DLOAD \"*\"\nRUN\n" },
+      { "label": "DLOAD", "text": "DLOAD \"*\"\nRUN\n", "lineDelayMs": 2400 },
       { "label": "3-Plus-1 (F1)", "special": "plus4-office" }
     ],
     "description": "Commodore's sleek dark-charcoal machine with 121-color TED video, BASIC 3.5, and a built-in ROM office suite—beloved across Central Europe and Hungary.",
@@ -372,8 +374,8 @@
     "keyboard": "oric",
     "joystick": { "type": "keyboard", "ports": 1, "presets": ["arrows-space", "ijk"] },
     "quickCommands": [
-      { "label": "CLOAD \"\"", "text": "CLOAD \"\"\n" },
-      { "label": "DIR", "text": "DIR\n" }
+      { "label": "CLOAD \"\"", "text": "cload \"\"\n" },
+      { "label": "DIR", "text": "dir\n" }
     ],
     "description": "An icon of 1984 industrial design in vivid red and black. Huge in France and the UK with crisp 6502 BASIC and rich AY-3-8912 audio.",
     "documentaries": [

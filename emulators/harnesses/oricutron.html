@@ -24,16 +24,50 @@
     var isTape = Boolean(safe) && !isDisk;
     var mediaPath = isDisk ? ('/disks/' + safe) : isTape ? ('/tapes/' + safe) : '';
 
-    // Cold boot with no drive controller (-k none) lands cleanly in Oric Extended BASIC v1.1.
-    // Mounting a .dsk boots with Microdisc (-k microdisc -d <path>); mounting a .tap boots with -t <path>.
     var args = isDisk
       ? ['-m', 'atmos', '-k', 'microdisc', '-d', mediaPath]
       : isTape
         ? ['-m', 'atmos', '-k', 'none', '--turbotape', 'on', '-t', mediaPath]
         : ['-m', 'atmos', '-k', 'none', '--turbotape', 'on'];
 
+    var CHAR_MAP = {
+      ' ': [' ', 'Space', 32, false],
+      '\n': ['Enter', 'Enter', 13, false],
+      '\r': ['Enter', 'Enter', 13, false],
+      '"': ['"', 'Quote', 222, true],
+      "'": ["'", 'Quote', 222, false],
+      ':': [':', 'Semicolon', 186, true],
+      ';': [';', 'Semicolon', 186, false],
+      ',': [',', 'Comma', 188, false],
+      '.': ['.', 'Period', 190, false],
+      '/': ['/', 'Slash', 191, false],
+      '?': ['?', 'Slash', 191, true],
+      '-': ['-', 'Minus', 189, false],
+      '=': ['=', 'Equal', 187, false],
+      '+': ['+', 'Equal', 187, true],
+      '*': ['*', 'Digit8', 56, true],
+      '(': ['(', 'Digit9', 57, true],
+      ')': [')', 'Digit0', 48, true],
+      '!': ['!', 'Digit1', 49, true],
+      '#': ['#', 'Digit3', 51, true],
+      '$': ['$', 'Digit4', 52, true],
+    };
+
+    function charToKeySpec(ch) {
+      if (CHAR_MAP[ch]) return CHAR_MAP[ch];
+      var up = ch.toUpperCase();
+      if (up >= 'A' && up <= 'Z') {
+        return [ch, 'Key' + up, up.charCodeAt(0), ch === up && ch !== ch.toLowerCase()];
+      }
+      if (ch >= '0' && ch <= '9') {
+        return [ch, 'Digit' + ch, ch.charCodeAt(0), false];
+      }
+      return null;
+    }
+
     function sendKey(key, code, keyCode, shift) {
       var canvas = document.getElementById('canvas');
+      var shiftOpts = { key: 'Shift', code: 'ShiftLeft', keyCode: 16, which: 16, shiftKey: true, bubbles: true, cancelable: true };
       var opts = {
         key: key,
         code: code,
@@ -45,29 +79,43 @@
         cancelable: true,
       };
       canvas.focus();
-      window.dispatchEvent(new KeyboardEvent('keydown', opts));
-      canvas.dispatchEvent(new KeyboardEvent('keydown', opts));
+      if (shift) {
+        window.dispatchEvent(new KeyboardEvent('keydown', shiftOpts));
+        canvas.dispatchEvent(new KeyboardEvent('keydown', shiftOpts));
+      }
       setTimeout(function () {
-        window.dispatchEvent(new KeyboardEvent('keyup', opts));
-        canvas.dispatchEvent(new KeyboardEvent('keyup', opts));
-      }, 45);
+        window.dispatchEvent(new KeyboardEvent('keydown', opts));
+        canvas.dispatchEvent(new KeyboardEvent('keydown', opts));
+        setTimeout(function () {
+          window.dispatchEvent(new KeyboardEvent('keyup', opts));
+          canvas.dispatchEvent(new KeyboardEvent('keyup', opts));
+          if (shift) {
+            setTimeout(function () {
+              window.dispatchEvent(new KeyboardEvent('keyup', shiftOpts));
+              canvas.dispatchEvent(new KeyboardEvent('keyup', shiftOpts));
+            }, 35);
+          }
+        }, 55);
+      }, shift ? 40 : 0);
     }
 
-    function autoTypeCload() {
-      var seq = [
-        ['c', 'KeyC', 67, false],
-        ['l', 'KeyL', 76, false],
-        ['o', 'KeyO', 79, false],
-        ['a', 'KeyA', 65, false],
-        ['d', 'KeyD', 68, false],
-        ['"', 'Quote', 222, true],
-        ['"', 'Quote', 222, true],
-        ['Enter', 'Enter', 13, false],
-      ];
-      seq.forEach(function (item, idx) {
-        setTimeout(function () {
-          sendKey(item[0], item[1], item[2], item[3]);
-        }, 1600 + idx * 110);
+    var typeChain = Promise.resolve();
+    function typeString(text, initialDelayMs) {
+      var str = String(text || '').replace(/\r\n?/g, '\n');
+      typeChain = typeChain.then(function () {
+        return new Promise(function (resolve) {
+          var t0 = initialDelayMs || 0;
+          var idx = 0;
+          for (var i = 0; i < str.length; i++) {
+            var spec = charToKeySpec(str[i]);
+            if (!spec) continue;
+            (function (s, delay) {
+              setTimeout(function () { sendKey(s[0], s[1], s[2], s[3]); }, delay);
+            })(spec, t0 + idx * 170);
+            idx++;
+          }
+          setTimeout(resolve, t0 + idx * 170 + 120);
+        });
       });
     }
 
@@ -82,7 +130,7 @@
       }],
       postRun: [function () {
         if (isTape && pending && pending.autostart) {
-          autoTypeCload();
+          typeString('cload""\n', 1600);
         }
       }],
       print: function () {},
@@ -100,6 +148,8 @@
           };
         } catch (e) {}
         location.reload();
+      } else if (msg.type === 'infinite8bit:type' && msg.text) {
+        typeString(msg.text, 40);
       } else if (msg.type === 'infinite8bit:eject') {
         try { delete window.parent.__infinite8bitOricMedia; } catch (e) {}
         location.reload();

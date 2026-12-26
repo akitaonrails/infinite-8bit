@@ -61,6 +61,14 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
         const nonGames = softwareFor(ex).filter(s => s.category !== 'Game' && s.category !== 'Cassette');
         assert.ok(nonGames.length >= 2, `${ex.id} only has ${nonGames.length} non-game titles (expected >= 2)`);
     }
+    // Quick commands translate cleanly: C128 & Atari 800XL unshifted uppercase, Spectrum 48K unshifted r for RUN
+    assert.equal(translateCharacter('c128', 'D')?.shift, false);
+    assert.equal(translateCharacter('atari800xl', 'D')?.shift, false);
+    const zx48Run = catalog.find(e => e.id === 'zx-spectrum-48')?.quickCommands.find(c => c.label === 'RUN');
+    assert.equal(zx48Run?.text, 'r\n');
+    const webDriversSrc = fs.readFileSync(new URL('../src/emulators/web-drivers.js', import.meta.url), 'utf8');
+    assert.match(webDriversSrc, /typeText\(text\)/);
+    assert.match(webDriversSrc, /'webmsx',\s*'xroar',\s*'oricutron',\s*'trs80'/);
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {
