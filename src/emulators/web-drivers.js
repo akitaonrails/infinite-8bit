@@ -133,23 +133,51 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             mounted.delete(slotId);
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:eject', slotId }, '*');
         },
+        focus() {
+            try {
+                const win = iframe?.contentWindow;
+                const doc = iframe?.contentDocument;
+                const target = (exhibit.driver === 'apple2' ? doc?.getElementById('apple2canvas') : null)
+                    || doc?.querySelector('canvas')
+                    || doc?.body;
+                win?.focus?.();
+                target?.focus?.({ preventScroll: true });
+            } catch { /* ignore */ }
+        },
         sendKey(code, down, meta = {}) {
-            const key = meta.key || (code === 'Enter' ? 'Enter' : code === 'Space' ? ' ' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : '');
-            const keyCode = code === 'Enter' ? 13
-                : code === 'Space' ? 32
-                : code === 'Backspace' ? 8
-                : code === 'Escape' ? 27
-                : code === 'ShiftLeft' || code === 'ShiftRight' ? 16
-                : code === 'F12' ? 123
-                : code === 'F1' ? 112
-                : key.length === 1 ? key.toUpperCase().charCodeAt(0)
-                : 0;
+            const SPECIAL_KEYS = {
+                Enter: ['Enter', 13],
+                Space: [' ', 32],
+                Backspace: ['Backspace', 8],
+                Escape: ['Escape', 27],
+                Tab: ['Tab', 9],
+                ShiftLeft: ['Shift', 16],
+                ShiftRight: ['Shift', 16],
+                ControlLeft: ['Control', 17],
+                ControlRight: ['Control', 17],
+                AltLeft: ['Alt', 18],
+                AltRight: ['Alt', 18],
+                ArrowLeft: ['ArrowLeft', 37],
+                ArrowUp: ['ArrowUp', 38],
+                ArrowRight: ['ArrowRight', 39],
+                ArrowDown: ['ArrowDown', 40],
+                F1: ['F1', 112],
+                F12: ['F12', 123],
+            };
+            const spec = SPECIAL_KEYS[code];
+            const key = meta.key
+                || (spec ? spec[0] : '')
+                || (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : '');
+            const keyCode = spec ? spec[1] : (key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0);
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:key', code, down, key, keyCode }, '*');
             try {
                 const win = iframe?.contentWindow;
                 const doc = iframe?.contentDocument;
-                const target = doc?.querySelector('canvas') || doc?.activeElement || doc?.body || win;
-                if (down && target?.focus) target.focus({ preventScroll: true });
+                const target = (exhibit.driver === 'apple2' ? doc?.getElementById('apple2canvas') : null)
+                    || doc?.querySelector('canvas')
+                    || doc?.activeElement
+                    || doc?.body
+                    || win;
                 const ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
                     code,
                     key,
@@ -160,8 +188,8 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                     bubbles: true,
                     cancelable: true,
                 });
+                // Dispatch once on target; bubbles:true propagates naturally to document/window without double-firing
                 target?.dispatchEvent(ev);
-                if (target !== win) win?.dispatchEvent(ev);
             } catch { /* ignore */ }
         },
         setJoystick(port, mask, analogX, analogY, mode) {

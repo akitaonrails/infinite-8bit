@@ -500,12 +500,17 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         onHighlight(code, down) { visualKeyboard?.highlight(code, down); },
     });
 
+    function focusMachine() {
+        if (driver?.focus) driver.focus();
+        else screenBox.focus({ preventScroll: true });
+    }
+
     function closeVisualKeyboard() {
         if (vkPanel.hidden) return;
         visualKeyboard?.setFlipped(false);
         vkPanel.hidden = true;
         kbToggleBtn.setAttribute('aria-pressed', 'false');
-        screenBox.focus({ preventScroll: true });
+        focusMachine();
     }
 
     const visualKeyboard = renderVisualKeyboard(vkPanel, exhibit.keyboard, {
@@ -645,7 +650,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             gamepads.start();
             floppyMgr?.refresh();
             cassetteMgr?.refresh();
-            screenBox.focus({ preventScroll: true });
+            focusMachine();
         } catch (err) {
             for (const btn of powerButtons) btn.disabled = false;
             say(err.message || String(err));
@@ -988,7 +993,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         renderCartridges();
         renderLibrary();
         for (const d of drawers) d.open = false;
-        screenBox.focus({ preventScroll: true });
+        focusMachine();
         if (hasBootCmd && powered) {
             say(`Booting ${item.name} (${item.bootCommand.trim()})…`);
             await new Promise(r => setTimeout(r, 1700));

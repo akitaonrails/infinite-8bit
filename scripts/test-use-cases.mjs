@@ -69,6 +69,8 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     const webDriversSrc = fs.readFileSync(new URL('../src/emulators/web-drivers.js', import.meta.url), 'utf8');
     assert.match(webDriversSrc, /typeText\(text\)/);
     assert.match(webDriversSrc, /'webmsx',\s*'xroar',\s*'oricutron',\s*'trs80'/);
+    assert.match(webDriversSrc, /focus\(\)\s*\{/);
+    assert.doesNotMatch(webDriversSrc, /if\s*\(target\s*!==\s*win\)\s*win\?\.dispatchEvent/);
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {
