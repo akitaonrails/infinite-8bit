@@ -157,6 +157,9 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         },
         destroy() {
             window.removeEventListener('message', onWindowMessage);
+            if (exhibit.driver === 'oricutron') {
+                try { delete window.__infinite8bitOricMedia; } catch { /* ignore */ }
+            }
             if (iframe) {
                 iframe.src = 'about:blank';
                 iframe.remove();

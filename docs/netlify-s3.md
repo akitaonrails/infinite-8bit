@@ -8,7 +8,7 @@ When `INFINITE_8BIT_ASSET_BASE_URL` is unset, `python3 scripts/build-netlify.py`
 
 - **Netlify**: Serves the Vite frontend (`/`), SPA routes (`/* -> /index.html`), `/assets/*` (exploded hardware diagrams & skeuomorphic media artwork), and `/site-config.json`, with `COOP: same-origin` and `COEP: require-corp` (`netlify.toml`).
 - **Netlify `/runtime/*` Proxy**: Generated `_redirects` proxies `/runtime/*` on the same origin to CloudFront `/site/live/runtime/:splat` (`200`) so embedded emulator iframes (`WebMSX`, `jsbeeb`, `Apple2TS`, `XRoar`, `Oricutron`, `TRS-80`) stay same-origin and cross-origin isolated.
-- **CloudFront + Private S3**: Serves `/site/live/media/*` directly to the browser over CORS and caches SHA-256 content-addressed objects forever (`immutable`) while revalidating `media/index.json` and `runtime/previews/*` via `Cache-Control: public, max-age=60, must-revalidate`. The `/nas/*` backup prefix stays completely private (`403`).
+- **CloudFront + Private S3**: Serves `/site/live/media/*` directly to the browser over CORS and caches SHA-256 content-addressed objects forever (`immutable`) while revalidating `media/index.json`, `runtime/previews/*`, and `runtime/boxart/*` via `Cache-Control: public, max-age=60, must-revalidate` (paired with versioned `index.json` cache busting). The `/nas/*` backup prefix stays completely private (`403`).
 
 ## 1. Create a Private S3 Bucket & Scoped IAM Policy
 
@@ -40,7 +40,7 @@ scripts/upload-s3.sh live
 Cache-Control headers are applied automatically per path:
 - `media/objects/*` (SHA-256 content-addressed): `public, max-age=31536000, immutable`
 - `runtime/cores/*`: `public, max-age=3600`
-- `media/index.json` & `runtime/previews/*`: `public, max-age=60, must-revalidate`
+- `media/index.json`, `runtime/previews/*` & `runtime/boxart/*`: `public, max-age=60, must-revalidate`
 
 *(Optional)* Set `INFINITE_8BIT_CLOUDFRONT_ID` in `~/.config/infinite-8bit/config.env` if your IAM user has `cloudfront:CreateInvalidation` for instant edge purges.
 

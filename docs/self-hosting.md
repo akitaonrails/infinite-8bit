@@ -50,11 +50,14 @@ See [docs/media.md](media.md) for per-core details and individual core build tar
 This repository does **not** ship copyrighted ROMs or commercial software dumps. Stage the open demo disks/tapes and curated software manifests locally:
 
 ```sh
-# Stage curated archival media + open demos + ROM index
+# Stage curated archival media + open demos + ROM index (302 verified files)
 python3 scripts/media.py --manifest deploy/archival-media.json
 
 # Verify every SHA-256 digest and index entry
 python3 scripts/media.py --verify
+
+# Optional: fetch archival box art (WebP) for the shelf carousels
+python3 scripts/fetch-boxart.py
 ```
 
 To add your own private BIOS ROMs or software archives, place them in:

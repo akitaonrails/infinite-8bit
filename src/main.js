@@ -49,8 +49,9 @@ function layout(content, current = '') {
             <a class="brand" href="/">${mark}<span>Infinite 8-Bit</span></a>
             <nav aria-label="Main navigation">${navigation.map(nav).join('')}</nav>
         </div>
-        <div class="site-notice"><p class="shell">Classic 8-bit microcomputers (1977–1992) running in WebAssembly &amp; WebGL.
-            <span>Inspired by <a href="https://infinitemac.org/">Infinite Mac</a> and Infinite PC.</span>
+        <div class="site-notice"><p class="shell">Work in progress.
+            <a href="https://github.com/akitaonrails/infinite-8bit/issues" target="_blank" rel="noopener noreferrer">Share feedback or report a bug on GitHub</a>
+            <span><a href="https://github.com/akitaonrails/infinite-8bit" target="_blank" rel="noopener noreferrer">View the source</a> or <a href="https://github.com/akitaonrails/infinite-8bit/blob/main/docs/self-hosting.md" target="_blank" rel="noopener noreferrer">self-host with Docker</a>.</span>
         </p></div></header>
         <main id="main" class="shell">${content}</main>
         <footer class="site-footer"><div class="shell"><a href="/">Infinite 8-Bit</a><span>A browser museum of the 8-bit microcomputer era.</span><a href="/about">About &amp; Self-Hosting</a></div></footer>`;
@@ -58,38 +59,38 @@ function layout(content, current = '') {
 
 function renderTimelinePage() {
     document.title = 'Infinite 8-Bit — The classic 8-bit microcomputer archive';
-    app.innerHTML = `<div class="timeline timeline-page">
-        <header class="timeline-top">
-            <a class="brand" href="/">${mark}<span>Infinite 8-Bit</span></a>
-            <div class="timeline-views" role="group" aria-label="View mode">
-                <button type="button" class="button small" data-view="desk" aria-pressed="true">Desk</button>
-                <button type="button" class="button small" data-view="shelf" aria-pressed="false">Shelf</button>
-            </div>
-            <nav aria-label="Main navigation">${navigation.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}</nav>
-        </header>
-        <main id="main" class="timeline-stage">
-            <p class="timeline-message">Building the 8-bit microcomputer rooms…</p>
+    app.innerHTML = `<main id="main" class="timeline timeline-page">
+        <div class="timeline-stage">
+            <p class="timeline-message" role="status">Setting up the desk…</p>
             <button type="button" class="timeline-arrow prev" data-nav-prev aria-label="Previous microcomputer" title="Previous machine (←)">‹</button>
             <button type="button" class="timeline-arrow next" data-nav-next aria-label="Next microcomputer" title="Next machine (→)">›</button>
-            <div class="timeline-dock">
-                <div class="timeline-caption">
-                    <div>
-                        <h1 class="timeline-name"></h1>
-                        <p class="timeline-hint"></p>
-                    </div>
-                </div>
-                <div class="timeline-rail">
-                    <div class="timeline-track">
-                        <div class="timeline-fill"></div>
-                        <div class="timeline-ticks"></div>
-                        <span class="timeline-year">1982</span>
-                        <span class="timeline-tooltip" hidden></span>
-                        <input class="timeline-range" type="range" min="0" max="${catalog.length - 1}" step="0.01" value="5" aria-label="Travel through 8-bit history">
-                    </div>
+        </div>
+        <header class="timeline-top">
+            <a class="timeline-brand" href="/">${mark}<span>Infinite 8-Bit</span></a>
+            <nav aria-label="Main navigation">${navigation.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}</nav>
+            <div class="timeline-views" role="group" aria-label="View">
+                <button type="button" data-view="desk" aria-pressed="true">Desk</button>
+                <button type="button" data-view="shelf" aria-pressed="false">Shelf</button>
+            </div>
+            <p class="timeline-notice">Work in progress. <a href="https://github.com/akitaonrails/infinite-8bit/issues" target="_blank" rel="noopener noreferrer">Share feedback or report a bug</a></p>
+        </header>
+        <section class="timeline-dock" aria-label="Timeline">
+            <div class="timeline-caption">
+                <div>
+                    <h1 class="timeline-name" aria-live="polite"></h1>
+                    <p class="timeline-hint"></p>
                 </div>
             </div>
-        </main>
-    </div>`;
+            <div class="timeline-rail">
+                <div class="timeline-track"></div>
+                <div class="timeline-fill"></div>
+                <div class="timeline-ticks" aria-hidden="true"></div>
+                <span class="timeline-year" aria-hidden="true">1982</span>
+                <span class="timeline-tooltip" aria-hidden="true" hidden></span>
+                <input class="timeline-range" type="range" min="0" max="${catalog.length - 1}" step="0.01" value="5" aria-label="Travel through 8-bit history">
+            </div>
+        </section>
+    </main>`;
 
     const enriched = catalog.map(ex => ({
         ...ex,

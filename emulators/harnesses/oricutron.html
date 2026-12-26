@@ -11,25 +11,103 @@
 <body>
 <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
 <script>
-  var Module = {
-    canvas: document.getElementById('canvas'),
-    arguments: ['-m', 'atmos', '-d', 'microdisc'],
-    print: function () {},
-    printErr: function (msg) { console.warn('[oricutron]', msg); },
-  };
-  window.addEventListener('message', function (ev) {
-    var msg = ev.data || {};
-    if (msg.type === 'infinite8bit:mount' && msg.bytes && typeof FS !== 'undefined') {
-      var safe = (msg.filename || 'media.tap').replace(/[^a-zA-Z0-9._-]/g, '_');
-      try {
-        var dir = safe.toLowerCase().endsWith('.dsk') ? '/disks' : '/tapes';
-        try { FS.mkdir(dir); } catch (e) {}
-        FS.writeFile(dir + '/' + safe, new Uint8Array(msg.bytes));
-      } catch (err) { console.warn('[oricutron mount]', err); }
-    } else if (msg.type === 'infinite8bit:reset') {
-      location.reload();
+  (function () {
+    var pending = null;
+    try {
+      pending = window.parent && window.parent.__infinite8bitOricMedia || null;
+    } catch (e) {}
+
+    var safe = pending && pending.filename
+      ? pending.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
+      : '';
+    var isDisk = safe.toLowerCase().endsWith('.dsk');
+    var isTape = Boolean(safe) && !isDisk;
+    var mediaPath = isDisk ? ('/disks/' + safe) : isTape ? ('/tapes/' + safe) : '';
+
+    // Cold boot with no drive controller (-k none) lands cleanly in Oric Extended BASIC v1.1.
+    // Mounting a .dsk boots with Microdisc (-k microdisc -d <path>); mounting a .tap boots with -t <path>.
+    var args = isDisk
+      ? ['-m', 'atmos', '-k', 'microdisc', '-d', mediaPath]
+      : isTape
+        ? ['-m', 'atmos', '-k', 'none', '--turbotape', 'on', '-t', mediaPath]
+        : ['-m', 'atmos', '-k', 'none', '--turbotape', 'on'];
+
+    function sendKey(key, code, keyCode, shift) {
+      var canvas = document.getElementById('canvas');
+      var opts = {
+        key: key,
+        code: code,
+        keyCode: keyCode,
+        which: keyCode,
+        charCode: key.length === 1 ? key.charCodeAt(0) : 0,
+        shiftKey: Boolean(shift),
+        bubbles: true,
+        cancelable: true,
+      };
+      canvas.focus();
+      window.dispatchEvent(new KeyboardEvent('keydown', opts));
+      canvas.dispatchEvent(new KeyboardEvent('keydown', opts));
+      setTimeout(function () {
+        window.dispatchEvent(new KeyboardEvent('keyup', opts));
+        canvas.dispatchEvent(new KeyboardEvent('keyup', opts));
+      }, 45);
     }
-  });
+
+    function autoTypeCload() {
+      var seq = [
+        ['c', 'KeyC', 67, false],
+        ['l', 'KeyL', 76, false],
+        ['o', 'KeyO', 79, false],
+        ['a', 'KeyA', 65, false],
+        ['d', 'KeyD', 68, false],
+        ['"', 'Quote', 222, true],
+        ['"', 'Quote', 222, true],
+        ['Enter', 'Enter', 13, false],
+      ];
+      seq.forEach(function (item, idx) {
+        setTimeout(function () {
+          sendKey(item[0], item[1], item[2], item[3]);
+        }, 1600 + idx * 110);
+      });
+    }
+
+    window.Module = {
+      canvas: document.getElementById('canvas'),
+      arguments: args,
+      preRun: [function () {
+        if (!pending || !pending.bytes || !mediaPath) return;
+        var dir = isDisk ? '/disks' : '/tapes';
+        try { FS.mkdir(dir); } catch (e) {}
+        FS.writeFile(mediaPath, new Uint8Array(pending.bytes));
+      }],
+      postRun: [function () {
+        if (isTape && pending && pending.autostart) {
+          autoTypeCload();
+        }
+      }],
+      print: function () {},
+      printErr: function (msg) { console.warn('[oricutron]', msg); },
+    };
+
+    window.addEventListener('message', function (ev) {
+      var msg = ev.data || {};
+      if (msg.type === 'infinite8bit:mount' && msg.bytes) {
+        try {
+          window.parent.__infinite8bitOricMedia = {
+            filename: msg.filename || 'media.tap',
+            bytes: new Uint8Array(msg.bytes),
+            autostart: Boolean(msg.autostart),
+          };
+        } catch (e) {}
+        location.reload();
+      } else if (msg.type === 'infinite8bit:eject') {
+        try { delete window.parent.__infinite8bitOricMedia; } catch (e) {}
+        location.reload();
+      } else if (msg.type === 'infinite8bit:reset') {
+        location.reload();
+      }
+    });
+  })();
 </script>
 <script async src="Oricutron.js"></script>
 </body>

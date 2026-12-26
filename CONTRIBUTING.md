@@ -50,15 +50,16 @@ See [docs/self-hosting.md](docs/self-hosting.md) and [docs/media.md](docs/media.
 
 ### Adding or Updating an 8-Bit Microcomputer Exhibit
 When adding a new machine or modifying an existing one, update all relevant layers together:
-1. **Catalog** (`src/catalog.json`): Accurate year, era, family, maxed era-correct hardware config, aspect ratio, phosphor default, `mediaSlots`, `joystick`, `quickCommands`, and curated educational documentaries.
-2. **3D Timeline Model** (`src/timeline/computers.js`): Use the shared silhouette primitives (`addProfile`, `slopeAt`, bounded `addKeyGrid`) so proportions and keycaps stay faithful to the real industrial design without clipping.
-3. **Keyboard & Clipboard** (`src/input/keymaps/`, `src/input/keyboard.js`): Define a clickable visual keyboard layout and verify symbolic typing + UTF-8 → vintage ASCII paste translation.
+1. **Catalog & Hardware Slots** (`src/catalog.json`, `src/hardware-slots.js`): Accurate year, era, family, compatibility-safe default hardware profile, optional toggleable expansion cards (OFF by default when compatibility-sensitive, paired with studio artwork in `public/assets/cards/`), aspect ratio, phosphor default, `mediaSlots`, `joystick`, `quickCommands`, and curated educational documentaries.
+2. **3D Timeline Model & Recessed Bezel** (`src/timeline/computers.js`, `src/timeline/parts.js`): Use the shared silhouette primitives (`addProfile`, `slopeAt`, bounded `addKeyGrid`) and set the front monitor aperture depth (`dz`) so proportions stay faithful and the live CRT sits recessed behind the 3D bezel.
+3. **Keyboard & Clipboard** (`src/input/keymaps/`, `src/input/custom-keymap.js`, `src/input/keyboard.js`): Define a clickable visual keyboard layout (supporting 3D-flip host key remapping & sticky modifiers) and verify symbolic typing + UTF-8 → vintage ASCII paste translation.
 4. **Personal Media & Audio** (`src/media/`, `src/drive-audio.js`, `src/emulators/`): Support authentic blank floppy/cassette creation where applicable, wire mechanical insert/eject Foley (`floppyInsert/Eject`, `cassetteInsert/Eject`, `cartridgeInsert/Eject`), and enable native emulator floppy/tape I/O audio when supported by the core.
 5. **Quick Start & Internals** (`src/quick-guide.js`, `public/assets/internals/<id>.webp`): Provide concise 3-step boot instructions and cohesive exploded hardware artwork.
 
 ### Curated Software & Media Priority
 - Prioritize **Cartridges → Floppies → Cassettes** with **zero duplication** between the **Cartridges** drawer and **Software Library**.
-- Every manifest entry in `deploy/archival-media.json` (or local manifests) must include pinned integrity metadata (`sha256`) and pass `python3 scripts/media.py --verify`.
+- For multi-file disk images where blind core autorun picks the wrong entry (such as Amstrad CPC `.dsk` disks), set an explicit `bootCommand` in `src/software.js`.
+- Every manifest entry in `deploy/archival-media.json` (or local manifests) must pass `python3 scripts/media.py --verify`; run `python3 scripts/fetch-boxart.py` to refresh archival cover art for the box-art shelf carousels.
 - Do not embed copyrighted files directly; reference verified archival sources or open/public-domain builds.
 
 ---

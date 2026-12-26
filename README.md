@@ -1,6 +1,6 @@
 # Infinite 8-Bit
 
-**Boot 19 classic 8-bit microcomputers (1977–1992) directly in your browser** via WebAssembly and WebGL2 — complete with procedural 3D hardware models, curved CRT phosphor shaders, exploded motherboard cutaways, tactile floppy/cassette/cartridge audio, interactive vintage keyboard maps, clipboard BASIC paste/copy, and persistent personal floppies & cassettes.
+**Boot 19 classic 8-bit microcomputers (1977–1992) directly in your browser** via WebAssembly and WebGL2 — complete with procedural 3D hardware models, recessed 3D monitor bezels framing a curved CRT phosphor shader, exploded motherboard cutaways, interactive box-art shelf carousels (**293 curated titles**), toggleable hardware expansion cards, tactile floppy/cassette/cartridge audio, 3D-flipping remappable vintage keyboards, clipboard BASIC paste/copy, and persistent personal floppies & cassettes.
 
 Inspired by [Infinite Mac](https://infinitemac.org/) and Infinite PC.
 
@@ -10,30 +10,37 @@ Inspired by [Infinite Mac](https://infinitemac.org/) and Infinite PC.
 
 ## Live Workbench & Feature Tour
 
-### Curved WebGL2 CRT & Maxed Era Hardware
-Every machine runs in its highest era-authentic hardware configuration (C64 with 512 KB 1750 REU & ReSID 6581, BBC Micro with 65C02 Tube Co-Processor & Music 5000, Apple IIe with Mockingboard Dual-AY, MSX2+ with 4 MB RAM, FM-PAC, SCC-I & OPL4, Amstrad CPC 6128 with 576 KB, Atari 130XE with Stereo POKEY, and more) behind a customizable WebGL2 CRT shader (curvature, scanlines, shadow mask, Color / Green P31 / Amber P3 / B&W phosphor) with mechanical insert/eject & native drive I/O audio.
+### Recessed 3D Monitor Bezel & Curved WebGL2 CRT
+Every emulator screen sits physically recessed behind its machine's procedural 3D monitor bezel with a customizable WebGL2 CRT shader (curvature, scanlines, shadow mask, Color / Green P31 / Amber P3 / B&W phosphor) and mechanical insert/eject plus native floppy/cassette I/O audio.
 
 ![Commodore 64 live CRT workbench](docs/screenshots/02-crt-c64.webp)
+
+### Toggleable Hardware Expansion Cards (Safe Defaults)
+Each machine boots in a compatibility-safe era-authentic profile so classic games and cartridges run reliably out of the box (for example, NTSC VIC-20 to properly center cartridges, Green P31 Apple IIe, and PET 3032B Business Keyboard). Open the **Expansion Cards** drawer anytime to install or remove optional upgrades — **Commodore 1750 REU (512 KB)**, **MOS 6581/8580 SID**, **VIC-20 RAM Packs**, **BBC 65C02 Tube Co-Processor & Music 5000**, **Atari 130XE & Stereo POKEY**, **Amstrad 576 KB / DDI-1**, **MSX2+ 4 MB / FM-PAC / Moonsound OPL4**, or **Spectrum +3 TurboSound** — persisted per machine in browser storage.
+
+![Commodore 64 Expansion Cards drawer with studio-illustrated hardware cards](docs/screenshots/07-expansion-cards.webp)
 
 ### Inside the Hardware — Exploded Motherboards & Documentaries
 Open **Machine Details** on any exhibit to inspect a full-resolution photorealistic exploded cutaway of its chassis, motherboard, and signature 8-bit chips, alongside technical specs and curated **The 8-Bit Guy** documentaries.
 
 ![Machine Details with exploded Commodore 64 motherboard and documentaries](docs/screenshots/03-machine-details.webp)
 
-### Instant Plug & Boot ROM Cartridges
-Cartridge-capable systems (**VIC-20**, **C64**, **Dragon 32/64**, **Atari 800XL**, **MSX1**, **MSX2**) feature a dedicated skeuomorphic **Cartridges** drawer with 1-click ROM boot and browser-persisted personal ROM uploads, prioritized cleanly ahead of **Software Library** floppies and cassettes.
+### Box-Art Shelf Carousels — Software Library & Instant ROM Cartridges
+Browse **293 curated titles** (games, productivity suites, assemblers, operating systems, trackers, and demos) across all 19 systems in tactile horizontal **box-art shelf carousels** with mouse-wheel, touch-swipe, and keyboard (`←`/`→`/`Home`/`End`/`Enter`) navigation. Click any card to mount & boot immediately (closing the drawer), or click a mounted emerald card again to eject. Cartridge-capable systems (**VIC-20**, **C64**, **Plus/4**, **Dragon 32/64**, **Atari 800XL**, **MSX1**, **MSX2**) prioritize a dedicated **Cartridges** drawer with browser-persisted personal ROM uploads ahead of floppies and cassettes. Titles without archival box art automatically render cohesive studio floppy, cassette, or cartridge artwork stamped with their title.
 
-![MSX2 skeuomorphic ROM Cartridges drawer](docs/screenshots/04-cartridges.webp)
+![Commodore 64 Box-Art Shelf Carousel Software Library](docs/screenshots/04-cartridges.webp)
 
 ### Create & Save Your Own Floppies and Cassettes
 Format genuine blank `.d64`, `.d71`, `.ssd`, `.dsd`, `.dsk` (CPC/+3, MSX FAT12, Apple DOS 3.3), `.atr`, `.vdk`, `.jv1`, `.tap`, `.tzx`, `.cdt`, `.cas`, and `.uef` media directly in the browser, mount them, save your own BASIC or assembly programs inside the emulated computer, persist changes in IndexedDB, and download real images for hardware or desktop emulators.
 
 ![My Floppies personal blank disk creator](docs/screenshots/05-personal-floppies.webp)
 
-### Exotic Keyboard Maps, Clipboard Paste/Copy & Gamepads
-Toggle clickable visual keyboards tailored to each machine (PETSCII PET, C64/C128, Spectrum multi-legend rubber keys, ZX81 keywords, BBC red function keys, Amstrad CPC, Atari 800XL, Oric, Dragon, Apple IIe, MSX, TRS-80), paste BASIC programs directly from your host clipboard (`Ctrl+Shift+V`) with automatic UTF-8 → vintage ASCII translation, detokenize & copy Commodore BASIC programs back to your clipboard, or plug in a USB/Bluetooth gamepad mapped to authentic DB9/Kempston/Sinclair/analog joysticks.
+### 3D-Flipping Keyboard Maps, Custom Remapping, Clipboard Paste/Copy & Gamepads
+Toggle clickable visual keyboards tailored to each machine (PETSCII PET, C64/C128, Plus/4, Spectrum multi-legend rubber keys, ZX81 keywords, BBC red function keys, Amstrad CPC, Atari 800XL, Oric, Dragon, Apple IIe, MSX, TRS-80) with stackable sticky modifiers (`Shift`/`Ctrl`/`Symbol`/`Lock`). Click **Customize** to **3D-flip** the keyboard and remap any vintage key to your preferred host PC key (persisted per machine in `localStorage`, with a 5-second auto-cancel timeout). Paste BASIC programs directly from your host clipboard (`Ctrl+Shift+V`) with automatic UTF-8 → vintage ASCII translation, detokenize & copy Commodore BASIC programs back to your clipboard, or plug in a USB/Bluetooth gamepad mapped to authentic DB9/Kempston/Sinclair/analog joysticks.
 
 ![Commodore PET 4032 on Green P31 phosphor CRT with interactive PETSCII keyboard map](docs/screenshots/06-visual-keyboard.webp)
+
+![3D-flipped Virtual Keyboard back-face host PC key mapping editor](docs/screenshots/08-keyboard-remap.webp)
 
 ---
 
@@ -72,9 +79,10 @@ scripts/init-local.sh
 # 2. Build all standalone WASM cores & stage native web emulator engines
 emulators/build-cores.sh all
 
-# 3. Stage open demo disks/tapes and curated software manifests, then verify SHA-256 digests
+# 3. Stage open demo disks/tapes, curated software (302 verified files), and archival box art
 python3 scripts/media.py --manifest deploy/archival-media.json
 python3 scripts/media.py --verify
+python3 scripts/fetch-boxart.py
 
 # 4. Run tests (JS + 9/9 WASM core smoke tests + Python)
 npm test
