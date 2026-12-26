@@ -411,3 +411,74 @@ test('Use case: Custom keymap store persists bindings, resolves conflicts, and p
     store2.resetAll();
     assert.equal(store2.customCount(), 0);
 });
+
+test('Use case: C64 T64 warp loading, Apple IIe cross-origin disk autostart, and Dragon 64 floppy boot commands', async t => {
+    const libretroSrc = fs.readFileSync(new URL('../src/emulators/libretro-driver.js', import.meta.url), 'utf8');
+    assert.match(libretroSrc, /vice_autostart:\s*'warp'/);
+    assert.match(libretroSrc, /vice_autoloadwarp:\s*'tape_mute'/);
+    assert.match(libretroSrc, /_host_get_fastforward/);
+
+    const webSrc = fs.readFileSync(new URL('../src/emulators/web-drivers.js', import.meta.url), 'utf8');
+    assert.match(webSrc, /type:\s*'loadDisk'/);
+    assert.match(webSrc, /autostart:\s*opts\.autostart\s*!==\s*false/);
+    assert.doesNotMatch(webSrc, /type:\s*'loadDisk'[\s\S]{0,120}window\.location\.origin/);
+
+    const buildCores = fs.readFileSync(new URL('../emulators/build-cores.sh', import.meta.url), 'utf8');
+    assert.match(buildCores, /resetAllDiskDrives/);
+    assert.match(buildCores, /event\.source === window\.parent/);
+
+    // Every Dragon 64 floppy must have an explicit DragonDOS/OS-9 bootCommand
+    const dragonFloppies = softwareFor({ id: 'dragon32' }).filter(s => s.kind === 'Floppy');
+    assert.ok(dragonFloppies.length >= 8, 'Expected at least 8 Dragon 64 floppies');
+    for (const d of dragonFloppies) {
+        assert.ok(d.bootCommand && /\n$/.test(d.bootCommand), `Dragon floppy ${d.id} missing bootCommand`);
+    }
+
+    // Verify C64 Green Beret & Hunchback staged as instant-boot .t64 tapes and boot past READY in vice_x64sc
+    const indexFile = path.join(MEDIA_DIR, 'index.json');
+    const coreJs = path.join(CORES_DIR, 'vice_x64sc.js');
+    if (!fs.existsSync(indexFile) || !fs.existsSync(coreJs)) {
+        t.skip('Staged media index or vice_x64sc core not present');
+        return;
+    }
+    const idx = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+    const factory = (await import(pathToFileURL(coreJs).href)).default;
+    for (const sw of ['c64/green-beret', 'c64/hunchback']) {
+        const entry = idx.library.find(e => e.software === sw);
+        assert.ok(entry, `Missing staged entry for ${sw}`);
+        assert.equal(entry.ext, 't64', `${sw} should be staged as fast-loading .t64 tape`);
+        const mod = await factory({ locateFile: p => path.join(CORES_DIR, p), print: () => {}, printErr: () => {} });
+        assert.equal(typeof mod._host_get_fastforward, 'function', 'vice_x64sc must export _host_get_fastforward');
+        mod.FS.mkdir('/system'); mod.FS.mkdir('/saves'); mod.FS.mkdir('/content');
+        const setOpt = mod.cwrap('host_set_option', null, ['string', 'string']);
+        setOpt('vice_c64_model', 'C64 PAL');
+        setOpt('vice_autostart', 'warp');
+        setOpt('vice_autoloadwarp', 'tape_mute');
+        setOpt('vice_warp_boost', 'enabled');
+        mod.cwrap('host_init', 'number', ['string', 'string'])('/system', '/saves');
+        const fp = path.join(MEDIA_DIR, entry.url.replace(/^\/media\//, ''));
+        mod.FS.writeFile('/content/test.t64', fs.readFileSync(fp));
+        mod.cwrap('host_load_game', 'number', ['string'])('/content/test.t64');
+        let sawFastForward = false;
+        let exitedFastForward = false;
+        for (let i = 0; i < 1600; i++) {
+            mod._host_run_frame();
+            const ff = mod._host_get_fastforward();
+            if (ff) sawFastForward = true;
+            else if (sawFastForward) exitedFastForward = true;
+        }
+        assert.ok(sawFastForward && exitedFastForward, `${sw} should activate and exit VICE fast-forward warp`);
+        const w = mod._host_get_video_width();
+        const h = mod._host_get_video_height();
+        const ptr = mod._host_get_video_ptr();
+        const rgba = mod.HEAPU8.subarray(ptr, ptr + w * h * 4);
+        const colors = new Set();
+        for (let y = 35; y < h - 35; y += 2) {
+            for (let x = 45; x < w - 45; x += 2) {
+                const o = (y * w + x) * 4;
+                colors.add((rgba[o] << 16) | (rgba[o + 1] << 8) | rgba[o + 2]);
+            }
+        }
+        assert.ok(colors.size >= 4, `${sw} should render multi-color game screen (got ${colors.size} colors)`);
+    }
+});

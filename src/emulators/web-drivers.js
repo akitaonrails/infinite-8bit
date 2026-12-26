@@ -41,13 +41,14 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         } else {
             qs.set('cart', 'dragondos');
         }
+        qs.set('v', '20261226-2');
         return `/runtime/cores/xroar/index.html?${qs.toString()}`;
     }
 
     const corePath = {
         jsbeeb: buildJsbeebUrl(),
         webmsx: buildWebmsxUrl(),
-        apple2: `/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1#ProDOS%202.4.3.po.zip`,
+        apple2: `/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-2#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: '/runtime/cores/trs80/index.html?model=3',
@@ -55,12 +56,18 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
 
     let iframe = null;
     const mounted = new Map();
+    let xroarHadAutostart = false;
+    let xroarReadyResolve = null;
 
     function onWindowMessage(ev) {
         if (!iframe || ev.source !== iframe.contentWindow) return;
         const msg = ev.data || {};
         if (msg.type === 'infinite8bit:io' && msg.kind) {
             onDriveActivity?.(msg.kind, Boolean(msg.active));
+        } else if (msg.type === 'infinite8bit:ready' && msg.driver === 'xroar' && xroarReadyResolve) {
+            const fn = xroarReadyResolve;
+            xroarReadyResolve = null;
+            fn();
         }
     }
     window.addEventListener('message', onWindowMessage);
@@ -127,9 +134,19 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         async mountMedia(slotId, bytes, filename, opts = {}) {
             mounted.set(slotId, new Uint8Array(bytes));
             if (exhibit.driver === 'apple2') {
+                const targetOrigin = (() => {
+                    try { return new URL(iframe?.src || '', window.location.href).origin; }
+                    catch { return '*'; }
+                })();
                 iframe?.contentWindow?.postMessage(
-                    { type: 'loadDisk', filename, data: Array.from(bytes) },
-                    window.location.origin,
+                    {
+                        type: 'loadDisk',
+                        filename,
+                        data: Array.from(bytes),
+                        driveIndex: slotId === 'drive1' ? 1 : 0,
+                        autostart: opts.autostart !== false,
+                    },
+                    targetOrigin,
                 );
                 return;
             }
@@ -155,6 +172,18 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                         return;
                     }
                 } catch { /* fall through */ }
+            }
+            if (exhibit.driver === 'xroar' && iframe && opts.autostart) {
+                const isDisk = /\.(vdk|dsk|jvc|dmk)$/i.test(filename || '');
+                if (isDisk && xroarHadAutostart) {
+                    // Reload XRoar cleanly when switching from a running game to a new DragonDOS floppy
+                    await new Promise(resolve => {
+                        const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 3000);
+                        xroarReadyResolve = () => { clearTimeout(timer); resolve(); };
+                        iframe.src = runtimeUrl(corePath);
+                    });
+                }
+                xroarHadAutostart = true;
             }
             iframe?.contentWindow?.postMessage(
                 { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart) },

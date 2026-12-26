@@ -51,6 +51,9 @@
     return typeof Module['_' + name] === 'function' ? Module.cwrap(name, ret, argTypes) : null;
   }
 
+  var pendingBannerDismiss = Boolean(params.get('cart'));
+  var bannerDismissTimer = null;
+
   var Module = {
     canvas: document.getElementById('canvas'),
     arguments: args,
@@ -64,9 +67,16 @@
       wasm_eject_tape = safeWrap('wasm_eject_tape', null, []);
       wasm_js_set_axis = safeWrap('wasm_js_set_axis', null, ['number', 'number']);
       wasm_js_set_button = safeWrap('wasm_js_set_button', null, ['number', 'number']);
-      // Dismiss DragonDOS / DOSPLUS "PRESS ANY KEY" banner automatically so BASIC reaches OK prompt
-      if (params.get('cart') && wasm_queue_basic) {
-        setTimeout(function () { try { wasm_queue_basic(' '); } catch (e) {} }, 1800);
+      try { window.parent.postMessage({ type: 'infinite8bit:ready', driver: 'xroar' }, '*'); } catch (e) {}
+      // Dismiss DragonDOS / DOSPLUS "PRESS ANY KEY" banner automatically if user stays in BASIC
+      if (pendingBannerDismiss && wasm_queue_basic) {
+        bannerDismissTimer = setTimeout(function () {
+          bannerDismissTimer = null;
+          if (pendingBannerDismiss) {
+            pendingBannerDismiss = false;
+            try { wasm_queue_basic(' '); } catch (e) {}
+          }
+        }, 3200);
       }
     },
   };
@@ -82,9 +92,13 @@
       } catch (err) { console.warn('[xroar mount]', err); }
     } else if (msg.type === 'infinite8bit:type' && msg.text && wasm_queue_basic) {
       try {
-        // XRoar's native wasm_queue_basic injects characters directly into BASIC/DragonDOS with zero dropped keys
+        // XRoar's native wasm_queue_basic injects characters directly into BASIC/DragonDOS with zero dropped keys.
+        // Leading spaces dismiss DOSPLUS "PRESS ANY KEY" (if still visible) while remaining valid BASIC whitespace.
         const clean = String(msg.text).replace(/\r\n?/g, '\n').replace(/\n/g, '\r');
-        wasm_queue_basic(clean);
+        const needsDismiss = pendingBannerDismiss;
+        pendingBannerDismiss = false;
+        if (bannerDismissTimer) { clearTimeout(bannerDismissTimer); bannerDismissTimer = null; }
+        wasm_queue_basic(needsDismiss ? ('   ' + clean) : clean);
       } catch (err) { console.warn('[xroar type]', err); }
     } else if (msg.type === 'infinite8bit:eject') {
       if (msg.slotId === 'tape0' && wasm_eject_tape) wasm_eject_tape();

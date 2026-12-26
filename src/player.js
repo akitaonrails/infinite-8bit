@@ -1338,7 +1338,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         const fext = (files[0]?.ext || '').toLowerCase();
         const mediaKind = CART_EXTS.has(fext) || item.kind === 'Cartridge'
             ? 'CART'
-            : ['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) || item.kind === 'Cassette'
+            : ['tap', 't64', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) || item.kind === 'Cassette'
                 ? 'TAPE'
                 : 'DISK';
         const ready = files.length > 0;

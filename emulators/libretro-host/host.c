@@ -80,6 +80,7 @@ static bool g_has_disk_cb = false;
 static bool g_has_disk_ext_cb = false;
 static bool g_loaded = false;
 static bool g_support_no_game = false;
+static bool g_fastforward = false;
 
 static void host_log(enum retro_log_level level, const char *fmt, ...) {
     if (level < RETRO_LOG_WARN) return;
@@ -173,6 +174,16 @@ static bool env_cb(unsigned cmd, void *data) {
         case RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL:
         case RETRO_ENVIRONMENT_SET_MESSAGE:
         case RETRO_ENVIRONMENT_SET_ROTATION:
+            return true;
+        case RETRO_ENVIRONMENT_GET_FASTFORWARDING:
+            if (data) *(bool *)data = g_fastforward;
+            return true;
+        case RETRO_ENVIRONMENT_SET_FASTFORWARDING_OVERRIDE:
+            if (data) {
+                const struct retro_fastforwarding_override *ff =
+                    (const struct retro_fastforwarding_override *)data;
+                g_fastforward = ff->fastforward;
+            }
             return true;
         case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS:
             return true;
@@ -312,6 +323,7 @@ int host_load_game(const char *path) {
         retro_unload_game();
         g_loaded = false;
     }
+    g_fastforward = false;
     struct retro_system_info sys_info = {0};
     retro_get_system_info(&sys_info);
 
@@ -412,6 +424,7 @@ EMSCRIPTEN_KEEPALIVE float *host_get_audio_ptr(void) { return g_audio_buf; }
 EMSCRIPTEN_KEEPALIVE size_t host_get_audio_frames(void) { return g_audio_frames; }
 EMSCRIPTEN_KEEPALIVE double host_get_fps(void) { return g_fps; }
 EMSCRIPTEN_KEEPALIVE double host_get_sample_rate(void) { return g_sample_rate; }
+EMSCRIPTEN_KEEPALIVE int host_get_fastforward(void) { return g_fastforward ? 1 : 0; }
 EMSCRIPTEN_KEEPALIVE size_t host_serialize_size(void) { return g_loaded ? retro_serialize_size() : 0; }
 EMSCRIPTEN_KEEPALIVE int host_serialize(uint8_t *buf, size_t size) { return (g_loaded && retro_serialize(buf, size)) ? 1 : 0; }
 EMSCRIPTEN_KEEPALIVE int host_unserialize(const uint8_t *buf, size_t size) { return (g_loaded && retro_unserialize(buf, size)) ? 1 : 0; }

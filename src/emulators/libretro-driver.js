@@ -66,7 +66,8 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
         case 'pet-4032':
             base = {
                 vice_pet_model: '3032B',
-                vice_autostart: 'enabled',
+                vice_autostart: 'warp',
+                vice_autoloadwarp: 'tape_mute',
                 vice_drive_true_emulation: 'enabled',
             };
             break;
@@ -74,7 +75,8 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
             base = {
                 vice_vic20_model: 'VIC20 NTSC',
                 vice_vic20_memory_expansions: '35kB',
-                vice_autostart: 'enabled',
+                vice_autostart: 'warp',
+                vice_autoloadwarp: 'tape_mute',
                 vice_drive_true_emulation: 'enabled',
             };
             break;
@@ -83,7 +85,9 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
                 vice_c64_model: 'C64 PAL',
                 vice_ram_expansion_unit: 'none',
                 vice_joyport: '2',
-                vice_autostart: 'enabled',
+                vice_autostart: 'warp',
+                vice_autoloadwarp: 'tape_mute',
+                vice_warp_boost: 'enabled',
                 vice_drive_true_emulation: 'enabled',
                 vice_sid_engine: 'ReSID',
                 vice_sid_model: '6581',
@@ -92,7 +96,8 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
         case 'plus4':
             base = {
                 vice_plus4_model: 'PLUS4 PAL',
-                vice_autostart: 'enabled',
+                vice_autostart: 'warp',
+                vice_autoloadwarp: 'tape_mute',
                 vice_drive_true_emulation: 'enabled',
             };
             break;
@@ -101,7 +106,9 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
                 vice_c128_model: 'C128 DCR PAL',
                 vice_ram_expansion_unit: 'none',
                 vice_joyport: '2',
-                vice_autostart: 'enabled',
+                vice_autostart: 'warp',
+                vice_autoloadwarp: 'tape_mute',
+                vice_warp_boost: 'enabled',
                 vice_drive_true_emulation: 'enabled',
                 vice_sid_engine: 'ReSID',
                 vice_sid_model: '6581',
@@ -167,7 +174,8 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
 
 export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity, driveAudio = true, hardwareConfig = null }) {
     const coreName = exhibit.core;
-    const moduleUrl = runtimeUrl(`/runtime/cores/${coreName}.js`);
+    const coreRev = '20261226-2';
+    const moduleUrl = runtimeUrl(`/runtime/cores/${coreName}.js?v=${coreRev}`);
     const audio = createAudioSink();
     let mod = null;
     let running = false;
@@ -180,6 +188,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
     const mountedPaths = new Map(); // slotId -> memfs path
     const pendingOptions = new Map();
     let modifiers = 0;
+    let wasFastForward = false;
 
     function updateModifiers(code, down) {
         const bit = {
@@ -212,9 +221,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         }));
     }
 
-    function stepFrame() {
-        if (!mod || !running) return;
-        mod._host_run_frame();
+    function presentVideo() {
         const w = mod._host_get_video_width();
         const h = mod._host_get_video_height();
         const ptr = mod._host_get_video_ptr();
@@ -222,17 +229,55 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             const rgba = mod.HEAPU8.subarray(ptr, ptr + w * h * 4);
             onFrame?.(rgba, w, h);
         }
-        const aFrames = mod._host_get_audio_frames();
-        if (aFrames > 0) {
-            const aPtr = mod._host_get_audio_ptr();
-            const rate = mod._host_get_sample_rate() || 44100;
-            const samples = mod.HEAPF32.subarray(aPtr >> 2, (aPtr >> 2) + aFrames * 2);
-            audio.pushInterleaved(samples, aFrames, rate);
+    }
+
+    function stepFrame({ silent = false, present = true } = {}) {
+        if (!mod || !running) return;
+        mod._host_run_frame();
+        if (present) presentVideo();
+        if (!silent) {
+            const aFrames = mod._host_get_audio_frames();
+            if (aFrames > 0) {
+                const aPtr = mod._host_get_audio_ptr();
+                const rate = mod._host_get_sample_rate() || 44100;
+                const samples = mod.HEAPF32.subarray(aPtr >> 2, (aPtr >> 2) + aFrames * 2);
+                audio.pushInterleaved(samples, aFrames, rate);
+            }
         }
     }
 
     function loop(now) {
         if (!running) return;
+        const fastForward = Boolean(mod?._host_get_fastforward?.());
+        if (fastForward) {
+            if (!wasFastForward) {
+                wasFastForward = true;
+                onStatus?.('Fast-forwarding loader…');
+                onDriveActivity?.('cassette', true);
+            }
+            const deadline = performance.now() + 12;
+            let ran = 0;
+            while (running && ran < 32 && performance.now() < deadline) {
+                mod._host_run_frame();
+                ran++;
+                if (!mod._host_get_fastforward?.()) break;
+            }
+            presentVideo();
+            lastTick = performance.now();
+            accumMs = 0;
+            if (!mod._host_get_fastforward?.()) {
+                wasFastForward = false;
+                onDriveActivity?.('cassette', false);
+                onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
+            }
+            rafId = requestAnimationFrame(loop);
+            return;
+        }
+        if (wasFastForward) {
+            wasFastForward = false;
+            onDriveActivity?.('cassette', false);
+            onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
+        }
         const dt = Math.min(100, now - lastTick);
         lastTick = now;
         const frameMs = 1000 / fps;
@@ -260,7 +305,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             }
         }
         mod = await factoryMod.default({
-            locateFile: file => runtimeUrl(`/runtime/cores/${file}`),
+            locateFile: file => runtimeUrl(`/runtime/cores/${file}?v=${coreRev}`),
             print: () => {},
             printErr: msg => {
                 if (msg && !/DriveROM: (2000|4000|CMDHD)/.test(msg)) console.warn(`[${coreName}]`, msg);

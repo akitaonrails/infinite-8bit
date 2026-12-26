@@ -54,7 +54,7 @@ link_libretro_wasm() {
                 -sFORCE_FILESYSTEM=1 \
                 -sEXIT_RUNTIME=0 \
                 -sERROR_ON_UNDEFINED_SYMBOLS=0 \
-                -sEXPORTED_FUNCTIONS='[\"_malloc\",\"_free\",\"_host_set_option\",\"_host_init\",\"_host_load_game\",\"_host_swap_disk\",\"_host_run_frame\",\"_host_reset\",\"_host_set_joypad\",\"_host_set_analog\",\"_host_key_event\",\"_host_get_video_ptr\",\"_host_get_video_width\",\"_host_get_video_height\",\"_host_get_audio_ptr\",\"_host_get_audio_frames\",\"_host_get_fps\",\"_host_get_sample_rate\",\"_host_serialize_size\",\"_host_serialize\",\"_host_unserialize\"]' \
+                -sEXPORTED_FUNCTIONS='[\"_malloc\",\"_free\",\"_host_set_option\",\"_host_init\",\"_host_load_game\",\"_host_swap_disk\",\"_host_run_frame\",\"_host_reset\",\"_host_set_joypad\",\"_host_set_analog\",\"_host_key_event\",\"_host_get_video_ptr\",\"_host_get_video_width\",\"_host_get_video_height\",\"_host_get_audio_ptr\",\"_host_get_audio_frames\",\"_host_get_fps\",\"_host_get_sample_rate\",\"_host_get_fastforward\",\"_host_serialize_size\",\"_host_serialize\",\"_host_unserialize\"]' \
                 -sEXPORTED_RUNTIME_METHODS='[\"FS\",\"cwrap\",\"ccall\",\"UTF8ToString\",\"stringToUTF8\"]' \
                 -o /out/${name}.js
         "
@@ -161,6 +161,40 @@ for rel in (
         txt = p.read_text()
         txt = re.sub(r'void\s+(mboardContext|ctx)\.(resume|suspend)\(\)(?!\.catch)', r'void \1.\2().catch(() => {})', txt)
         p.write_text(txt)
+
+# Allow embedding host (window.parent) to mount/boot disks across CDN/custom-domain origins
+# and reboot automatically on autostart mounts even when ProDOS is already running.
+ml = pathlib.Path("src/ui/api/messagelistener.ts")
+if ml.exists():
+    import subprocess
+    subprocess.run(["git", "checkout", "--", str(ml)], check=False)
+    txt = ml.read_text()
+    txt = txt.replace(
+        'import { handleSetDiskOrFileFromBuffer, prepWritableFile } from "../devices/disk/driveprops"',
+        'import { handleSetDiskOrFileFromBuffer, prepWritableFile, resetAllDiskDrives } from "../devices/disk/driveprops"'
+    )
+    txt = txt.replace(
+        'event.origin === "null" // VS Code webview sometimes reports null origin',
+        'event.origin === "null" || event.origin === window.location.origin || (window.parent !== window && event.source === window.parent)'
+    )
+    txt = txt.replace(
+        '  if (event.data.type === "loadDisk") {\n    try {\n      showGlobalProgressModal()\n      const { filename, filePath, data } = event.data',
+        '  if (event.data.type === "loadDisk") {\n    try {\n      showGlobalProgressModal()\n      const { filename, filePath, data, driveIndex = 0, autostart = true } = event.data'
+    )
+    txt = txt.replace(
+        'handleSetDiskOrFileFromBuffer(0, diskData.buffer, filename, null, customSaveHandler)',
+        'if (autostart !== false) { resetAllDiskDrives() }\n      handleSetDiskOrFileFromBuffer(Number(driveIndex) || 0, diskData.buffer, filename, null, customSaveHandler)'
+    )
+    txt = txt.replace(
+        'if (handleGetRunMode() === RUN_MODE.IDLE) {\n        passSetRunMode(RUN_MODE.NEED_BOOT)\n      }',
+        'if (autostart !== false || handleGetRunMode() === RUN_MODE.IDLE) {\n        setTimeout(() => passSetRunMode(RUN_MODE.NEED_BOOT), 40)\n      }'
+    )
+    if 'event.data.type === "infinite8bit:reset"' not in txt:
+        txt = txt.replace(
+            'if (event.data.type === "updateParameters") {',
+            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
+        )
+    ml.write_text(txt)
 PY
         npm ci --no-audit --no-fund
         npm run build
