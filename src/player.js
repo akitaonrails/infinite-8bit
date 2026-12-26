@@ -2,6 +2,7 @@
 // WebGL2 CRT shader, Gamepad-to-Joystick mapper, Symbolic/Positional keyboard + visual SVG keymap,
 // Clipboard BASIC Paste modal, My Floppies & My Cassettes, Software Library, and Save States.
 
+import { attachShelfCarousel } from './carousel.js';
 import { createCrtRenderer } from './crt-shader.js';
 import { createDriveAudio } from './drive-audio.js';
 import { createEmulatorDriver } from './emulators/driver.js';
@@ -113,6 +114,47 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     const hwSlots = getHardwareSlots(exhibit.id);
     let hwConfig = loadHardwareConfig(exhibit.id);
     let hwDirty = false;
+    const mountedItemsBySlot = new Map(); // slotId -> { itemId, fileIdx }
+    const boxartManifest = await fetch('/runtime/boxart/index.json', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
+    const boxartSet = new Set(Array.isArray(boxartManifest) ? boxartManifest : (boxartManifest?.ids || []));
+    const boxartVer = typeof boxartManifest?.version === 'string' ? boxartManifest.version : '';
+
+    function resolveArtwork(item, files) {
+        if (boxartSet.has(item.id)) {
+            return {
+                src: `/runtime/boxart/${item.id}.webp${boxartVer ? `?v=${encodeURIComponent(boxartVer)}` : ''}`,
+                isCover: true,
+            };
+        }
+        const fext = (files?.[0]?.ext || '').toLowerCase();
+        const isCart = CART_EXTS.has(fext) || item.kind === 'Cartridge';
+        const isTape = ['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) || item.kind === 'Cassette';
+        if (isCart) {
+            return {
+                src: exhibit.family === 'MSX' ? '/assets/media/cartridge-msx.webp' : '/assets/media/cartridge-cbm.webp',
+                isCover: false,
+            };
+        }
+        if (isTape) {
+            return { src: '/assets/media/cassette-data.webp', isCover: false };
+        }
+        if (['cpc-464', 'cpc-6128', 'zx-spectrum-128'].includes(exhibit.id)) {
+            return { src: '/assets/media/floppy-30.webp', isCover: false };
+        }
+        if (exhibit.family === 'MSX') {
+            return { src: '/assets/media/floppy-35.webp', isCover: false };
+        }
+        return { src: '/assets/media/floppy-525.webp', isCover: false };
+    }
+
+    function findMountedSlotForItem(itemId) {
+        for (const [slotId, info] of mountedItemsBySlot.entries()) {
+            if (info.itemId === itemId) return { slotId, ...info };
+        }
+        return null;
+    }
     const allTitles = softwareFor(exhibit);
     const stagedMedia = mediaIndex?.library || [];
     const stagedBySource = new Map();
@@ -299,14 +341,17 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             <details class="drawer" id="drawer-cartridges">
                 <summary>Cartridges (${cartReadyCount} ready)</summary>
                 <div class="drawer-tray">
-                    <div class="media-banner is-cart">
-                        <img src="/assets/media-cartridge.webp" alt="Classic 8-bit ROM cartridges" loading="lazy">
-                        <div class="media-banner-copy">
+                    <div class="shelf-head">
+                        <div>
                             <h3>ROM Cartridges — Instant Plug &amp; Boot</h3>
-                            <p>Authentic ROM cartridges auto-boot immediately with zero load commands. Insert one below or save your own local ROMs in browser storage.</p>
+                            <p>Scroll with mouse, touch, or ←/→ arrow keys. Click a cartridge to insert &amp; boot — click again to eject.</p>
                         </div>
                     </div>
-                    <div class="cart-grid" data-cart-grid></div>
+                    <div class="shelf-carousel" data-cart-carousel>
+                        <button type="button" class="shelf-nav prev" data-carousel-prev aria-label="Scroll cartridges left">‹</button>
+                        <div class="shelf-track" data-carousel-track data-cart-grid role="list"></div>
+                        <button type="button" class="shelf-nav next" data-carousel-next aria-label="Scroll cartridges right">›</button>
+                    </div>
                     <form class="floppy-create cart-upload" data-cart-upload>
                         <label>Add your own ROM cartridge (${(exhibit.mediaSlots.find(s => s.kind === 'cartridge')?.formats || ['rom']).map(f => '.' + f).join(' ')})
                             <input type="file" name="file" accept="${(exhibit.mediaSlots.find(s => s.kind === 'cartridge')?.formats || ['rom']).map(f => '.' + f).join(',')}">
@@ -323,7 +368,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             <details class="drawer" id="drawer-software">
                 <summary>Software Library (${libReadyCount} ready)</summary>
                 <div class="drawer-tray">
-                    <div class="toolbar">
+                    <div class="toolbar shelf-toolbar">
                         <div class="tabs" data-lib-tabs>
                             <button type="button" class="button small" aria-pressed="true" data-cat="all">All</button>
                             <button type="button" class="button small" aria-pressed="false" data-cat="Game">Games</button>
@@ -332,9 +377,13 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                             <button type="button" class="button small" aria-pressed="false" data-cat="Creativity">Creativity</button>
                             <button type="button" class="button small" aria-pressed="false" data-cat="Demo">Demos</button>
                         </div>
-                        <input type="search" data-lib-search placeholder="Search ${escape(exhibit.name)} floppies &amp; tapes…">
+                        <input type="search" data-lib-search placeholder="Search ${escape(exhibit.name)} software…">
                     </div>
-                    <div class="software-grid" data-lib-grid></div>
+                    <div class="shelf-carousel" data-lib-carousel>
+                        <button type="button" class="shelf-nav prev" data-carousel-prev aria-label="Scroll software left">‹</button>
+                        <div class="shelf-track" data-carousel-track data-lib-grid role="list"></div>
+                        <button type="button" class="shelf-nav next" data-carousel-next aria-label="Scroll software right">›</button>
+                    </div>
                 </div>
             </details>` : ''}
 
@@ -347,14 +396,18 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                     <div class="hw-head">
                         <div>
                             <h3>${escape(exhibit.name)} — Expansion Slots &amp; Jumpers</h3>
-                            <p>Defaults prioritize maximum software compatibility. Toggle optional RAM expansions, sound cards, or co-processors below.</p>
+                            <p>Safe defaults keep maximum software compatibility. Click any toggle card to install or remove it, then reboot to apply.</p>
                         </div>
                         <div class="media-buttons">
                             <button type="button" class="button small primary" data-hw-apply hidden>Apply &amp; Reboot</button>
                             <button type="button" class="button small" data-hw-reset>Safe Defaults</button>
                         </div>
                     </div>
-                    <div class="hw-grid" data-hw-grid></div>
+                    <div class="shelf-carousel" data-hw-carousel>
+                        <button type="button" class="shelf-nav prev" data-carousel-prev aria-label="Scroll expansion cards left">‹</button>
+                        <div class="shelf-track" data-carousel-track data-hw-grid role="list"></div>
+                        <button type="button" class="shelf-nav next" data-carousel-next aria-label="Scroll expansion cards right">›</button>
+                    </div>
                 </div>
             </details>` : ''}
         </div>
@@ -530,7 +583,10 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId);
         playMediaEject(slot);
         await driver?.ejectMedia(slotId);
+        mountedItemsBySlot.delete(slotId);
         updateSlotLabel(slotId, '');
+        renderCartridges?.();
+        renderLibrary?.();
     }
 
     const floppyMgr = hasFloppy ? attachPersonalMedia(root, exhibit, 'floppy', {
@@ -608,6 +664,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         driver?.destroy();
         driver = null;
         powered = false;
+        mountedItemsBySlot.clear();
+        renderCartridges?.();
+        renderLibrary?.();
         overlay.hidden = false;
         for (const btn of powerButtons) {
             btn.disabled = false;
@@ -889,9 +948,27 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     const cartUploadForm = root.querySelector('[data-cart-upload]');
     const cartSlot = (exhibit.mediaSlots || []).find(s => s.kind === 'cartridge');
 
+    const cartCarousel = attachShelfCarousel(root.querySelector('[data-cart-carousel]'));
+    const libCarousel = attachShelfCarousel(root.querySelector('[data-lib-carousel]'));
+    const hwCarousel = attachShelfCarousel(root.querySelector('[data-hw-carousel]'));
+    for (const d of drawers) {
+        d.addEventListener('toggle', () => {
+            if (!d.open) return;
+            cartCarousel.refresh();
+            libCarousel.refresh();
+            hwCarousel.refresh();
+        });
+    }
+
     async function launchLibraryItem(item, fileIdx = 0) {
         const entry = (stagedBySource.get(item?.source) || [])[fileIdx];
         if (!item || !entry) return;
+        const already = findMountedSlotForItem(item.id);
+        if (already && already.fileIdx === fileIdx && powered) {
+            await ejectFromSlot(already.slotId);
+            say(`Ejected ${item.name}.`);
+            return;
+        }
         if (item.joystick?.port) gamepads.setPort(item.joystick.port);
         if (item.joystick?.mode) gamepads.setMode(item.joystick.mode);
         say(`Downloading ${item.name}…`);
@@ -905,6 +982,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             autostart: true,
             disableCoreAutorun: hasBootCmd,
         });
+        mountedItemsBySlot.set(slot.id, { itemId: item.id, fileIdx });
+        renderCartridges();
+        renderLibrary();
         for (const d of drawers) d.open = false;
         if (hasBootCmd && powered) {
             say(`Booting ${item.name} (${item.bootCommand.trim()})…`);
@@ -917,7 +997,42 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         }
     }
 
-    // Hardware Expansion Cards drawer
+    function renderBoxartCard(item, { isCart = false } = {}) {
+        const files = stagedBySource.get(item.source) || [];
+        const cat = normalizeSoftwareCategory(item);
+        const art = resolveArtwork(item, files);
+        const mounted = findMountedSlotForItem(item.id);
+        const isMounted = Boolean(mounted && powered);
+        const fext = (files[0]?.ext || '').toLowerCase();
+        const mediaKind = CART_EXTS.has(fext) || item.kind === 'Cartridge'
+            ? 'CART'
+            : ['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) || item.kind === 'Cassette'
+                ? 'TAPE'
+                : 'DISK';
+        const ready = files.length > 0;
+        const attrKey = isCart ? 'data-mount-cart' : 'data-mount-lib';
+        return `<article class="boxart-card${isMounted ? ' is-mounted' : ''}${ready ? ' is-ready' : ' is-archive'}${art.isCover ? ' has-cover' : ' is-placeholder'}" role="listitem" tabindex="${ready ? '0' : '-1'}" data-carousel-card ${ready ? `${attrKey}="${escape(item.id)}" data-file-idx="${mounted?.fileIdx ?? 0}"` : ''} aria-pressed="${isMounted ? 'true' : 'false'}" title="${escape(item.name)} — ${isMounted ? 'Click to eject' : ready ? 'Click to mount & boot' : 'Drop local file onto CRT'}">
+            <img class="boxart-img" src="${escape(art.src)}" alt="${escape(item.name)}" loading="lazy">
+            ${!art.isCover ? `<div class="boxart-media-stamp" aria-hidden="true"><span>${escape(item.name)}</span></div>` : ''}
+            <div class="boxart-top">
+                <span class="boxart-pill">${item.year} · ${mediaKind}</span>
+                ${isMounted
+                    ? '<span class="boxart-pill boxart-pill-mounted">● MOUNTED</span>'
+                    : ready
+                        ? `<span class="boxart-pill boxart-pill-cat">${escape(cat)}</span>`
+                        : '<span class="boxart-pill boxart-pill-dim">LOCAL</span>'}
+            </div>
+            <div class="boxart-overlay">
+                <h4 class="boxart-title">${escape(item.name)}</h4>
+                <p class="boxart-desc">${escape(item.note)}</p>
+                ${files.length > 1
+                    ? `<div class="boxart-disks">${files.map((_, i) => `<button type="button" class="boxart-disk-btn${isMounted && mounted.fileIdx === i ? ' is-active' : ''}" ${attrKey}="${escape(item.id)}" data-file-idx="${i}">Disk ${i + 1}</button>`).join('')}</div>`
+                    : `<span class="boxart-cta">${isMounted ? '● Mounted — Click to Eject' : ready ? (isCart ? 'Click to Insert & Boot' : 'Click to Mount & Boot') : `Drop .${escape(item.kind.toLowerCase())} onto CRT`}</span>`}
+            </div>
+        </article>`;
+    }
+
+    // Hardware Expansion Cards Carousel
     const hwGrid = root.querySelector('[data-hw-grid]');
     const hwSummary = root.querySelector('[data-hw-summary]');
     const hwApplyBtn = root.querySelector('[data-hw-apply]');
@@ -931,36 +1046,66 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         hwGrid.innerHTML = hwSlots.map(slot => {
             const val = hwConfig[slot.id] ?? slot.defaultValue;
             const isDefault = val === slot.defaultValue;
-            const tag = slot.optional
-                ? (val ? '<span class="badge hw-badge-on">INSTALLED</span>' : '<span class="badge">OPTIONAL · OFF</span>')
-                : (isDefault ? '<span class="badge hw-badge-safe">SAFE DEFAULT</span>' : '<span class="badge hw-badge-on">CUSTOM</span>');
-            const control = slot.kind === 'toggle'
-                ? `<label class="hw-switch"><input type="checkbox" data-hw-slot="${escape(slot.id)}" ${val ? 'checked' : ''}><span>${val ? 'Installed (ON)' : 'Removed (OFF)'}</span></label>`
-                : `<select data-hw-slot="${escape(slot.id)}">${slot.options.map(o => `<option value="${escape(o.value)}" ${o.value === val ? 'selected' : ''}>${escape(o.label)}</option>`).join('')}</select>`;
-            return `<article class="hw-card${val && slot.kind === 'toggle' ? ' is-installed' : ''}">
-                <div class="hw-card-top">
-                    <span class="hw-slot-label">${escape(slot.slot)}</span>
-                    ${tag}
+            const installed = slot.kind === 'toggle' ? Boolean(val) : !isDefault;
+            const statusPill = slot.kind === 'toggle'
+                ? (val ? '<span class="boxart-pill boxart-pill-mounted">● INSTALLED</span>' : '<span class="boxart-pill boxart-pill-dim">OFF</span>')
+                : (isDefault ? '<span class="boxart-pill boxart-pill-cat">SAFE DEFAULT</span>' : '<span class="boxart-pill boxart-pill-mounted">● CUSTOM</span>');
+            const artSrc = slot.art || '/assets/cards/rom-eprom.webp';
+            return `<article class="boxart-card hw-boxart-card${installed ? ' is-mounted' : ''}" role="listitem" tabindex="0" data-carousel-card ${slot.kind === 'toggle' ? `data-hw-toggle="${escape(slot.id)}"` : ''} aria-pressed="${installed ? 'true' : 'false'}">
+                <img class="boxart-img" src="${escape(artSrc)}" alt="${escape(slot.name)}" loading="lazy">
+                <div class="boxart-top">
+                    <span class="boxart-pill">${escape(slot.slot)}</span>
+                    ${statusPill}
                 </div>
-                <h4>${escape(slot.name)}</h4>
-                <p>${escape(slot.description)}</p>
-                <div class="hw-control">${control}</div>
+                <div class="boxart-overlay">
+                    <h4 class="boxart-title">${escape(slot.name)}</h4>
+                    <p class="boxart-desc">${escape(slot.description)}</p>
+                    ${slot.kind === 'toggle'
+                        ? `<span class="boxart-cta">${val ? '● Installed — Click to Remove' : 'Click to Install Card'}</span>`
+                        : `<div class="hw-select-wrap"><select data-hw-slot="${escape(slot.id)}" aria-label="${escape(slot.name)}">${slot.options.map(o => `<option value="${escape(o.value)}" ${o.value === val ? 'selected' : ''}>${escape(o.label)}</option>`).join('')}</select></div>`}
+                </div>
             </article>`;
         }).join('');
+        hwCarousel.refresh();
     }
 
+    function applyHardwareSlotChange(slot, nextVal) {
+        hwConfig = { ...hwConfig, [slot.id]: nextVal };
+        saveHardwareConfig(exhibit.id, hwConfig);
+        hwDirty = true;
+        if (slot.kind === 'toggle') {
+            if (nextVal) foley.cartridgeInsert();
+            else foley.cartridgeEject();
+        }
+        renderHardwareSlots();
+        say(powered
+            ? `Updated ${slot.name}. Click "Apply & Reboot" in Expansion Cards to power-cycle with the new hardware.`
+            : `Updated ${slot.name} — ready for next Power On.`);
+    }
+
+    hwGrid?.addEventListener('click', ev => {
+        if (ev.target.closest('select')) return;
+        const card = ev.target.closest('[data-hw-toggle]');
+        if (!card) return;
+        const slot = hwSlots.find(s => s.id === card.dataset.hwToggle);
+        if (!slot) return;
+        const cur = hwConfig[slot.id] ?? slot.defaultValue;
+        applyHardwareSlotChange(slot, !cur);
+    });
+    hwGrid?.addEventListener('keydown', ev => {
+        if (ev.target.closest('select')) return;
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        const card = ev.target.closest('[data-hw-toggle]');
+        if (!card) return;
+        ev.preventDefault();
+        card.click();
+    });
     hwGrid?.addEventListener('change', ev => {
         const el = ev.target.closest('[data-hw-slot]');
         if (!el) return;
         const slot = hwSlots.find(s => s.id === el.dataset.hwSlot);
         if (!slot) return;
-        hwConfig = { ...hwConfig, [slot.id]: slot.kind === 'toggle' ? el.checked : el.value };
-        saveHardwareConfig(exhibit.id, hwConfig);
-        hwDirty = true;
-        renderHardwareSlots();
-        say(powered
-            ? `Updated ${slot.name}. Click "Apply & Reboot" in Expansion Cards to power-cycle with the new hardware.`
-            : `Updated ${slot.name} — ready for next Power On.`);
+        applyHardwareSlotChange(slot, el.value);
     });
     hwApplyBtn?.addEventListener('click', async () => {
         hwDirty = false;
@@ -982,41 +1127,29 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     });
     renderHardwareSlots();
 
-    if (cartGrid) {
+    function renderCartridges() {
+        if (!cartGrid) return;
         const sortedCarts = [...cartridgeTitles].sort(
             (a, b) => Number((stagedBySource.get(b.source)?.length || 0) > 0) - Number((stagedBySource.get(a.source)?.length || 0) > 0),
         );
-        cartGrid.innerHTML = sortedCarts.map(item => {
-            const files = stagedBySource.get(item.source) || [];
-            const cat = normalizeSoftwareCategory(item);
-            const ext = (files[0]?.ext || 'rom').toUpperCase();
-            return `<article class="skeuo-media skeuo-cart">
-                <div class="cart-shell" aria-hidden="true">
-                    <span class="cart-ribs"></span>
-                    <span class="cart-tag">${escape(ext)}</span>
-                    <span class="cart-ribs"></span>
-                </div>
-                <div class="skeuo-label cart-label">
-                    <div class="media-card-head">
-                        <strong>${escape(item.name)}</strong>
-                        <span class="badge">${item.year} · ${escape(cat)}</span>
-                    </div>
-                    <p class="media-card-meta">${escape(item.note)}</p>
-                </div>
-                <div class="media-buttons">
-                    ${files.length
-                        ? `<button type="button" class="button small primary" data-mount-cart="${escape(item.id)}">Insert &amp; Boot Cartridge</button>`
-                        : `<span class="status archive">Drop local .${escape(cartSlot?.formats?.[0] || 'rom')} onto CRT</span>`}
-                </div>
-                <div class="cart-pins" aria-hidden="true"></div>
-            </article>`;
-        }).join('') || '<p class="floppy-empty">Upload your own ROM cartridge below or drop a cartridge image onto the CRT.</p>';
-
+        cartGrid.innerHTML = sortedCarts.map(item => renderBoxartCard(item, { isCart: true })).join('')
+            || '<p class="floppy-empty">Upload your own ROM cartridge below or drop a cartridge image onto the CRT.</p>';
+        cartCarousel.refresh();
+    }
+    if (cartGrid) {
+        renderCartridges();
         cartGrid.addEventListener('click', async ev => {
-            const btn = ev.target.closest('[data-mount-cart]');
-            if (!btn) return;
-            const item = cartridgeTitles.find(t => t.id === btn.dataset.mountCart);
-            await launchLibraryItem(item, 0);
+            const target = ev.target.closest('[data-mount-cart]');
+            if (!target) return;
+            const item = cartridgeTitles.find(t => t.id === target.dataset.mountCart);
+            await launchLibraryItem(item, Number(target.dataset.fileIdx) || 0);
+        });
+        cartGrid.addEventListener('keydown', ev => {
+            if (ev.key !== 'Enter' && ev.key !== ' ') return;
+            const card = ev.target.closest('[data-mount-cart]');
+            if (!card) return;
+            ev.preventDefault();
+            card.click();
         });
     }
 
@@ -1099,33 +1232,14 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             const ra = (stagedBySource.get(a.source)?.length || 0) > 0 ? 0 : 1;
             const rb = (stagedBySource.get(b.source)?.length || 0) > 0 ? 0 : 1;
             if (ra !== rb) return ra - rb;
+            const ba = boxartSet.has(a.id) ? 0 : 1;
+            const bb = boxartSet.has(b.id) ? 0 : 1;
+            if (ba !== bb) return ba - bb;
             return kindPriority(a) - kindPriority(b);
         });
-        libGrid.innerHTML = filtered.map(item => {
-            const files = stagedBySource.get(item.source) || [];
-            const cat = normalizeSoftwareCategory(item);
-            const cls = cat === 'Game' ? 'is-game' : item.kind === 'Cassette' ? 'on-cd' : '';
-            return `<article class="software-card ${cls}">
-                <div>
-                    <div class="media-card-head">
-                        <h3>${escape(item.name)}</h3>
-                        <span class="badge">${item.year} · ${escape(cat)}</span>
-                    </div>
-                    <p>${escape(item.note)}</p>
-                </div>
-                <div class="media-buttons">
-                    ${files.length
-                        ? files.map((f, i) => {
-                            const fext = (f.ext || '').toLowerCase();
-                            const fkind = CART_EXTS.has(fext) ? 'Cartridge'
-                                : ['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(fext) ? 'Cassette'
-                                : 'Floppy';
-                            return `<button type="button" class="button small primary" data-mount-lib="${escape(item.id)}" data-file-idx="${i}">${files.length > 1 ? `Mount Disk ${i + 1}` : `Mount &amp; Boot (${fkind})`}</button>`;
-                        }).join('')
-                        : `<span class="status archive">Drop local ${escape(item.kind.toLowerCase())} onto CRT</span>`}
-                </div>
-            </article>`;
-        }).join('') || '<p class="floppy-empty">No matching titles.</p>';
+        libGrid.innerHTML = filtered.map(item => renderBoxartCard(item, { isCart: false })).join('')
+            || '<p class="floppy-empty">No matching titles.</p>';
+        libCarousel.refresh();
     }
 
     root.querySelector('[data-lib-tabs]')?.addEventListener('click', ev => {
@@ -1137,10 +1251,17 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     });
     libSearch?.addEventListener('input', renderLibrary);
     libGrid?.addEventListener('click', async ev => {
-        const btn = ev.target.closest('[data-mount-lib]');
-        if (!btn) return;
-        const item = libraryTitles.find(t => t.id === btn.dataset.mountLib);
-        await launchLibraryItem(item, Number(btn.dataset.fileIdx) || 0);
+        const target = ev.target.closest('[data-mount-lib]');
+        if (!target) return;
+        const item = libraryTitles.find(t => t.id === target.dataset.mountLib);
+        await launchLibraryItem(item, Number(target.dataset.fileIdx) || 0);
+    });
+    libGrid?.addEventListener('keydown', ev => {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        const card = ev.target.closest('[data-mount-lib]');
+        if (!card) return;
+        ev.preventDefault();
+        card.click();
     });
     renderLibrary();
 
@@ -1148,6 +1269,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         floppyMgr?.saveMounted();
         cassetteMgr?.saveMounted();
         gamepads.destroy();
+        cartCarousel.destroy();
+        libCarousel.destroy();
+        hwCarousel.destroy();
         resizeObserver.disconnect();
         crt.destroy();
         foley.destroy();

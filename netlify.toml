@@ -24,3 +24,8 @@
   for = "/runtime/previews/index.json"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/runtime/boxart/index.json"
+  [headers.values]
+    Cache-Control = "no-cache"

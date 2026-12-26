@@ -119,11 +119,23 @@ if [[ $mode == live ]]; then
         --cache-control "public, max-age=3600" \
         "${sync_extra[@]}"
 
-    # 3. Mutable 3D monitor previews & media catalog index: short 60s TTL + ETag revalidation
+    # 3. Mutable 3D monitor previews, box art & media catalog index
     if [[ -d "$source_dir/runtime/previews" ]]; then
         aws s3 sync "$source_dir/runtime/previews/" "s3://$bucket/site/live/runtime/previews/" \
             --cache-control "public, max-age=60, must-revalidate" \
             "${sync_extra[@]}"
+    fi
+    if [[ -d "$source_dir/runtime/boxart" ]]; then
+        aws s3 sync "$source_dir/runtime/boxart/" "s3://$bucket/site/live/runtime/boxart/" \
+            --exclude "index.json" \
+            --cache-control "public, max-age=86400" \
+            "${sync_extra[@]}"
+        if [[ -f "$source_dir/runtime/boxart/index.json" ]]; then
+            aws s3 cp "$source_dir/runtime/boxart/index.json" "s3://$bucket/site/live/runtime/boxart/index.json" \
+                --content-type "application/json" \
+                --cache-control "public, max-age=60, must-revalidate" \
+                "${sync_extra[@]}"
+        fi
     fi
     aws s3 cp "$source_dir/media/index.json" "s3://$bucket/site/live/media/index.json" \
         --content-type "application/json" \
