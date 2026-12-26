@@ -29,7 +29,24 @@
 }
 .on-desk .crt:not(:fullscreen), .on-desk .crt:not(:fullscreen) .bezel { border-color: transparent; background: none; box-shadow: none; }
 @keyframes backdrop-enter { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .exhibit-backdrop { animation: none; } }
+@keyframes chrome-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.exhibit-page.from-transition .exhibit-backdrop { animation: none; }
+.exhibit-page.from-transition .crt-bottom,
+.exhibit-page.from-transition .player-status,
+.exhibit-page.from-transition .drawer-dock,
+.exhibit-page.from-transition .leave-pc {
+    animation: chrome-rise .38s cubic-bezier(.22, 1, .36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .exhibit-backdrop,
+    .exhibit-page.from-transition .crt-bottom,
+    .exhibit-page.from-transition .player-status,
+    .exhibit-page.from-transition .drawer-dock,
+    .exhibit-page.from-transition .leave-pc { animation: none; }
+}
 .on-desk .crt-bottom {
     position: relative;
     z-index: 5;

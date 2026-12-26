@@ -85,5 +85,16 @@ export async function attachBackdrop(root, exhibit) {
     observer.observe(screen);
     window.addEventListener('resize', draw);
     document.addEventListener('fullscreenchange', draw);
+    draw();
     requestAnimationFrame(draw);
+
+    return {
+        destroy() {
+            observer.disconnect();
+            window.removeEventListener('resize', draw);
+            document.removeEventListener('fullscreenchange', draw);
+            renderer.dispose();
+            canvas.remove();
+        },
+    };
 }

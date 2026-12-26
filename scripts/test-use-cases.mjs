@@ -96,12 +96,34 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     assert.match(webDriversSrc, /onShortcut\('paste'\)/);
     assert.match(webDriversSrc, /autochain:\s*'1'/);
 
-    // Cartridge-heavy machines also include genuine non-cartridge floppy/cassette titles
+    // Cartridge-heavy machines also include genuine non-cartridge floppy/cassette titles (>=12 depth per format)
     const byId = id => softwareFor(catalog.find(e => e.id === id));
-    assert.ok(byId('vic20').some(s => s.kind === 'Floppy') && byId('vic20').some(s => s.kind === 'Cassette'));
-    assert.ok(byId('msx1').some(s => s.kind === 'Floppy') && byId('msx1').some(s => s.kind === 'Cassette'));
-    assert.ok(byId('c64').some(s => s.kind === 'Cassette'));
-    assert.ok(byId('bbc-b').some(s => s.kind === 'Cassette'));
+    const countKind = (id, kind) => byId(id).filter(s => s.kind === kind).length;
+    assert.ok(countKind('vic20', 'Cartridge') >= 12 && countKind('vic20', 'Floppy') >= 12 && countKind('vic20', 'Cassette') >= 12);
+    assert.ok(countKind('c64', 'Cartridge') >= 12 && countKind('c64', 'Floppy') >= 12 && countKind('c64', 'Cassette') >= 12);
+    assert.ok(countKind('msx1', 'Cartridge') >= 12 && countKind('msx1', 'Floppy') >= 12 && countKind('msx1', 'Cassette') >= 12);
+    assert.ok(countKind('atari-800xl', 'Cartridge') >= 12 && countKind('atari-800xl', 'Floppy') >= 12 && countKind('atari-800xl', 'Cassette') >= 12);
+    assert.ok(countKind('bbc-b', 'Floppy') >= 12 && countKind('bbc-b', 'Cassette') >= 12);
+    assert.ok(countKind('cpc-464', 'Floppy') >= 12 && countKind('cpc-464', 'Cassette') >= 12);
+    assert.ok(countKind('zx-spectrum-128', 'Floppy') >= 12 && countKind('zx-spectrum-128', 'Cassette') >= 12);
+    assert.ok(countKind('plus4', 'Floppy') >= 12 && countKind('plus4', 'Cassette') >= 12);
+    assert.ok(countKind('oric-atmos', 'Floppy') >= 12 && countKind('oric-atmos', 'Cassette') >= 12);
+    assert.ok(countKind('pet-4032', 'Floppy') >= 12 && countKind('pet-4032', 'Cassette') >= 12);
+    assert.ok(countKind('trs80-m3', 'Floppy') >= 12 && countKind('trs80-m3', 'Cassette') >= 12);
+    assert.ok(countKind('dragon32', 'Cartridge') >= 12 && countKind('dragon32', 'Cassette') >= 12);
+
+    // Smooth zero-reload SPA zoom + crossfade transition from homepage timeline to exhibit player
+    const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+    assert.match(mainSrc, /transitionTimelineToExhibit/);
+    assert.match(mainSrc, /timeline-transition-curtain/);
+    assert.match(mainSrc, /history\.pushState/);
+
+    // Per-machine UTF-8 -> vintage charset sanitization prevents garbled symbols on Paste
+    assert.equal(normalizePasteText('c64', '10 print “olá_mundo” {a|b}\\~'), '10 PRINT "OLA-MUNDO" (A/B)/-');
+    assert.equal(normalizePasteText('zx81', '10 print "café!" [x_1]'), '10 PRINT "CAFE " (X-1)');
+    assert.equal(normalizePasteText('dragon32', 'print {a_b}~\\|'), 'PRINT (A-B)-//');
+    assert.equal(normalizePasteText('apple2e', '10 PRINT “Hello — café”'), '10 PRINT "Hello - cafe"');
+    assert.match(webDriversSrc, /win\.addEventListener\('paste'/);
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {

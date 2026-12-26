@@ -69,8 +69,13 @@ export function createDesk(root, exhibits, start, { onMove, onView }) {
 
     function aimAtScreen(tangent) {
         const { screenMesh, screenSize } = stations[target];
-        const distance = Math.max(screenSize.height * 1.42 / (2 * tangent), screenSize.width * 1.12 / (2 * tangent * camera.aspect));
+        const distance = Math.max(
+            screenSize.height * 1.24 / (2 * tangent),
+            screenSize.width * 1.12 / (2 * tangent * camera.aspect),
+        ) + (screenSize.dz || 0);
         screenMesh.getWorldPosition(goalLookAt);
+        // Align vertical framing closely with the zoomed-in exhibit player's .guest-screen position
+        goalLookAt.y -= screenSize.height * 0.055;
         screenMesh.getWorldDirection(goalPosition);
         goalPosition.multiplyScalar(distance).add(goalLookAt);
     }
@@ -187,7 +192,8 @@ export function createDesk(root, exhibits, start, { onMove, onView }) {
         resize();
     }
 
-    new ResizeObserver(resize).observe(stage);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
     resize();
     renderer.setAnimationLoop(frame);
 
@@ -229,11 +235,17 @@ export function createDesk(root, exhibits, start, { onMove, onView }) {
             stations[target].yaw = 0;
             entering = true;
             wake(90);
-            return new Promise(resolve => setTimeout(resolve, reducedMotion ? 0 : 520));
+            return new Promise(resolve => setTimeout(resolve, reducedMotion ? 0 : 480));
         },
         stepBack() {
             entering = false;
             wake(90);
+        },
+        destroy() {
+            clearTimeout(fadeTimer);
+            resizeObserver.disconnect();
+            renderer.setAnimationLoop(null);
+            renderer.dispose();
         },
     };
 }

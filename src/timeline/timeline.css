@@ -185,3 +185,24 @@
 @media (prefers-reduced-motion: reduce) {
     .timeline *, .timeline ::before { transition: none; }
 }
+.timeline-transition-curtain {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 60 !important;
+    pointer-events: none !important;
+    opacity: 1;
+    transform: scale(1);
+    transform-origin: center 46%;
+    transition: opacity .38s cubic-bezier(.22, 1, .36, 1), transform .38s cubic-bezier(.22, 1, .36, 1);
+}
+.timeline-transition-curtain.is-fading {
+    opacity: 0;
+    transform: scale(1.035);
+}
+.timeline-page.is-returning {
+    animation: timeline-return-in .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes timeline-return-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

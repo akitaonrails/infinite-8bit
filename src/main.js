@@ -57,9 +57,22 @@ function layout(content, current = '') {
         <footer class="site-footer"><div class="shell"><a href="/">Infinite 8-Bit</a><span>A browser museum of the 8-bit microcomputer era.</span><a href="/about">About &amp; Self-Hosting</a></div></footer>`;
 }
 
-function renderTimelinePage() {
+let activeCleanup = null;
+
+function clearActiveView() {
+    for (const curtain of document.querySelectorAll('.timeline-transition-curtain')) {
+        curtain.remove();
+    }
+    if (activeCleanup) {
+        try { activeCleanup(); } catch { /* ignore */ }
+        activeCleanup = null;
+    }
+}
+
+function renderTimelinePage({ startId = null, returning = false } = {}) {
+    clearActiveView();
     document.title = 'Infinite 8-Bit — The classic 8-bit microcomputer archive';
-    app.innerHTML = `<main id="main" class="timeline timeline-page">
+    app.innerHTML = `<main id="main" class="timeline timeline-page${returning ? ' is-returning' : ''}">
         <div class="timeline-stage">
             <p class="timeline-message" role="status">Setting up the desk…</p>
             <button type="button" class="timeline-arrow prev" data-nav-prev aria-label="Previous microcomputer" title="Previous machine (←)">‹</button>
@@ -100,8 +113,10 @@ function renderTimelinePage() {
     }));
 
     import('./timeline/timeline.js').then(({ attachTimeline }) => {
-        attachTimeline(app.querySelector('.timeline-page'), enriched, {
-            start: 'c64',
+        const timelineEl = app.querySelector('.timeline-page');
+        if (!timelineEl) return;
+        attachTimeline(timelineEl, enriched, {
+            start: startId || 'c64',
             details(exhibit) {
                 const docs = (exhibit.documentaries || []).slice(0, 3);
                 return `<p>${escape(exhibit.description)}</p>
@@ -112,6 +127,47 @@ function renderTimelinePage() {
                     </dl>
                     ${docs.length ? `<div class="timeline-docs"><strong>Documentaries — The 8-Bit Guy</strong>${docs.map(d => `<a href="${escape(d.url)}" target="_blank" rel="noopener noreferrer">${d.kind === 'playlist' ? '☰' : '▶'} ${escape(d.title)} ↗</a>`).join('')}</div>` : ''}`;
             },
+            onOpen(selected, destroyTimeline) {
+                const exhibit = catalog.find(ex => ex.id === selected.id) || selected;
+                transitionTimelineToExhibit(exhibit, timelineEl, destroyTimeline);
+            },
+        }).then(handle => {
+            if (handle?.destroy && app.contains(timelineEl)) {
+                activeCleanup = handle.destroy;
+            }
+        });
+    });
+}
+
+async function openExhibitView(exhibit, { fromTransition = false, pushUrl = false } = {}) {
+    if (pushUrl) {
+        history.pushState({ view: 'exhibit', id: exhibit.id }, '', exhibitPath(exhibit));
+    }
+    document.title = `${exhibit.name} (${exhibit.year}) — Infinite 8-Bit`;
+    const handle = await mountPlayer(app, exhibit, mediaIndex, {
+        fromTransition,
+        onLeave(exhibitId) {
+            clearActiveView();
+            history.pushState({ view: 'timeline', id: exhibitId }, '', `/#${exhibitId}`);
+            renderTimelinePage({ startId: exhibitId, returning: true });
+        },
+    });
+    activeCleanup = handle?.unmount || null;
+}
+
+async function transitionTimelineToExhibit(exhibit, timelineEl, destroyTimeline) {
+    // Keep the zoomed-in 3D timeline canvas frozen as a crossfade curtain while mounting the exhibit underneath
+    activeCleanup = null;
+    timelineEl.classList.add('timeline-transition-curtain');
+    document.body.appendChild(timelineEl);
+    await openExhibitView(exhibit, { fromTransition: true, pushUrl: true });
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            timelineEl.classList.add('is-fading');
+            setTimeout(() => {
+                try { destroyTimeline?.(); } catch { /* ignore */ }
+                timelineEl.remove();
+            }, 400);
         });
     });
 }
@@ -248,25 +304,30 @@ function renderAboutPage() {
     </div>`, 'About');
 }
 
-// Route resolution
-const path = location.pathname.replace(/\/$/, '') || '/';
-const exhibitMatch = /^\/(\d{4})\/([a-z0-9-]+)$/.exec(path);
-if (path === '/') {
-    renderTimelinePage();
-} else if (path === '/catalog') {
-    renderCatalogPage();
-} else if (path === '/library') {
-    renderLibraryPage();
-} else if (path === '/about') {
-    renderAboutPage();
-} else if (exhibitMatch) {
-    const exhibit = catalog.find(ex => ex.id === exhibitMatch[2]);
-    if (exhibit) {
-        document.title = `${exhibit.name} (${exhibit.year}) — Infinite 8-Bit`;
-        mountPlayer(app, exhibit, mediaIndex);
+// Route resolution (supports both direct loads and seamless SPA transitions)
+function renderCurrentRoute({ returning = false } = {}) {
+    clearActiveView();
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    const exhibitMatch = /^\/(\d{4})\/([a-z0-9-]+)$/.exec(path);
+    if (path === '/') {
+        renderTimelinePage({ startId: location.hash.slice(1) || null, returning });
+    } else if (path === '/catalog') {
+        renderCatalogPage();
+    } else if (path === '/library') {
+        renderLibraryPage();
+    } else if (path === '/about') {
+        renderAboutPage();
+    } else if (exhibitMatch) {
+        const exhibit = catalog.find(ex => ex.id === exhibitMatch[2]);
+        if (exhibit) {
+            openExhibitView(exhibit, { fromTransition: false, pushUrl: false });
+        } else {
+            renderCatalogPage();
+        }
     } else {
         renderCatalogPage();
     }
-} else {
-    renderCatalogPage();
 }
+
+window.addEventListener('popstate', () => renderCurrentRoute({ returning: true }));
+renderCurrentRoute();

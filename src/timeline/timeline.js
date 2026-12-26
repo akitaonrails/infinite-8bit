@@ -60,7 +60,7 @@ function attachRail(root, exhibits) {
 
 const DEFAULT_EXHIBIT = 'c64';
 
-export async function attachTimeline(root, catalog, { start, details }) {
+export async function attachTimeline(root, catalog, { start, details, onOpen } = {}) {
     const exhibits = furnishTimeline(catalog);
     const name = root.querySelector('.timeline-name');
     const hint = root.querySelector('.timeline-hint');
@@ -113,13 +113,36 @@ export async function attachTimeline(root, catalog, { start, details }) {
         describe(shownIndex);
     }
 
+    let opening = false;
+    function onHashChange() {
+        const index = atId(location.hash.slice(1));
+        if (index >= 0) desk.goTo(index);
+    }
+    function onPageShow(event) {
+        if (!event.persisted) return;
+        opening = false;
+        root.classList.remove('entering');
+        desk.stepBack();
+    }
+    function destroy() {
+        removeEventListener('hashchange', onHashChange);
+        removeEventListener('pageshow', onPageShow);
+        desk?.destroy();
+    }
+
     async function open() {
+        if (opening) return;
+        opening = true;
         toggleDetails(false);
         root.classList.add('entering');
-        const { id, href } = exhibits[desk.index()];
-        address.name(id);
+        const current = exhibits[desk.index()];
+        address.name(current.id);
         await desk.enter();
-        location.assign(href);
+        if (onOpen) {
+            onOpen(current, destroy);
+        } else {
+            location.assign(current.href);
+        }
     }
 
     await loadFonts();
@@ -142,13 +165,8 @@ export async function attachTimeline(root, catalog, { start, details }) {
     root.addEventListener('pointerdown', event => {
         if (card && !event.target.closest('.timeline-details, .timeline-more')) toggleDetails(false);
     });
-    addEventListener('hashchange', () => {
-        const index = atId(location.hash.slice(1));
-        if (index >= 0) desk.goTo(index);
-    });
-    addEventListener('pageshow', event => {
-        if (!event.persisted) return;
-        root.classList.remove('entering');
-        desk.stepBack();
-    });
+    addEventListener('hashchange', onHashChange);
+    addEventListener('pageshow', onPageShow);
+
+    return { destroy };
 }

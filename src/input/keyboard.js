@@ -91,6 +91,8 @@ const COMMODORE_OVERRIDES = {
     ';': { code: 'Quote', shift: false },
     ']': { code: 'Quote', shift: true },
     '=': { code: 'Backslash', shift: false },
+    '\\': null,
+    '_': null,
 };
 
 // ZX Spectrum uses Symbol Shift (mapped to ControlRight in Fuse) for punctuation
@@ -229,10 +231,33 @@ const UTF_REPLACEMENTS = [
     [/\u03C0/gi, 'PI'],
     [/\u2026/g, '...'],
     [/\u00DF/g, 'ss'],
+    [/\u00A3/g, '#'],
+    [/\u2190/g, '<-'],
+    [/\u2192/g, '->'],
     [/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' '],
     [/[\u200B-\u200D\uFEFF]/g, ''],
     [/\t/g, '  '],
 ];
+
+// Per-machine character-set sanitization so unsupported host punctuation never produces
+// garbled PETSCII/VDG graphics blocks or silently triggers unrelated keys on paste.
+const MACHINE_CHARSET_RULES = {
+    // Commodore PETSCII (no { } _ ~ | \)
+    pet: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    c64: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    c128: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    plus4: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    // Sinclair ZX81 64-character set (A-Z, 0-9, space, " $ : ? ( ) > < = + - * / ; , .)
+    zx81: [
+        [/[\[{]/g, '('], [/[\]}]/g, ')'], [/'/g, '"'], [/[_~]/g, '-'], [/[|\\]/g, '/'],
+        [/[^A-Z0-9 "\$:?\(\)><=+\-*/;,\.\n]/g, ' '],
+    ],
+    // Motorola 6847 VDG on Dragon 32/64 (uppercase ASCII, no { } _ ~ | \)
+    dragon32: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    // TRS-80 Model III & Atari 8-bit ATASCII (uppercase-default BASIC, no { } ~ |)
+    trs80: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/']],
+    atari800xl: [[/\{/g, '('], [/\}/g, ')'], [/~/g, '-']],
+};
 
 export function normalizePasteText(keyboardType, rawText) {
     let text = String(rawText ?? '').replace(/\r\n?/g, '\n');
@@ -242,7 +267,13 @@ export function normalizePasteText(keyboardType, rawText) {
     text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     text = text.replace(/[^\x20-\x7E\n]/g, '');
     if (['pet', 'c64', 'c128', 'plus4', 'zx81', 'dragon32', 'trs80', 'atari800xl'].includes(keyboardType)) {
-        return text.toUpperCase();
+        text = text.toUpperCase();
+    }
+    const rules = MACHINE_CHARSET_RULES[keyboardType];
+    if (rules) {
+        for (const [pattern, replacement] of rules) {
+            text = text.replace(pattern, replacement);
+        }
     }
     return text;
 }
@@ -418,7 +449,7 @@ export function createKeyboardController(exhibit, { onKey, onHighlight, customKe
     }
 
     function handleKeyDown(event) {
-        if (event.metaKey || (event.ctrlKey && event.shiftKey && event.code === 'KeyV')) return false;
+        if (event.metaKey || (event.ctrlKey && event.shiftKey && (event.code === 'KeyV' || event.code === 'KeyC'))) return false;
         if (event.repeat) return true;
 
         const meta = { mode, key: event.key };

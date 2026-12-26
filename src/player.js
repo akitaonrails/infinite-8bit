@@ -112,7 +112,7 @@ function machineDetailsMarkup(exhibit) {
     `;
 }
 
-export async function mountPlayer(root, exhibit, mediaIndex) {
+export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, fromTransition = false } = {}) {
     const hasCartridge = (exhibit.mediaSlots || []).some(s => s.kind === 'cartridge');
     const hasFloppy = (exhibit.mediaSlots || []).some(s => s.kind === 'floppy');
     const hasCassette = (exhibit.mediaSlots || []).some(s => s.kind === 'cassette');
@@ -189,7 +189,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     const defaultPhosphor = exhibit.phosphor || 'color';
 
     root.innerHTML = `
-    <div class="exhibit-page">
+    <div class="exhibit-page${fromTransition ? ' from-transition' : ''}">
         <a class="leave-pc" href="/#${escape(exhibit.id)}">← Timeline</a>
         <section id="player" class="player-stage">
             <div class="crt" data-phosphor="${escape(defaultPhosphor)}">
@@ -453,8 +453,14 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     root.querySelector('[data-internals-close]')?.addEventListener('click', () => internalsDialog?.close());
     internalsDialog?.addEventListener('click', ev => { if (ev.target === internalsDialog) internalsDialog.close(); });
 
-    // Attach 3D room backdrop behind the CRT
-    attachBackdrop(root.querySelector('#player'), exhibit).catch(() => {});
+    // Attach 3D room backdrop behind the CRT (await first frame so SPA transitions crossfade seamlessly)
+    const backdropHandle = await attachBackdrop(root.querySelector('#player'), exhibit).catch(() => null);
+
+    root.querySelector('.leave-pc')?.addEventListener('click', ev => {
+        if (!onLeave || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        onLeave(exhibit.id);
+    });
 
     const crtEl = root.querySelector('.crt');
     const canvas = root.querySelector('.crt-canvas');
@@ -680,9 +686,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                     if (slot?.kind === 'cassette') foley.cassetteIO();
                     else if (slot?.kind === 'floppy') foley.floppyIO();
                 },
-                onShortcut(action) {
+                onShortcut(action, payload) {
                     if (action === 'copy') handleClipboardCopy();
-                    else if (action === 'paste') handleClipboardPaste();
+                    else if (action === 'paste') handleClipboardPaste(payload ?? null);
                 },
             });
             await driver.start(initialMedia);
@@ -1462,16 +1468,29 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     });
     renderLibrary();
 
-    window.addEventListener('beforeunload', () => {
+    let unmounted = false;
+    function unmount() {
+        if (unmounted) return;
+        unmounted = true;
+        clearTimeout(guideTimer);
+        window.removeEventListener('beforeunload', unmount);
         window.removeEventListener('keydown', onGlobalKeyDown, true);
         document.removeEventListener('paste', onGlobalPaste);
         floppyMgr?.saveMounted();
         cassetteMgr?.saveMounted();
+        keyboard.paster.cancel();
+        keyboard.releaseAll();
         gamepads.destroy();
+        driver?.destroy();
+        driver = null;
         libCarousel.destroy();
         hwCarousel.destroy();
         resizeObserver.disconnect();
+        backdropHandle?.destroy();
         crt.destroy();
         foley.destroy();
-    });
+    }
+
+    window.addEventListener('beforeunload', unmount);
+    return { unmount };
 }

@@ -104,6 +104,16 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                                 onShortcut('copy');
                             }
                         }, true);
+                        // Intercept OS-triggered native paste inside the iframe so UTF-8 text is always
+                        // sanitized to the machine's character set (ignore our own synthetic typeText paste events)
+                        win.addEventListener('paste', ev => {
+                            if (!ev.isTrusted) return;
+                            const text = ev.clipboardData?.getData('text/plain');
+                            if (!text) return;
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            onShortcut('paste', text);
+                        }, true);
                     } catch { /* cross-origin safeguard */ }
                 };
                 bindIframeShortcuts();
