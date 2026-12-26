@@ -48,6 +48,7 @@ test('Apple IIe defaults to green phosphor and boots directly via Apple2TS embed
 
 test('Hardware expansion cards default to compatibility-safe profiles and CPC multi-file disks have explicit boot commands', () => {
     assert.equal(resolveCoreHardwareOptions('c64').vice_ram_expansion_unit, 'none');
+    assert.equal(resolveCoreHardwareOptions('vic20').vice_vic20_model, 'VIC20 NTSC');
     assert.equal(resolveCoreHardwareOptions('cpc-6128').cap32_ram, '128');
     assert.equal(resolveCoreHardwareOptions('atari-800xl').atari800_system, '800XL (64K)');
     assert.equal(resolveCoreHardwareOptions('zx-spectrum-128').fuse_turbosound, 'disabled');
@@ -55,6 +56,11 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     assert.equal(resolveWebHardwareParams('msx2').ram, '512');
     const bombJack = softwareFor(catalog.find(e => e.id === 'cpc-6128')).find(s => s.id === 'cpc-bomb-jack');
     assert.equal(bombJack?.bootCommand, 'RUN"BOMB\n');
+    // Every microcomputer has at least 2 non-game (utility/productivity/programming/creativity) titles
+    for (const ex of catalog) {
+        const nonGames = softwareFor(ex).filter(s => s.category !== 'Game' && s.category !== 'Cassette');
+        assert.ok(nonGames.length >= 2, `${ex.id} only has ${nonGames.length} non-game titles (expected >= 2)`);
+    }
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {

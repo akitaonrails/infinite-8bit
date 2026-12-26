@@ -3,8 +3,8 @@
 
 export const software = [
     // --- Commodore PET ---
-    { id: 'pet-wordpro', name: 'WordPro 4 Plus', exhibits: ['pet-4032'], category: 'Productivity', kind: 'Floppy', year: 1980, source: 'pet/wordpro4', note: 'Early PET business word processor supporting 40- and 80-column screens.' },
-    { id: 'pet-supermon', name: 'Supermon 64 / PET', exhibits: ['pet-4032'], category: 'Programming', kind: 'Floppy', year: 1981, source: 'pet/supermon', note: 'Jim Butterfield’s classic 6502 machine-language monitor.' },
+    { id: 'pet-wordpro', name: 'WordPro 3+/4 (No-ROM)', exhibits: ['pet-4032'], category: 'Productivity', kind: 'Floppy', year: 1980, source: 'pet/wordpro4', note: 'Early PET business word processor (No-ROM edition for 40- and 80-column PETs).' },
+    { id: 'pet-supermon', name: 'Supermon PET (6502 Monitor)', exhibits: ['pet-4032'], category: 'Programming', kind: 'Floppy', year: 1981, source: 'pet/supermon', note: 'Jim Butterfield’s classic 6502 machine-language monitor (Disk 1: BASIC 2 / 3032B, Disk 2: BASIC 4 / 4032).' },
     { id: 'pet-microchess', name: 'Microchess', exhibits: ['pet-4032'], category: 'Game', kind: 'Cassette', year: 1978, source: 'pet/microchess', note: 'Peter Jennings’s historic chess program—one of the first commercial micro hits.' },
     { id: 'pet-space-invaders', name: 'Space Invaders (PET)', exhibits: ['pet-4032'], category: 'Game', kind: 'Cassette', year: 1979, source: 'pet/space-invaders', note: 'Fast PETSCII arcade shooter showcasing the PET’s character graphics.' },
     { id: 'pet-lunar-lander', name: 'Lunar Lander (PET)', exhibits: ['pet-4032'], category: 'Game', kind: 'Cassette', year: 1978, source: 'pet/lunar-lander', note: 'Classic thrust-and-fuel physics landing simulation.' },
@@ -32,8 +32,8 @@ export const software = [
     { id: 'zx81-1k-chess', name: '1K ZX Chess', exhibits: ['zx81'], category: 'Game', kind: 'Cassette', year: 1983, source: 'zx81/1k-chess', note: 'David Horne’s legendary chess engine packed into just 672 bytes.' },
 
     // --- BBC Micro Model B & Master 128 ---
-    { id: 'bbc-view', name: 'Acornsoft View & ViewSheet', exhibits: ['bbc-b', 'bbc-master'], category: 'Productivity', kind: 'Floppy', year: 1984, source: 'bbc/view', note: 'Acorn’s word processor and spreadsheet suite.' },
-    { id: 'bbc-logo', name: 'Acornsoft Logo', exhibits: ['bbc-b', 'bbc-master'], category: 'Programming', kind: 'Floppy', year: 1984, source: 'bbc/logo', note: 'Turtle graphics and functional programming for UK schools.' },
+    { id: 'bbc-view', name: 'Wordpower & Psion VU-Calc', exhibits: ['bbc-b', 'bbc-master'], category: 'Productivity', kind: 'Floppy', year: 1986, source: 'bbc/view', note: 'BBC Micro disk word processor & Psion spreadsheet (BBC Master also includes Acornsoft View in ROM via *VIEW).' },
+    { id: 'bbc-logo', name: 'Oxford Pascal (BBC Micro)', exhibits: ['bbc-b', 'bbc-master'], category: 'Programming', kind: 'Floppy', year: 1984, source: 'bbc/logo', note: 'Classic structured Pascal compiler & IDE boot disk for UK schools and BBC Micro developers.' },
     { id: 'bbc-elite', name: 'Elite (1984 Original)', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Floppy', year: 1984, source: 'bbc/elite', note: 'Ian Bell & David Braben’s open-world 3D space trading masterpiece. Mount in Drive 0 and press Shift+Break.' },
     { id: 'bbc-chuckie-egg', name: 'Chuckie Egg', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Floppy', year: 1983, source: 'bbc/chuckie-egg', note: 'A&F Software’s crisp 6502 ladder-and-egg platformer.' },
     { id: 'bbc-repton', name: 'Repton 1–3', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Floppy', year: 1985, source: 'bbc/repton', note: 'Superior Software’s beloved boulder-puzzle series.' },
@@ -79,7 +79,7 @@ export const software = [
     { id: 'zx-cpm-plus3', name: 'CP/M Plus (+3 Disk)', exhibits: ['zx-spectrum-128'], category: 'Productivity', kind: 'Floppy', year: 1987, source: 'zx/cpm-plus3', note: 'Run Digital Research CP/M Plus natively on the Spectrum +3 3-inch drive.' },
 
     // --- Dragon 32 ---
-    { id: 'dragon-os9', name: 'OS-9 Level 1 (6809)', exhibits: ['dragon32'], category: 'Productivity', kind: 'Floppy', year: 1983, source: 'dragon32/os9', note: 'Real-time multitasking Unix-like OS for the Motorola 6809.' },
+    { id: 'dragon-os9', name: 'NitrOS-9 Level 1 (6809)', exhibits: ['dragon32'], category: 'Productivity', kind: 'Floppy', year: 1983, source: 'dragon32/os9', note: 'Real-time multitasking Unix-like OS-9 Level 1 disk for the Motorola 6809 Dragon 64.' },
     { id: 'dragon-cuthbert', name: 'Cuthbert Goes Walkabout', exhibits: ['dragon32'], category: 'Game', kind: 'Cassette', year: 1983, source: 'dragon32/cuthbert', note: 'Microdeal’s signature Welsh mascot arcade platformer.' },
     { id: 'dragon-chuckie-egg', name: 'Chuckie Egg (Dragon)', exhibits: ['dragon32'], category: 'Game', kind: 'Cassette', year: 1984, source: 'dragon32/chuckie-egg', note: 'Silky-smooth 6809 port of the UK platform hit.' },
     { id: 'dragon-downland', name: 'Downland', exhibits: ['dragon32'], category: 'Game', kind: 'Cartridge', year: 1983, source: 'dragon32/downland', note: 'Challenging cave-jumping classic for 6809 machines.' },
@@ -143,7 +143,7 @@ export const software = [
 
     // --- Amstrad CPC 464 & 6128 ---
     { id: 'cpc-cpm', name: 'CP/M Plus (Amstrad 6128)', exhibits: ['cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'cpc/cpm-plus', bootCommand: '|CPM\n', note: 'Digital Research CP/M 3.0 with 80-column Mode 2 text and Dr. Logo.' },
-    { id: 'cpc-protext', name: 'Arnor Protext', exhibits: ['cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1986, source: 'cpc/protext', bootCommand: 'RUN"PROTEXT\n', note: 'Acclaimed British word processor for the Amstrad CPC.' },
+    { id: 'cpc-protext', name: 'Arnor Protext', exhibits: ['cpc-464', 'cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1986, source: 'cpc/protext', bootCommand: 'RUN"PROTEXT\n', note: 'Acclaimed British word processor for the Amstrad CPC.' },
     { id: 'cpc-maxam', name: 'Arnor Maxam Z80 Assembler', exhibits: ['cpc-464', 'cpc-6128'], category: 'Programming', kind: 'Floppy', year: 1986, source: 'cpc/maxam', note: 'Fast resident Z80 assembler and debugger.' },
     { id: 'cpc-abadia', name: 'La Abadía del Crimen', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1987, source: 'cpc/abadia', note: 'Opera Soft’s legendary Spanish isometric abbey mystery—widely hailed as the zenith of Spanish 8-bit gaming.' },
     { id: 'cpc-sorcery', name: 'Sorcery+', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1985, source: 'cpc/sorcery-plus', note: 'Virgin Games’ lush colorful Mode 0 wizard adventure.' },
@@ -308,6 +308,25 @@ export const software = [
     { id: 'plus4-bmx-simulator', name: 'BMX Simulator (Plus/4)', exhibits: ['plus4'], category: 'Game', kind: 'Cassette', year: 1987, source: 'plus4/bmx-simulator', note: 'Codemasters’ beloved top-down stunt-racing classic.' },
     { id: 'plus4-ghost-town', name: 'Ghost Town', exhibits: ['plus4'], category: 'Game', kind: 'Cassette', year: 1985, source: 'plus4/ghost-town', note: 'Kingsoft’s charming Wild West puzzle-adventure for Plus/4.' },
     { id: 'plus4-punchy', name: 'Punchy', exhibits: ['plus4'], category: 'Game', kind: 'Cassette', year: 1984, source: 'plus4/punchy', note: 'Mr. Micro’s punchy seaside platformer for C16/Plus/4.' },
+
+    // --- Second-Pass Must-Have Utilities, Productivity, Programming & Creativity ---
+    { id: 'plus4-financial-advisor', name: 'Financial Advisor (Cartridge)', exhibits: ['plus4'], category: 'Productivity', kind: 'Cartridge', year: 1984, source: 'plus4/financial-advisor', note: 'Official Commodore Plus/4 ROM cartridge for loan, interest, and financial calculations.' },
+    { id: 'plus4-calc-plus', name: 'Calc-Plus Spreadsheet', exhibits: ['plus4'], category: 'Productivity', kind: 'Floppy', year: 1984, source: 'plus4/calc-plus', note: 'Commodore’s dedicated disk-based spreadsheet suite for the Plus/4.' },
+    { id: 'plus4-mega-assembler', name: 'Mega Assembler v5.4', exhibits: ['plus4'], category: 'Programming', kind: 'Floppy', year: 1986, source: 'plus4/mega-assembler', note: 'Full-featured 6502/7501 macro assembler & monitor for Commodore Plus/4.' },
+    { id: 'plus4-home-office', name: 'Home Office Wordpro', exhibits: ['plus4'], category: 'Productivity', kind: 'Cassette', year: 1985, source: 'plus4/home-office', note: 'Audiogenic’s full-screen word processor for the C16 & Plus/4.' },
+    { id: 'vic20-super-expander', name: 'Commodore Super Expander', exhibits: ['vic20'], category: 'Programming', kind: 'Cartridge', year: 1981, source: 'vic20/super-expander', note: 'Commodore’s iconic BASIC graphics & music extension cartridge (adds PLOT, DRAW, SOUND).' },
+    { id: 'vic20-programmers-aid', name: 'Commodore Programmer’s Aid', exhibits: ['vic20'], category: 'Programming', kind: 'Cartridge', year: 1982, source: 'vic20/programmers-aid', note: 'Adds RENUMBER, AUTO, FIND, TRACE, and programmable function keys (start with SYS 28681).' },
+    { id: 'vic20-forth', name: 'HES VIC Forth v1.10', exhibits: ['vic20'], category: 'Programming', kind: 'Cartridge', year: 1982, source: 'vic20/forth', note: 'Fast FIG-Forth stack-oriented compiler cartridge for the VIC-20.' },
+    { id: 'pet-visicalc', name: 'VisiCalc 1.70 (PET No-ROM)', exhibits: ['pet-4032'], category: 'Productivity', kind: 'Floppy', year: 1980, source: 'pet/visicalc', note: 'Dan Bricklin & Bob Frankston’s historic spreadsheet ported to Commodore PET (no dongle ROM required).' },
+    { id: 'pet-assembler', name: 'PET 6502 Assembler Disk', exhibits: ['pet-4032'], category: 'Programming', kind: 'Floppy', year: 1981, source: 'pet/assembler', note: 'Classic 6502 assembly language development tools and source examples for the PET.' },
+    { id: 'dragon-6809-asm', name: '6809 Editor Assembler', exhibits: ['dragon32'], category: 'Programming', kind: 'Cassette', year: 1983, source: 'dragon32/6809-asm', note: 'Native Motorola 6809 text editor and assembler for Dragon 32/64.' },
+    { id: 'dragon-teleforth', name: 'Tele Forth (Dragon)', exhibits: ['dragon32'], category: 'Programming', kind: 'Cassette', year: 1982, source: 'dragon32/teleforth', note: 'Armadillo Software’s fast interactive Forth compiler for the Dragon 32.' },
+    { id: 'zx81-tasword', name: 'Tasword (ZX81)', exhibits: ['zx81'], category: 'Productivity', kind: 'Cassette', year: 1982, source: 'zx81/tasword', note: 'Tasman Software’s pioneering 64-column word processor squeezed into the ZX81.' },
+    { id: 'oric-author', name: 'Tansoft Author v2.01', exhibits: ['oric-atmos'], category: 'Productivity', kind: 'Cassette', year: 1983, source: 'oric/author', note: 'Tansoft’s flagship Oric-1 / Atmos word processor.' },
+    { id: 'oric-forth83', name: 'Oric FORTH-83', exhibits: ['oric-atmos'], category: 'Programming', kind: 'Floppy', year: 1984, source: 'oric/forth83', note: 'Disk-based Forth-83 development environment for Oric Microdisc.' },
+    { id: 'bbc-art-studio', name: 'The Art Studio (BBC)', exhibits: ['bbc-b', 'bbc-master'], category: 'Creativity', kind: 'Floppy', year: 1989, source: 'bbc/art-studio', note: 'Mode 1/2 pixel art paint suite for BBC Micro & Master.' },
+    { id: 'bbc-fleet-street', name: 'Fleet Street Editor', exhibits: ['bbc-b', 'bbc-master'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'bbc/fleet-street', note: 'Mirrorsoft’s famous 8-bit desktop publishing & newsletter layout suite.' },
+    { id: 'msx-zen-asm', name: 'Kuma Zen Z80 Assembler', exhibits: ['msx1', 'msx2'], category: 'Programming', kind: 'Cartridge', year: 1986, source: 'msx/zen-asm', note: 'Instant-boot ROM cartridge Z80 editor, assembler, and machine-code monitor for MSX.' },
 ];
 
 export function softwareFor(exhibit, titles = software) {

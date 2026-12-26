@@ -3,11 +3,11 @@
 // and keyboard ArrowLeft/ArrowRight/Home/End navigation.
 
 export function attachShelfCarousel(wrapper) {
-    if (!wrapper) return { refresh() {} };
+    if (!wrapper) return { refresh() {}, destroy() {} };
     const track = wrapper.querySelector('[data-carousel-track]');
     const prevBtn = wrapper.querySelector('[data-carousel-prev]');
     const nextBtn = wrapper.querySelector('[data-carousel-next]');
-    if (!track) return { refresh() {} };
+    if (!track) return { refresh() {}, destroy() {} };
 
     function updateNav() {
         if (!prevBtn || !nextBtn) return;

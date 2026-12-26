@@ -25,7 +25,7 @@ Whenever asked to add new games, utilities, productivity apps, or development to
 1. **Catalog & Source Registration**:
    - Add the entry to `src/software.js` with `id`, `name`, `exhibits`, `category` (`Game` | `Productivity` | `Programming` | `Creativity` | `Demo`), `kind` (`Cartridge` | `Floppy` | `Cassette`), `year`, `source`, concise `note`, and optional `joystick` port/mode hints.
    - Prioritize media formats cleanly: **Cartridges → Floppies → Cassettes** (avoid duplicate entries across formats for the same machine).
-   - Register the verified archival download in `scripts/sources.json` and stage it into `~/.local/share/infinite-8bit/media/` via `python3 scripts/media.py`.
+   - Register the verified archival download in `deploy/archival-media.json` and stage it into `~/.local/share/infinite-8bit/media/` via `python3 scripts/media.py`.
 2. **Boot & Loader Verification**:
    - Verify the staged image boots past `READY` / OS prompt in its emulator core.
    - For multi-file disks where blind core autorun picks the wrong file (common on Amstrad CPC `.dsk` images), inspect the disk directory and set an explicit `bootCommand` (e.g. `RUN"BOMB\n` or `|CPM\n`) in `src/software.js`.

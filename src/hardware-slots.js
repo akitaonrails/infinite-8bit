@@ -65,6 +65,20 @@ export const HARDWARE_SLOTS = {
             ],
             toCoreOptions: v => ({ vice_vic20_memory_expansions: v }),
         },
+        {
+            id: 'video',
+            name: 'Video Standard (VIC-I)',
+            slot: 'Motherboard',
+            art: '/assets/cards/video-board.webp',
+            kind: 'select',
+            defaultValue: 'VIC20 NTSC',
+            description: 'NTSC (60 Hz) properly centers classic Commodore & Atarisoft cartridges; switch to PAL (50 Hz) for European-only tapes & demos.',
+            options: [
+                { value: 'VIC20 NTSC', label: 'NTSC 60 Hz (Recommended — Centers Carts)' },
+                { value: 'VIC20 PAL', label: 'PAL 50 Hz (European)' },
+            ],
+            toCoreOptions: v => ({ vice_vic20_model: v }),
+        },
     ],
     c128: [
         {

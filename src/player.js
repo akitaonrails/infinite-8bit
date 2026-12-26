@@ -969,6 +969,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             say(`Ejected ${item.name}.`);
             return;
         }
+        // Close drawers immediately so the user sees the CRT boot/load without obstruction
+        for (const d of drawers) d.open = false;
         if (item.joystick?.port) gamepads.setPort(item.joystick.port);
         if (item.joystick?.mode) gamepads.setMode(item.joystick.mode);
         say(`Downloading ${item.name}…`);
@@ -986,6 +988,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         renderCartridges();
         renderLibrary();
         for (const d of drawers) d.open = false;
+        screenBox.focus({ preventScroll: true });
         if (hasBootCmd && powered) {
             say(`Booting ${item.name} (${item.bootCommand.trim()})…`);
             await new Promise(r => setTimeout(r, 1700));
@@ -1181,8 +1184,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         if (bootBtn) {
             const rec = await mediaStore(bootBtn.dataset.userCartBoot);
             if (!rec || !cartSlot) return;
-            await mountIntoSlot(cartSlot.id, new Uint8Array(rec.image), `${rec.name}.${rec.ext}`, { autostart: true });
             for (const d of drawers) d.open = false;
+            await mountIntoSlot(cartSlot.id, new Uint8Array(rec.image), `${rec.name}.${rec.ext}`, { autostart: true });
+            screenBox.focus({ preventScroll: true });
             return;
         }
         const delBtn = ev.target.closest('[data-user-cart-del]');
@@ -1202,8 +1206,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         await mediaStore(id, () => ({ id, kind: 'cartridge', name, ext, image: bytes, createdAt: Date.now(), updatedAt: Date.now() }));
         cartUploadForm.reset();
         await renderPersonalCarts();
-        await mountIntoSlot(cartSlot.id, bytes, file.name, { autostart: true });
         for (const d of drawers) d.open = false;
+        await mountIntoSlot(cartSlot.id, bytes, file.name, { autostart: true });
+        screenBox.focus({ preventScroll: true });
     });
     renderPersonalCarts();
 

@@ -2,6 +2,12 @@
   "description": "Verified archival software & games manifest for Infinite 8-Bit (downloaded via scripts/media.py into ~/.local/share/infinite-8bit/media).",
   "items": [
     {
+      "software": "apple2/appleworks",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/252_Appleworks_Startup_Copy_Version_1.5_1994/252_Appleworks_Startup_Copy_Version_1.5_1994.dsk",
+      "filename": "252_Appleworks_Startup_Copy_Version_1.5_1994.dsk"
+    },
+    {
       "software": "apple2/boulder-dash",
       "exhibit": "apple2e",
       "url": "https://archive.org/download/Apple_2_TOSEC_2012_04_23/Apple_2_TOSEC_2012_04_23.zip/Apple%202%20%5BTOSEC%20v2012-04-23%5D%2FApple%20II%20-%20Games%20-%20%5BDO%5D%20%28TOSEC-v2011-01-01_CM%29%2FBoulder%20Dash%20%281984%29%28MicroLab%29.zip",
@@ -32,6 +38,12 @@
       "filename": "Dig Dug (19xx)(Atarisoft).zip"
     },
     {
+      "software": "apple2/dos33-utils",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/028_Softdisk_Magazette_DOS_3.3_Collection/028_Softdisk_Magazette_DOS_3.3_Collection.dsk",
+      "filename": "028_Softdisk_Magazette_DOS_3.3_Collection.dsk"
+    },
+    {
       "software": "apple2/drol",
       "exhibit": "apple2e",
       "url": "https://archive.org/download/Apple_2_TOSEC_2012_04_23/Apple_2_TOSEC_2012_04_23.zip/Apple%202%20%5BTOSEC%20v2012-04-23%5D%2FApple%20II%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2010-01-16_CM%29%2FDrol%20%281983%29%28Broderbund%29.zip",
@@ -56,6 +68,12 @@
       "filename": "Lode_Runner_1983_Broderbund_cr_Reset_Vector.do"
     },
     {
+      "software": "apple2/merlin",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/Apple_2_TOSEC_2012_04_23/Apple_2_TOSEC_2012_04_23.zip/Apple%202%20%5BTOSEC%20v2012-04-23%5D%2FApple%20II%20-%20Applications%20-%20%5BDO%5D%20%28TOSEC-v2011-01-01_CM%29%2FMerlin-8%20v2.47%20%2819xx%29%28Bredon%2C%20Glen%20E.%29.zip",
+      "filename": "Merlin-8 v2.47 (19xx)(Bredon, Glen E.).zip"
+    },
+    {
       "software": "apple2/montezuma",
       "exhibit": "apple2e",
       "url": "https://archive.org/download/Apple_2_TOSEC_2012_04_23/Apple_2_TOSEC_2012_04_23.zip/Apple%202%20%5BTOSEC%20v2012-04-23%5D%2FApple%20II%20-%20Games%20-%20%5BDO%5D%20%28TOSEC-v2011-01-01_CM%29%2FMontezuma%27s%20Revenge%20%281984%29%28Parker%20Brothers%29%5Bcr%20Black%20Bag%20-%20High%20Society%5D.zip",
@@ -78,6 +96,24 @@
       "exhibit": "apple2e",
       "url": "https://archive.org/download/wozaday_Prince_of_Persia/00playable.woz",
       "filename": "00playable.woz"
+    },
+    {
+      "software": "apple2/print-shop",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/728_Print_Shop_Various/728_Print_Shop_Various.dsk",
+      "filename": "728_Print_Shop_Various.dsk"
+    },
+    {
+      "software": "apple2/ultima4",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/Apple_2_TOSEC_2012_04_23/Apple_2_TOSEC_2012_04_23.zip/Apple%202%20%5BTOSEC%20v2012-04-23%5D%2FApple%20II%20-%20Games%20-%20%5BDO%5D%20%28TOSEC-v2011-01-01_CM%29%2FUltima%20IV%20-%20Quest%20of%20the%20Avatar%20%281985%29%28Origin%29%28Disk%201%20of%204%29.zip",
+      "filename": "Ultima IV - Quest of the Avatar (1985)(Origin)(Disk 1 of 4).zip"
+    },
+    {
+      "software": "apple2/ultima4",
+      "exhibit": "apple2e",
+      "url": "https://archive.org/download/Apple_2_TOSEC_2012_04_23/Apple_2_TOSEC_2012_04_23.zip/Apple%202%20%5BTOSEC%20v2012-04-23%5D%2FApple%20II%20-%20Games%20-%20%5BDO%5D%20%28TOSEC-v2011-01-01_CM%29%2FUltima%20IV%20-%20Quest%20of%20the%20Avatar%20%281985%29%28Origin%29%28Disk%202%20of%204%29%28Britania%29%5Ba%5D.zip",
+      "filename": "Ultima IV - Quest of the Avatar (1985)(Origin)(Disk 2 of 4)(Britania)[a].zip"
     },
     {
       "software": "apple2/visicalc",
@@ -108,6 +144,12 @@
       "exhibit": "atari-800xl",
       "url": "https://archive.org/download/a8b_Asteroids_1981_Atari_US/Asteroids_1981_Atari_US.atr",
       "filename": "Asteroids_1981_Atari_US.atr"
+    },
+    {
+      "software": "atari800/atariwriter",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/cssa8d_AtariWriter_Plus_1985_Atari_US_800_XL_XE/AtariWriter%20Plus%20%281985%29%28Atari%29%28US%29%28Disk%201%20of%202%20Side%20A%29%28Program%20Disk%20800%20XL%2CXE%20Version%29%5B%21%5D%5BXL-OS%5D%5Bcr%20CSS%5D.atr",
+      "filename": "AtariWriter Plus (1985)(Atari)(US)(Disk 1 of 2 Side A)(Program Disk 800 XL,XE Version)[!][XL-OS][cr CSS].atr"
     },
     {
       "software": "atari800/ballblazer",
@@ -162,6 +204,12 @@
       "exhibit": "atari-800xl",
       "url": "https://archive.org/download/a8b_Gyruss_1984_Parker_Brothers_US/Gyruss_1984_Parker_Brothers_US.atr",
       "filename": "Gyruss_1984_Parker_Brothers_US.atr"
+    },
+    {
+      "software": "atari800/mac65",
+      "exhibit": "atari-800xl",
+      "url": "https://archive.org/download/a8b_cart_MAC_65_v1.01_1984_OSS_US/MAC_65_v1.01_1984_OSS_US.rom",
+      "filename": "MAC_65_v1.01_1984_OSS_US.rom"
     },
     {
       "software": "atari800/mario-bros",
@@ -224,6 +272,12 @@
       "filename": "Arcadians (1982)(Acornsoft).zip"
     },
     {
+      "software": "bbc/art-studio",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Applications%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FArt%20Studio%2C%20The%20%281989%29%28Impact%29%5Bh%5D%5BARTLOAD%5D.zip",
+      "filename": "Art Studio, The (1989)(Impact)[h][ARTLOAD].zip"
+    },
+    {
       "software": "bbc/castle-quest",
       "exhibit": "bbc-b",
       "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FCastle%20Quest%20%2819xx%29%28Micro%20Power%29.zip",
@@ -254,6 +308,12 @@
       "filename": "Exile (19xx)(Superior).zip"
     },
     {
+      "software": "bbc/fleet-street",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Applications%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FFleet%20Street%20Editor%20%281985%29%28Mirrorsoft%29.zip",
+      "filename": "Fleet Street Editor (1985)(Mirrorsoft).zip"
+    },
+    {
       "software": "bbc/frak",
       "exhibit": "bbc-b",
       "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FFrak%21%20%281984%29%28Aardvark%29.zip",
@@ -264,6 +324,12 @@
       "exhibit": "bbc-b",
       "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FImogen%20%281986%29%28Micro%20Power%29.zip",
       "filename": "Imogen (1986)(Micro Power).zip"
+    },
+    {
+      "software": "bbc/logo",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Applications%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FPASCAL%20Boot%20Disk%20%2819xx%29%28Oxford%20Computer%20Systems%29.zip",
+      "filename": "PASCAL Boot Disk (19xx)(Oxford Computer Systems).zip"
     },
     {
       "software": "bbc/repton",
@@ -284,6 +350,12 @@
       "filename": "Repton 3 Disc (19xx)(8-Bit).zip"
     },
     {
+      "software": "bbc/revs",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FRevs%20-%204%20Tracks%20%2819xx%29%28Acornsoft%29%5Bh%5D%5BREVS4TR%5D.zip",
+      "filename": "Revs - 4 Tracks (19xx)(Acornsoft)[h][REVS4TR].zip"
+    },
+    {
       "software": "bbc/snapper",
       "exhibit": "bbc-b",
       "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FSnapper%20v1%20%281982%29%28Acornsoft%29.zip",
@@ -294,6 +366,18 @@
       "exhibit": "bbc-b",
       "url": "https://raw.githubusercontent.com/mattgodbolt/jsbeeb/main/public/discs/frogman.ssd",
       "filename": "frogman.ssd"
+    },
+    {
+      "software": "bbc/view",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Applications%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FVU%20Calc%20%2819xx%29%28Psion%29.zip",
+      "filename": "VU Calc (19xx)(Psion).zip"
+    },
+    {
+      "software": "bbc/view",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Applications%20-%20%5BSSD%5D%20%28TOSEC-v2009-10-24_CM%29%2FWordpower%20%281986%29%28Copestake%2C%20Ian%29%5Bh%208-Bit%5D.zip",
+      "filename": "Wordpower (1986)(Copestake, Ian)[h 8-Bit].zip"
     },
     {
       "software": "c128/1571-demo",
@@ -356,6 +440,12 @@
       "filename": "Casino (19xx)(-)[b].zip"
     },
     {
+      "software": "c128/cpm3",
+      "exhibit": "c128",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/demodisks/c128/cpm.system.622-3282252.d64.gz",
+      "filename": "c128-cpm-plus-3.0-system.d64"
+    },
+    {
       "software": "c128/das-ding",
       "exhibit": "c128",
       "url": "https://archive.org/download/tosec-20161111-commodore-c128/TOSEC.2016.11.11.Commodore.C128.AlphaBot.zip/TOSEC.2016.11.11.Commodore.C128.AlphaBot%2FCommodore%20C128%20-%20Games%20-%20%5BD64%5D%2FDas%20Ding%20%281988%29%28-%29.zip",
@@ -402,6 +492,18 @@
       "exhibit": "c128",
       "url": "https://archive.org/download/tosec-20161111-commodore-c128/TOSEC.2016.11.11.Commodore.C128.AlphaBot.zip/TOSEC.2016.11.11.Commodore.C128.AlphaBot%2FCommodore%20C128%20-%20Games%20-%20%5BD64%5D%2FTrinity%20%281986%29%28Infocom%29%28Side%20A%29.zip",
       "filename": "Trinity (1986)(Infocom)(Side A).zip"
+    },
+    {
+      "software": "c128/ultima5",
+      "exhibit": "c128",
+      "url": "https://archive.org/download/d64_Ultima_V_Warriors_of_Destiny_1988_Origin_Systems_Disk_1_of_4_Side_A/Ultima_V_Warriors_of_Destiny_1988_Origin_Systems_Disk_1_of_4_Side_A_Main.d64",
+      "filename": "Ultima_V_Disk1_Main.d64"
+    },
+    {
+      "software": "c128/ultima5",
+      "exhibit": "c128",
+      "url": "https://archive.org/download/d64_Ultima_V_Warriors_of_Destiny_1988_Origin_Systems_Disk_1_of_4_Side_A/Ultima_V_Warriors_of_Destiny_1988_Origin_Systems_Disk_2_of_4_Side_A_Britannia.d64",
+      "filename": "Ultima_V_Disk2_Britannia.d64"
     },
     {
       "software": "c128/world-record",
@@ -458,6 +560,12 @@
       "filename": "Elite (1985)(Firebird Software).zip"
     },
     {
+      "software": "c64/epyx-fastload",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_Epyx_fast_load_19xx_-/Epyx_fast_load_19xx_-.d64",
+      "filename": "Epyx_fast_load_19xx_-.d64"
+    },
+    {
       "software": "c64/geos20",
       "exhibit": "c64",
       "url": "https://archive.org/download/d64_Geos_Demo_v2.0_19xx_Berkeley_de/Geos_Demo_v2.0_19xx_Berkeley_de.d64",
@@ -486,6 +594,12 @@
       "exhibit": "c64",
       "url": "https://archive.org/download/Commodore_C64_TOSEC_2012_04_23/Commodore_C64_TOSEC_2012_04_23.zip/Commodore%20C64%20%5BTOSEC%20v2012-04-23%5D%2FGames%2FCommodore%20C64%20-%20Games%20-%20%5BCRT%5D%20%28TOSEC-v2012-04-14_CM%29%2FJupiter%20Lander%20%281982%29%28Commodore%29.zip",
       "filename": "Jupiter Lander (1982)(Commodore).zip"
+    },
+    {
+      "software": "c64/koalapainter",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_Koala-Painter_II_1984_Audio_Light/Koala-Painter_II_1984_Audio_Light.d64",
+      "filename": "Koala-Painter_II_1984_Audio_Light.d64"
     },
     {
       "software": "c64/last-ninja",
@@ -518,10 +632,28 @@
       "filename": "Radar Rat Race (1982)(Commodore).zip"
     },
     {
+      "software": "c64/sid-wizard",
+      "exhibit": "c64",
+      "url": "https://github.com/anarkiwi/sid-wizard/releases/download/v1.9.7/vessel-sid-wizard-disk1.d64",
+      "filename": "sid-wizard-1.9.7.d64"
+    },
+    {
       "software": "c64/simons-basic",
       "exhibit": "c64",
       "url": "https://archive.org/download/simons-basic-handbook-jane-g-reh-brady-communications-company-incm/simons-basic.crt",
       "filename": "simons-basic.crt"
+    },
+    {
+      "software": "c64/speedscript",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/speedscript-2-basic/Speedscript2Basic.d64",
+      "filename": "Speedscript2Basic.d64"
+    },
+    {
+      "software": "c64/turbo-macro-pro",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/d64_Turbo_Assembler_V3_1988_The_Supersonics/Turbo_Assembler_V3_1988_The_Supersonics.d64",
+      "filename": "Turbo_Assembler_V3_1988_The_Supersonics.d64"
     },
     {
       "software": "c64/turrican2",
@@ -540,6 +672,18 @@
       "exhibit": "c64",
       "url": "https://archive.org/download/d64_Wizball_1987_Ocean/Wizball_1987_Ocean.d64",
       "filename": "Wizball_1987_Ocean.d64"
+    },
+    {
+      "software": "cpc/abadia",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/amstrad_abadia_del_crimen_64/amstrad_abadia_del_crimen_64.dsk",
+      "filename": "amstrad_abadia_del_crimen_64.dsk"
+    },
+    {
+      "software": "cpc/barbarian",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Barbarian_1987_Palace_Software/Barbarian_1987_Palace_Software.dsk",
+      "filename": "Barbarian_1987_Palace_Software.dsk"
     },
     {
       "software": "cpc/bomb-jack",
@@ -566,10 +710,22 @@
       "filename": "Chase H.Q. (1989)(Ocean Software)(en-fr).zip"
     },
     {
+      "software": "cpc/cpm-plus",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-08-31_CM%29%2FCPM%20Plus%20v1.0%20%281985%29%28Amstrad%29%28Disk%201%20of%204%29%5Ba%5D%5Bcpm%20version%5D.zip",
+      "filename": "CPM Plus v1.0 (1985)(Amstrad)(Disk 1 of 4)[a][cpm version].zip"
+    },
+    {
       "software": "cpc/fruity-frank",
       "exhibit": "cpc-464",
       "url": "https://archive.org/download/Fruity_Frank_1984_Kuma_Computers/Fruity_Frank_1984_Kuma_Computers.dsk",
       "filename": "Fruity_Frank_1984_Kuma_Computers.dsk"
+    },
+    {
+      "software": "cpc/gryzor",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Gryzor_1987_Ocean_Software/Gryzor_1987_Ocean_Software.dsk",
+      "filename": "Gryzor_1987_Ocean_Software.dsk"
     },
     {
       "software": "cpc/harrier-attack",
@@ -578,10 +734,22 @@
       "filename": "Harrier_Attack_1984_Durell_Software_Amsoft.dsk"
     },
     {
+      "software": "cpc/maxam",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-08-31_CM%29%2FZZZ-UNK-maxam2a.zip",
+      "filename": "ZZZ-UNK-maxam2a.zip"
+    },
+    {
       "software": "cpc/oh-mummy",
       "exhibit": "cpc-464",
       "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2009-10-25_CM%29%2FOh%20Mummy%21%21%20%281984%29%28Amsoft%29.zip",
       "filename": "Oh Mummy!! (1984)(Amsoft).zip"
+    },
+    {
+      "software": "cpc/protext",
+      "exhibit": "cpc-6128",
+      "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-08-31_CM%29%2FProtext%20%2819xx%29%28Arnor%29.zip",
+      "filename": "Protext (19xx)(Arnor).zip"
     },
     {
       "software": "cpc/renegade",
@@ -594,42 +762,6 @@
       "exhibit": "cpc-464",
       "url": "https://archive.org/download/Roland_on_the_Ropes_1985_Indescomp_Amsoft/Roland_on_the_Ropes_1985_Indescomp_Amsoft.dsk",
       "filename": "Roland_on_the_Ropes_1985_Indescomp_Amsoft.dsk"
-    },
-    {
-      "software": "cpc/abadia",
-      "exhibit": "cpc-6128",
-      "url": "https://archive.org/download/amstrad_abadia_del_crimen_64/amstrad_abadia_del_crimen_64.dsk",
-      "filename": "amstrad_abadia_del_crimen_64.dsk"
-    },
-    {
-      "software": "cpc/barbarian",
-      "exhibit": "cpc-6128",
-      "url": "https://archive.org/download/Barbarian_1987_Palace_Software/Barbarian_1987_Palace_Software.dsk",
-      "filename": "Barbarian_1987_Palace_Software.dsk"
-    },
-    {
-      "software": "cpc/cpm-plus",
-      "exhibit": "cpc-6128",
-      "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-08-31_CM%29%2FCPM%20Plus%20v1.0%20%281985%29%28Amstrad%29%28Disk%201%20of%204%29%5Ba%5D%5Bcpm%20version%5D.zip",
-      "filename": "CPM Plus v1.0 (1985)(Amstrad)(Disk 1 of 4)[a][cpm version].zip"
-    },
-    {
-      "software": "cpc/gryzor",
-      "exhibit": "cpc-6128",
-      "url": "https://archive.org/download/Gryzor_1987_Ocean_Software/Gryzor_1987_Ocean_Software.dsk",
-      "filename": "Gryzor_1987_Ocean_Software.dsk"
-    },
-    {
-      "software": "cpc/maxam",
-      "exhibit": "cpc-6128",
-      "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-08-31_CM%29%2FZZZ-UNK-maxam2a.zip",
-      "filename": "ZZZ-UNK-maxam2a.zip"
-    },
-    {
-      "software": "cpc/protext",
-      "exhibit": "cpc-6128",
-      "url": "https://archive.org/download/Amstrad_CPC_TOSEC_2012_04_23/Amstrad_CPC_TOSEC_2012_04_23.zip/Amstrad%20CPC%20%5BTOSEC%5D%2FAmstrad%20CPC%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-08-31_CM%29%2FProtext%20%2819xx%29%28Arnor%29.zip",
-      "filename": "Protext (19xx)(Arnor).zip"
     },
     {
       "software": "cpc/sorcery-plus",
@@ -698,6 +830,12 @@
       "filename": "Space Invaders (1982)(J. Morrison Micros).zip"
     },
     {
+      "software": "dragon32/6809-asm",
+      "exhibit": "dragon32",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Applications%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2F6809%20Editor%20Assembler%20%281983%29%28Kerry%2C%20M.J.%29.zip",
+      "filename": "6809 Editor Assembler (1983)(Kerry, M.J.).zip"
+    },
+    {
       "software": "dragon32/chuckie-egg",
       "exhibit": "dragon32",
       "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FChuckie%20Egg%20%281983%29%28A%26F%20Software%29.zip",
@@ -714,6 +852,24 @@
       "exhibit": "dragon32",
       "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FDownland%20%281983%29%28Spectral%20Associates%29.zip",
       "filename": "Downland (1983)(Spectral Associates).zip"
+    },
+    {
+      "software": "dragon32/os9",
+      "exhibit": "dragon32",
+      "url": "https://downloads.sourceforge.net/project/nitros9/releases/v3.3.0/disks/nos96809l1v030300d64_40d_1.dsk",
+      "filename": "nitros9-l1-v330-dragon64.dsk"
+    },
+    {
+      "software": "dragon32/teleforth",
+      "exhibit": "dragon32",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Applications%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FTele%20Forth%20%281982%29%28Armadillo%20Software%29.zip",
+      "filename": "Tele Forth (1982)(Armadillo Software).zip"
+    },
+    {
+      "software": "msx/aleste",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FAleste%20%281988%29%28Compile%29%28JP%29.zip",
+      "filename": "Aleste (1988)(Compile)(JP).zip"
     },
     {
       "software": "msx/antarctic-adventure",
@@ -758,6 +914,12 @@
       "filename": "Goonies, The (1986)(Konami)(JP)[RC-734].zip"
     },
     {
+      "software": "msx/graphsaurus",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/gsaurus2/gsaurus2.zip",
+      "filename": "gsaurus2.zip"
+    },
+    {
       "software": "msx/green-beret",
       "exhibit": "msx1",
       "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FGreen%20Beret%20%281986%29%28Konami%29%28JP%29.zip",
@@ -774,6 +936,12 @@
       "exhibit": "msx1",
       "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FKing%27s%20Valley%20%281985%29%28Konami%29%28JP%29%5BRC-727%5D.zip",
       "filename": "King's Valley (1985)(Konami)(JP)[RC-727].zip"
+    },
+    {
+      "software": "msx/kings-valley-2",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FKing%27s%20Valley%20II%20-%20The%20Seal%20of%20El%20Giza%20%281988%29%28Konami%29%28JP%29%5BRC-761%5D.zip",
+      "filename": "King's Valley II - The Seal of El Giza (1988)(Konami)(JP)[RC-761].zip"
     },
     {
       "software": "msx/knightmare",
@@ -798,6 +966,43 @@
       "exhibit": "msx1",
       "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FMappy%20%281984%29%28Namcot%29%28JP%29.zip",
       "filename": "Mappy (1984)(Namcot)(JP).zip"
+    },
+    {
+      "software": "msx/metal-gear",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/mg1je/MG1je.rom",
+      "filename": "MG1je.rom"
+    },
+    {
+      "software": "msx/metal-gear-2",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/metal-gear-2-solid-snake-msx-en/Metal-Gear-2-Solid-Snake_MSX_EN.rom",
+      "filename": "Metal-Gear-2-Solid-Snake_MSX_EN.rom"
+    },
+    {
+      "software": "msx/moonblaster",
+      "exhibit": "msx2",
+      "url": "https://msxhub.com/api/MOONBLAS/1.4-1/get/MOONBLAS.zip",
+      "pack_fat12": true,
+      "filename": "moonblaster-1.4.dsk"
+    },
+    {
+      "software": "msx/msx-geos",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/msx-geos-graphic-environment-operating-system-1.0-1988/MSX%20GEOS%20%28Graphic%20Environment%20Operating%20System%29%201.0%20%281988%29.dsk",
+      "filename": "MSX GEOS (Graphic Environment Operating System) 1.0 (1988).dsk"
+    },
+    {
+      "software": "msx/msxdos",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FMSX-DOS%20%281983%29%28Microsoft%29%28US%29.zip",
+      "filename": "MSX-DOS (1983)(Microsoft)(US).zip"
+    },
+    {
+      "software": "msx/msxdos",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FMSX-DOS%20v2.20%20%281988%29%28Microsoft%29%28US%29%5Bneeds%20MegaRAM%20128k%5D.zip",
+      "filename": "MSX-DOS v2.20 (1988)(Microsoft)(US).zip"
     },
     {
       "software": "msx/nemesis",
@@ -830,10 +1035,28 @@
       "filename": "Road Fighter (1985)(Konami)(JP)[RC-730].zip"
     },
     {
+      "software": "msx/space-manbow",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FSpace%20Manbow%20%281989%29%28Konami%29%28JP%29%5BRC-768%5D.zip",
+      "filename": "Space Manbow (1989)(Konami)(JP)[RC-768].zip"
+    },
+    {
+      "software": "msx/treasure-of-usas",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FTreasure%20of%20Usas%2C%20The%20%281987%29%28Konami%29%28JP%29%5BRC-753%5D.zip",
+      "filename": "Treasure of Usas, The (1987)(Konami)(JP)[RC-753].zip"
+    },
+    {
       "software": "msx/twinbee",
       "exhibit": "msx1",
       "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FTwin%20Bee%20%281986%29%28Konami%29%28JP%29%5BRC-740%5D.zip",
       "filename": "Twin Bee (1986)(Konami)(JP)[RC-740].zip"
+    },
+    {
+      "software": "msx/vampire-killer",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FAkumajyo%20Drakyula.%20Vampire%20Killer%20%281986%29%28Konami%29%28JP%29%5BRC-744%5D.zip",
+      "filename": "Vampire Killer (1986)(Konami)(JP)[RC-744].zip"
     },
     {
       "software": "msx/yie-ar-kung-fu",
@@ -848,40 +1071,10 @@
       "filename": "Zanac (1986)(Pony Canyon)(JP).zip"
     },
     {
-      "software": "msx/aleste",
-      "exhibit": "msx2",
-      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FAleste%20%281988%29%28Compile%29%28JP%29.zip",
-      "filename": "Aleste (1988)(Compile)(JP).zip"
-    },
-    {
-      "software": "msx/kings-valley-2",
-      "exhibit": "msx2",
-      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FKing%27s%20Valley%20II%20-%20The%20Seal%20of%20El%20Giza%20%281988%29%28Konami%29%28JP%29%5BRC-761%5D.zip",
-      "filename": "King's Valley II - The Seal of El Giza (1988)(Konami)(JP)[RC-761].zip"
-    },
-    {
-      "software": "msx/metal-gear",
-      "exhibit": "msx2",
-      "url": "https://archive.org/download/mg1je/MG1je.rom",
-      "filename": "MG1je.rom"
-    },
-    {
-      "software": "msx/metal-gear-2",
-      "exhibit": "msx2",
-      "url": "https://archive.org/download/metal-gear-2-solid-snake-msx-en/Metal-Gear-2-Solid-Snake_MSX_EN.rom",
-      "filename": "Metal-Gear-2-Solid-Snake_MSX_EN.rom"
-    },
-    {
-      "software": "msx/space-manbow",
-      "exhibit": "msx2",
-      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FSpace%20Manbow%20%281989%29%28Konami%29%28JP%29%5BRC-768%5D.zip",
-      "filename": "Space Manbow (1989)(Konami)(JP)[RC-768].zip"
-    },
-    {
-      "software": "msx/treasure-of-usas",
-      "exhibit": "msx2",
-      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FTreasure%20of%20Usas%2C%20The%20%281987%29%28Konami%29%28JP%29%5BRC-753%5D.zip",
-      "filename": "Treasure of Usas, The (1987)(Konami)(JP)[RC-753].zip"
+      "software": "msx/zen-asm",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Applications%20-%20%5BROM%5D%20%28TOSEC-v2012-04-15_CM%29%2FZen%20Assembler%20%281986%29%28Kuma%20Computers%29%28GB%29.zip",
+      "filename": "Zen Assembler (1986)(Kuma Computers)(GB).zip"
     },
     {
       "software": "oric/3d-fongus",
@@ -896,10 +1089,28 @@
       "filename": "ZZZ-UNK-Aigle D'Or, Le (F) (1984) [a].zip"
     },
     {
+      "software": "oric/author",
+      "exhibit": "oric-atmos",
+      "url": "https://archive.org/download/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23.zip/Tangerine%20Oric-1%20%26%20Atmos%20%5BTOSEC%5D%2FTangerine%20Oric-1%20%26%20Oric%20Atmos%20-%20Various%20-%20%5BTAP%5D%20%28TOSEC-v2009-10-25_CM%29%2FAuthor%20v201%20%281983%29%28Tansoft%29.zip",
+      "filename": "Author v201 (1983)(Tansoft).zip"
+    },
+    {
       "software": "oric/chopper",
       "exhibit": "oric-atmos",
       "url": "https://archive.org/download/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23.zip/Tangerine%20Oric-1%20%26%20Atmos%20%5BTOSEC%5D%2FTangerine%20Oric-1%20%26%20Oric%20Atmos%20-%20Various%20-%20%5BTAP%5D%20%28TOSEC-v2009-10-25_CM%29%2FChopper%20%2819xx%29%28-%29.zip",
       "filename": "Chopper (19xx)(-).zip"
+    },
+    {
+      "software": "oric/defence-force",
+      "exhibit": "oric-atmos",
+      "url": "https://archive.org/download/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23.zip/Tangerine%20Oric-1%20%26%20Atmos%20%5BTOSEC%5D%2FTangerine%20Oric-1%20%26%20Oric%20Atmos%20-%20Various%20-%20%5BDSK%5D%20%28TOSEC-v2009-09-05_CM%29%2FDefense%20Force%20%2819xx%29%28Tansoft%29%5BSedoric%5D.zip",
+      "filename": "Defense Force (19xx)(Tansoft)[Sedoric].zip"
+    },
+    {
+      "software": "oric/forth83",
+      "exhibit": "oric-atmos",
+      "url": "https://archive.org/download/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23/Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23.zip/Tangerine%20Oric-1%20%26%20Atmos%20%5BTOSEC%5D%2FTangerine%20Oric-1%20%26%20Oric%20Atmos%20-%20Various%20-%20%5BDSK%5D%20%28TOSEC-v2009-09-05_CM%29%2FZZZ-UNK-FORTH83.zip",
+      "filename": "ZZZ-UNK-FORTH83.zip"
     },
     {
       "software": "oric/harrier-attack",
@@ -960,6 +1171,12 @@
       "exhibit": "pet-4032",
       "url": "https://archive.org/download/d64_petgame_abacus/PET_Games_Disk_08_19xx_-.d64",
       "filename": "PET_Games_Disk_08_19xx_-.d64"
+    },
+    {
+      "software": "pet/assembler",
+      "exhibit": "pet-4032",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/pet/programming/assemblers.d64.gz",
+      "filename": "pet-assemblers.d64"
     },
     {
       "software": "pet/breakout",
@@ -1028,10 +1245,36 @@
       "filename": "Space_Invaders_19xx_-.prg"
     },
     {
+      "software": "pet/supermon",
+      "exhibit": "pet-4032",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/pet/programming/supermon_all.zip",
+      "member": "supermon2.prg",
+      "filename": "supermon2.prg"
+    },
+    {
+      "software": "pet/supermon",
+      "exhibit": "pet-4032",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/pet/programming/supermon_all.zip",
+      "member": "supermon4.prg",
+      "filename": "supermon4.prg"
+    },
+    {
       "software": "pet/tron",
       "exhibit": "pet-4032",
       "url": "https://archive.org/download/d64_petgame_tron_journey/PET_Games_Disk_06_19xx_-.d64",
       "filename": "PET_Games_Disk_06_19xx_-.d64"
+    },
+    {
+      "software": "pet/visicalc",
+      "exhibit": "pet-4032",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/pet/prod/visicalc-norom.d64.gz",
+      "filename": "visicalc-norom.d64"
+    },
+    {
+      "software": "pet/wordpro4",
+      "exhibit": "pet-4032",
+      "url": "https://www.zimmers.net/anonftp/pub/cbm/pet/prod/wordpro3norom.d64.gz",
+      "filename": "wordpro3norom.d64"
     },
     {
       "software": "plus4/bmx-simulator",
@@ -1046,6 +1289,18 @@
       "filename": "Boulder Dash (1984)(First Star Software).zip"
     },
     {
+      "software": "plus4/calc-plus",
+      "exhibit": "plus4",
+      "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Utilities%20-%20%5BD64%5D%20%28TOSEC-v2010-09-19_CM%29%2FCalc-Plus%20%281984%29%28CBM%29%28US%29.zip",
+      "filename": "Calc-Plus (1984)(CBM)(US).zip"
+    },
+    {
+      "software": "plus4/financial-advisor",
+      "exhibit": "plus4",
+      "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Utilities%20-%20%5BCRT%5D%20%28TOSEC-v2010-01-18_CM%29%2FFinancial%20Advisor%20%281984%29%28CBM%29%28US%29.zip",
+      "filename": "Financial Advisor (1984)(CBM)(US).zip"
+    },
+    {
       "software": "plus4/fire-ant",
       "exhibit": "plus4",
       "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Games%20-%20%5BPRG%5D%20%28TOSEC-v2011-03-13_CM%29%2FFire%20Ant%20%281984%29%28CBM%29.zip",
@@ -1056,6 +1311,12 @@
       "exhibit": "plus4",
       "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Games%20-%20%5BTAP%5D%20%28TOSEC-v2011-03-13_CM%29%2FGhost%20Town%20%281985%29%28Kingsoft%29.zip",
       "filename": "Ghost Town (1985)(Kingsoft).zip"
+    },
+    {
+      "software": "plus4/home-office",
+      "exhibit": "plus4",
+      "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Utilities%20-%20%5BTAP%5D%20%28TOSEC-v2010-09-19_CM%29%2FHome%20Office%20-%20Wordpro%20%281985%29%28Audiogenic%29%28GB%29.zip",
+      "filename": "Home Office - Wordpro (1985)(Audiogenic).zip"
     },
     {
       "software": "plus4/icicle-works",
@@ -1074,6 +1335,12 @@
       "exhibit": "plus4",
       "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Games%20-%20%5BPRG%5D%20%28TOSEC-v2011-03-13_CM%29%2FKikstart%20-%20Off-Road%20Simulator%20%281986%29%28Mastertronic%29.zip",
       "filename": "Kikstart - Off-Road Simulator (1986)(Mastertronic).zip"
+    },
+    {
+      "software": "plus4/mega-assembler",
+      "exhibit": "plus4",
+      "url": "https://archive.org/download/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23/Commodore_C16_C116_Plus_4_TOSEC_2012_04_23.zip/Commodore%20C16%2C%20C116%20%26%20Plus-4%20%5BTOSEC%5D%2FCommodore%20C16%2C%20C116%20%26%20Plus-4%20-%20Utilities%20-%20%5BD64%5D%20%28TOSEC-v2010-09-19_CM%29%2FMega%20Assembler%20v5.4%20%2819xx%29%28-%29.zip",
+      "filename": "Mega Assembler v5.4.zip"
     },
     {
       "software": "plus4/mercenary",
@@ -1166,10 +1433,22 @@
       "filename": "TRS80 Profile III Plus for Model III (1982).dmk"
     },
     {
+      "software": "trs80/pyramid-2000",
+      "exhibit": "trs80-m3",
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/P/Pyramid%202000%20%281979%29%28Radio%20Shack%29%5BCAS%5D.zip",
+      "filename": "Pyramid 2000 (1979)(Radio Shack)[CAS].zip"
+    },
+    {
       "software": "trs80/scarfman",
       "exhibit": "trs80-m3",
       "url": "https://archive.org/download/2020-04-ianoid-misc-fluxes/TRS-80/Alcor%20C%20v2.01.00%20%281984%29%28Alcor%20Systems%29%5BOriginal%5D%5BM1%5D%5BDisk%201%20of%204%5D.dmk",
       "filename": "TRS-80/Alcor C v2.01.00 (1984)(Alcor Systems)[Original][M1][Disk 1 of 4].dmk"
+    },
+    {
+      "software": "trs80/scripsit",
+      "exhibit": "trs80-m3",
+      "url": "https://archive.org/download/scripsit-for-trs-80-v-1.0-1979/Scripsit%20for%20TRS80%20v1.0%20%281979%29.dmk",
+      "filename": "Scripsit-TRS80-v1.0.dmk"
     },
     {
       "software": "trs80/space-mission",
@@ -1182,6 +1461,12 @@
       "exhibit": "trs80-m3",
       "url": "https://archive.org/download/strek-univac-trs-80-port-star-trek/strek3.cas",
       "filename": "strek3.cas"
+    },
+    {
+      "software": "trs80/time-bandit",
+      "exhibit": "trs80-m3",
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/T/Time%20Bandit%20%281983%29%28Bill%20Dunlevy%29%5BDMK%5D%5BDual%20Boot%5D.zip",
+      "filename": "Time Bandit (1983)(Bill Dunlevy)[DMK][Dual Boot].zip"
     },
     {
       "software": "trs80/trsdos62",
@@ -1232,6 +1517,12 @@
       "filename": "Donkey Kong (1983)(Atarisoft)(NTSC)[2000].zip"
     },
     {
+      "software": "vic20/forth",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Applications%20-%20%5BCRT%5D%20%28TOSEC-v2011-11-29_CM%29%2FVIC%20Forth%20v1.10%20%281982%29%28HES%29%5BA000%5D.zip",
+      "filename": "VIC Forth v1.10 (1982)(HES)[A000].zip"
+    },
+    {
       "software": "vic20/gorf",
       "exhibit": "vic20",
       "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BCRT%5D%20%28TOSEC-v2011-12-15_CM%29%2FGorf%20%281982%29%28Commodore%29%5BA000%5D.zip",
@@ -1268,6 +1559,12 @@
       "filename": "Omega Race (1982)(Commodore)[A000].zip"
     },
     {
+      "software": "vic20/programmers-aid",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Applications%20-%20%5BCRT%5D%20%28TOSEC-v2011-11-29_CM%29%2FProgrammer%27s%20Aid%20Cartridge%20%2819xx%29%28Commodore%29%5BSYS%2028681%5D%5BA000%5D.zip",
+      "filename": "Programmer's Aid Cartridge (19xx)(Commodore)[A000].zip"
+    },
+    {
       "software": "vic20/radar-rat-race",
       "exhibit": "vic20",
       "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BCRT%5D%20%28TOSEC-v2011-12-15_CM%29%2FRadar%20Rat%20Race%20%281981%29%28Commodore%29%28NTSC%29%5BA000%5D.zip",
@@ -1280,10 +1577,22 @@
       "filename": "Sargon II Chess (1981)(Commodore)(NTSC)[A000].zip"
     },
     {
+      "software": "vic20/super-expander",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Applications%20-%20%5BCRT%5D%20%28TOSEC-v2011-11-29_CM%29%2FSuper%20Expander%20%2819xx%29%28Commodore%29%5BA000%5D.zip",
+      "filename": "Super Expander (19xx)(Commodore)[A000].zip"
+    },
+    {
       "software": "vic20/vicmon",
       "exhibit": "vic20",
       "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Applications%20-%20%5BCRT%5D%20%28TOSEC-v2011-11-29_CM%29%2FVICMon%20%246000%20%2819xx%29%28Commodore%29%5BSYS%2024576%5D%5B6000%5D.zip",
       "filename": "VICMon $6000 (19xx)(Commodore)[SYS 24576][6000].zip"
+    },
+    {
+      "software": "zx/art-studio",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Art_Studio_The_1985_Rainbird_Software_a/Art_Studio_The_1985_Rainbird_Software_a.z80",
+      "filename": "Art_Studio_The_1985_Rainbird_Software_a.z80"
     },
     {
       "software": "zx/atic-atac",
@@ -1308,6 +1617,18 @@
       "exhibit": "zx-spectrum-48",
       "url": "https://archive.org/download/Sinclair_ZX_Spectrum_TOSEC_2012_04_23/Sinclair_ZX_Spectrum_TOSEC_2012_04_23.zip/Sinclair%20ZX%20Spectrum%20%5BTOSEC%5D%2FGames%2F%5BTZX%5D%2FChuckie%20Egg%20%281983%29%28A%20%26%20F%20Software%29.zip",
       "filename": "Chuckie Egg (1983)(A & F Software).zip"
+    },
+    {
+      "software": "zx/cpm-plus3",
+      "exhibit": "zx-spectrum-128",
+      "url": "https://archive.org/download/Sinclair_ZX_Spectrum_TOSEC_2012_04_23/Sinclair_ZX_Spectrum_TOSEC_2012_04_23.zip/Sinclair%20ZX%20Spectrum%20%5BTOSEC%5D%2FApplications%2F%5BDSK%5D%2FCP-M%20Plus%20v1.0%20%281988%29%28Locomotive%20Software%29%28Side%20A%29.zip",
+      "filename": "CP-M Plus v1.0 (1988)(Locomotive Software)(Side A).zip"
+    },
+    {
+      "software": "zx/cpm-plus3",
+      "exhibit": "zx-spectrum-128",
+      "url": "https://archive.org/download/Sinclair_ZX_Spectrum_TOSEC_2012_04_23/Sinclair_ZX_Spectrum_TOSEC_2012_04_23.zip/Sinclair%20ZX%20Spectrum%20%5BTOSEC%5D%2FApplications%2F%5BDSK%5D%2FCP-M%20Plus%20v1.0%20%281988%29%28Locomotive%20Software%29%28Side%20B%29.zip",
+      "filename": "CP-M Plus v1.0 (1988)(Locomotive Software)(Side B).zip"
     },
     {
       "software": "zx/devpac",
@@ -1376,10 +1697,22 @@
       "filename": "Skool_Daze_1985_Microsphere_a.z80"
     },
     {
+      "software": "zx/target-renegade",
+      "exhibit": "zx-spectrum-128",
+      "url": "https://archive.org/download/Sinclair_ZX_Spectrum_TOSEC_2012_04_23/Sinclair_ZX_Spectrum_TOSEC_2012_04_23.zip/Sinclair%20ZX%20Spectrum%20%5BTOSEC%5D%2FGames%2F%5BDSK%5D%2FRenegade%20II%20-%20Target%20Renegade%20%281988%29%28Imagine%20Software%29.zip",
+      "filename": "Renegade II - Target Renegade (1988)(Imagine Software).zip"
+    },
+    {
       "software": "zx/tasword",
       "exhibit": "zx-spectrum-48",
       "url": "https://archive.org/download/zx_Tasword_2_Tutor_1983_Tasman_Software_a/Tasword_2_Tutor_1983_Tasman_Software_a.z80",
       "filename": "Tasword_2_Tutor_1983_Tasman_Software_a.z80"
+    },
+    {
+      "software": "zx/the-quill",
+      "exhibit": "zx-spectrum-48",
+      "url": "https://archive.org/download/zx_Quill_Adventure_System_The_Illustrator_VA00_1984_Gilsoft_International/Quill_Adventure_System_The_Illustrator_VA00_1984_Gilsoft_International.z80",
+      "filename": "Quill_Adventure_System_The_Illustrator_VA00_1984_Gilsoft_International.z80"
     },
     {
       "software": "zx81/1k-chess",
@@ -1452,6 +1785,18 @@
       "exhibit": "zx81",
       "url": "https://archive.org/download/Sinclair_ZX81_TOSEC_2012_04_23/Sinclair_ZX81_TOSEC_2012_04_23.zip/Sinclair%20ZX81%20%5BTOSEC%5D%2FSinclair%20ZX81%20-%20Games%20-%20%5BP%5D%20%28TOSEC-v2011-09-24_CM%29%2FInvaders%20%2819xx%29%28-%29.zip",
       "filename": "Invaders (19xx)(-).zip"
+    },
+    {
+      "software": "zx81/tasword",
+      "exhibit": "zx81",
+      "url": "https://archive.org/download/Sinclair_ZX81_TOSEC_2012_04_23/Sinclair_ZX81_TOSEC_2012_04_23.zip/Sinclair%20ZX81%20%5BTOSEC%5D%2FSinclair%20ZX81%20-%20Games%20-%20%5BP%5D%20%28TOSEC-v2011-09-24_CM%29%2FTasword%20%281982%29%28Tasman%20Software%29.zip",
+      "filename": "Tasword (1982)(Tasman Software).zip"
+    },
+    {
+      "software": "zx81/vu-calc",
+      "exhibit": "zx81",
+      "url": "https://archive.org/download/VU-Calc_1981_Psion_Software_Sinclair_Research_16K/VU-Calc_1981_Psion_Software_Sinclair_Research_16K.p",
+      "filename": "VU-Calc_1981_Psion_Software_Sinclair_Research_16K.p"
     }
   ]
 }

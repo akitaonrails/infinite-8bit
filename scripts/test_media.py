@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import tempfile
@@ -84,6 +85,22 @@ class TestInfinite8BitMedia(unittest.TestCase):
             self.assertEqual(counts, {"c64": 1})
             idx = json.loads((runtime_dir / "roms" / "c64" / "index.json").read_text(encoding="utf-8"))
             self.assertEqual(idx["files"][0]["path"], "kernal.rom")
+
+    def test_msx_fat12_dsk_and_gz_extraction(self) -> None:
+        dsk = media.build_msx_fat12_dsk([("AUTOEXEC.BAS", b"10 PRINT \"HI\"\r\n"), ("TEST.BIN", b"\xfe" * 2048)])
+        self.assertEqual(len(dsk), 737280)
+        self.assertEqual(dsk[3:11], b"MSXDOS  ")
+        self.assertEqual(dsk[510:512], b"\x55\xaa")
+        root_dir = dsk[7 * 512 : 7 * 512 + 64]
+        self.assertEqual(root_dir[0:11], b"AUTOEXECBAS")
+        self.assertEqual(root_dir[32:43], b"TEST    BIN")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gz_path = Path(tmp) / "disk.d64.gz"
+            gz_path.write_bytes(gzip.compress(b"HELLO-CBM"))
+            raw, fname = media.extract_bytes(gz_path)
+            self.assertEqual(raw, b"HELLO-CBM")
+            self.assertEqual(fname, "disk.d64")
 
     def test_xdg_path_resolution_respects_env(self) -> None:
         old = os.environ.get("INFINITE_8BIT_DATA")

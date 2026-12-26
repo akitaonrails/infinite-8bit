@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -247,7 +248,8 @@ def fetch_cached(url: str, cache_dir: Path, expected_sha256: str | None = None) 
     suffix = Path(url.split("?")[0]).suffix or ".bin"
     target = cache_dir / f"{key}{suffix}"
     if not target.exists():
-        req = urllib.request.Request(url, headers={"User-Agent": "infinite-8bit-media/1.0"})
+        ua = "curl/8.0" if "sourceforge.net" in url else "infinite-8bit-media/1.0"
+        req = urllib.request.Request(url, headers={"User-Agent": ua})
         with urllib.request.urlopen(req, timeout=60) as resp:
             atomic_write(target, resp.read())
     if expected_sha256:
@@ -255,6 +257,73 @@ def fetch_cached(url: str, cache_dir: Path, expected_sha256: str | None = None) 
         if actual.lower() != expected_sha256.lower():
             raise ValueError(f"SHA-256 mismatch for {url}: expected {expected_sha256}, got {actual}")
     return target
+
+
+def build_msx_fat12_dsk(files: list[tuple[str, bytes]]) -> bytes:
+    """Pack loose MSX-DOS / MSX-BASIC files into a standard 720 KB FAT12 .dsk image."""
+    bps = 512
+    spc = 2  # 1024-byte clusters
+    reserved = 1
+    fats = 2
+    root_entries = 112
+    total_sectors = 1440  # 80 tracks * 2 sides * 9 sectors
+    media = 0xF9
+    spf = 3
+    img = bytearray(total_sectors * bps)
+    # Boot sector BPB (MSX-DOS standard 720KB)
+    img[0:3] = b"\xEB\xFE\x90"
+    img[3:11] = b"MSXDOS  "
+    struct.pack_into("<HBHBHHBHHH", img, 11, bps, spc, reserved, fats, root_entries, total_sectors, media, spf, 9, 2)
+    img[510:512] = b"\x55\xAA"
+
+    fat = bytearray(spf * bps)
+    fat[0] = media
+    fat[1] = 0xFF
+    fat[2] = 0xFF
+
+    def set_fat12(cluster: int, val: int) -> None:
+        off = (cluster * 3) // 2
+        if cluster & 1:
+            fat[off] = (fat[off] & 0x0F) | ((val & 0x0F) << 4)
+            fat[off + 1] = (val >> 4) & 0xFF
+        else:
+            fat[off] = val & 0xFF
+            fat[off + 1] = (fat[off + 1] & 0xF0) | ((val >> 8) & 0x0F)
+
+    root_offset = (reserved + fats * spf) * bps
+    data_offset = root_offset + root_entries * 32
+    next_cluster = 2
+    dir_idx = 0
+
+    for raw_name, payload in files:
+        if dir_idx >= root_entries:
+            break
+        base = Path(raw_name).name.upper()
+        stem, _, ext = base.partition(".")
+        name8 = "".join(c for c in stem if c.isalnum() or c in "_-$~")[:8].ljust(8)
+        ext3 = "".join(c for c in ext if c.isalnum() or c in "_-$~")[:3].ljust(3)
+        if not name8.strip():
+            continue
+        start_cluster = next_cluster if payload else 0
+        n_clusters = (len(payload) + (bps * spc) - 1) // (bps * spc)
+        for i in range(n_clusters):
+            c = next_cluster + i
+            chunk = payload[i * bps * spc : (i + 1) * bps * spc]
+            pos = data_offset + (c - 2) * bps * spc
+            img[pos : pos + len(chunk)] = chunk
+            set_fat12(c, (c + 1) if i + 1 < n_clusters else 0xFFF)
+        next_cluster += n_clusters
+        ent = root_offset + dir_idx * 32
+        img[ent : ent + 8] = name8.encode("ascii", "replace")
+        img[ent + 8 : ent + 11] = ext3.encode("ascii", "replace")
+        img[ent + 11] = 0x20  # Archive
+        struct.pack_into("<HI", img, ent + 26, start_cluster, len(payload))
+        dir_idx += 1
+
+    for f_i in range(fats):
+        off = (reserved + f_i * spf) * bps
+        img[off : off + len(fat)] = fat
+    return bytes(img)
 
 
 MEDIA_EXTS = {
@@ -265,11 +334,22 @@ MEDIA_EXTS = {
 }
 
 
-def extract_bytes(source_path: Path, member: str | None = None) -> tuple[bytes, str]:
+def extract_bytes(source_path: Path, member: str | None = None, pack_fat12: bool = False) -> tuple[bytes, str]:
+    if pack_fat12 and zipfile.is_zipfile(source_path):
+        with zipfile.ZipFile(source_path, "r") as zf:
+            files = [
+                (Path(n).name, zf.read(n))
+                for n in zf.namelist()
+                if not n.endswith("/") and not Path(n).name.startswith(".")
+            ]
+        return build_msx_fat12_dsk(files), f"{source_path.stem}.dsk"
     if member:
         with zipfile.ZipFile(source_path, "r") as zf:
             data = zf.read(member)
             return data, Path(member).name
+    if source_path.suffix.lower() == ".gz":
+        raw = gzip.decompress(source_path.read_bytes())
+        return raw, source_path.name[:-3]
     if source_path.suffix.lower() == ".zip" and zipfile.is_zipfile(source_path):
         with zipfile.ZipFile(source_path, "r") as zf:
             names = [n for n in zf.namelist() if not n.endswith("/") and not Path(n).name.startswith(".")]
@@ -313,7 +393,7 @@ def import_manifest(
         if src_path is None:
             continue
 
-        raw, fname = extract_bytes(src_path, member=member)
+        raw, fname = extract_bytes(src_path, member=member, pack_fat12=bool(item.get("pack_fat12")))
         manifest_name = item.get("filename") or ""
         if manifest_name and not (manifest_name.lower().endswith(".zip") and not fname.lower().endswith(".zip")):
             filename = manifest_name

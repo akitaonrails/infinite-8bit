@@ -72,6 +72,7 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
             break;
         case 'vic20':
             base = {
+                vice_vic20_model: 'VIC20 NTSC',
                 vice_vic20_memory_expansions: '35kB',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
