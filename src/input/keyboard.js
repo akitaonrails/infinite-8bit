@@ -380,10 +380,12 @@ export function createPasteInjector(keyboardType, sendKey) {
 
     async function tapStep(step, charDelayMs) {
         const hasMod = Boolean(step.shift || step.sym || step.ctrl);
-        const modLead = Math.max(45, Math.floor(charDelayMs * 0.85));
-        const holdMs = Math.max(55, Math.floor(charDelayMs * 1.1));
-        const modTrail = Math.max(42, Math.floor(charDelayMs * 0.8));
-        const gapMs = Math.max(42, Math.floor(charDelayMs * 0.8));
+        const minHold = keyboardType === 'zx81' ? 95 : 55;
+        const minGap = keyboardType === 'zx81' ? 85 : 42;
+        const modLead = Math.max(keyboardType === 'zx81' ? 65 : 45, Math.floor(charDelayMs * 0.85));
+        const holdMs = Math.max(minHold, Math.floor(charDelayMs * 1.1));
+        const modTrail = Math.max(keyboardType === 'zx81' ? 60 : 42, Math.floor(charDelayMs * 0.8));
+        const gapMs = Math.max(minGap, Math.floor(charDelayMs * 0.8));
 
         if (step.shift) sendKey('ShiftLeft', true, { symbolic: true });
         if (step.sym) sendKey('ControlRight', true, { symbolic: true });

@@ -31,7 +31,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         if (hw.fmpac !== undefined) qs.set('fmpac', hw.fmpac);
         if (hw.moonsound !== undefined) qs.set('moonsound', hw.moonsound);
         if (hw.ram) qs.set('ram', hw.ram);
-        return `/runtime/cores/webmsx/index.html?${qs.toString()}`;
+        return `/runtime/cores/webmsx/embed-v2.html?${qs.toString()}`;
     }
 
     function buildXroarUrl() {
@@ -48,10 +48,10 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     const corePath = {
         jsbeeb: buildJsbeebUrl(),
         webmsx: buildWebmsxUrl(),
-        apple2: `/runtime/cores/apple2/embed-v2.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-3#ProDOS%202.4.3.po.zip`,
+        apple2: `/runtime/cores/apple2/embed-v3.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-4#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
-        trs80: '/runtime/cores/trs80/index.html?model=3',
+        trs80: '/runtime/cores/trs80/embed-v2.html?model=3',
     }[exhibit.driver];
 
     let iframe = null;
@@ -156,7 +156,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                 if (opts.mediaUrl) {
                     const absUrl = new URL(opts.mediaUrl, window.location.origin).href;
                     const extra = isTape
-                        ? { tape: absUrl, ...(opts.autostart ? { autochain: '1' } : {}) }
+                        ? { tape: absUrl, fasttape: '1', ...(opts.autostart ? { autochain: '1' } : {}) }
                         : { [slotId === 'drive1' ? 'disc2' : 'disc1']: absUrl, ...(opts.autostart ? { autoboot: '1' } : {}) };
                     iframe.src = runtimeUrl(buildJsbeebUrl(extra));
                     await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
@@ -174,8 +174,17 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                 } catch { /* fall through */ }
             }
             if (exhibit.driver === 'xroar' && iframe && opts.autostart) {
+                const isCart = /\.(rom|ccc|pak)$/i.test(filename || '');
                 const isDiskOrTape = /\.(vdk|dsk|jvc|dmk|cas|wav)$/i.test(filename || '');
-                if (isDiskOrTape && xroarHadAutostart) {
+                if (isCart) {
+                    // Reload XRoar without DragonDOS cartridge so ROM cartridges occupy the cartridge slot cleanly
+                    const bareUrl = corePath.replace(/([?&])cart=[^&]*&?/i, '$1').replace(/[?&]$/, '');
+                    await new Promise(resolve => {
+                        const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 3000);
+                        xroarReadyResolve = () => { clearTimeout(timer); resolve(); };
+                        iframe.src = runtimeUrl(bareUrl);
+                    });
+                } else if (isDiskOrTape && xroarHadAutostart) {
                     // Reload XRoar cleanly when switching from a running game to a new DragonDOS floppy or cassette
                     await new Promise(resolve => {
                         const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 3000);
@@ -194,21 +203,18 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         typeText(text) {
             const str = String(text || '');
             if (!str) return;
-            if (['webmsx', 'xroar', 'oricutron', 'trs80'].includes(exhibit.driver)) {
+            if (['webmsx', 'xroar', 'oricutron', 'trs80', 'apple2'].includes(exhibit.driver)) {
                 iframe?.contentWindow?.postMessage({ type: 'infinite8bit:type', text: str }, '*');
                 return;
             }
-            // jsbeeb and Apple2TS both implement native paste buffers on same-origin iframe elements
+            // jsbeeb implements native paste buffer on same-origin iframe elements
             try {
                 const win = iframe?.contentWindow;
                 const doc = iframe?.contentDocument;
                 if (!win || !doc) return;
-                const payload = exhibit.driver === 'apple2' ? str.replace(/\r?\n/g, '\r') : str;
-                const target = exhibit.driver === 'apple2'
-                    ? (doc.getElementById('apple2canvas') || doc.querySelector('canvas') || win)
-                    : (doc.getElementById('paste-text') || doc.querySelector('canvas') || win);
+                const target = doc.getElementById('paste-text') || doc.querySelector('canvas') || win;
                 const dt = new DataTransfer();
-                dt.setData('text/plain', payload);
+                dt.setData('text/plain', str);
                 const pasteEv = new ClipboardEvent('paste', {
                     clipboardData: dt,
                     bubbles: true,

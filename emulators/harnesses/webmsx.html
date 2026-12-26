@@ -21,11 +21,16 @@
   const extList = params.get('extensions') || (isMsx2
     ? [params.get('fmpac') === '0' ? '' : 'FMPAC,SCCI', params.get('moonsound') === '1' ? 'MOONSOUND' : '', 'DISK'].filter(Boolean).join(',')
     : 'SCC,DISK');
+  const extObj = {};
+  for (const name of extList.split(',')) {
+    const clean = name.trim().toUpperCase();
+    if (clean) extObj[clean] = 1;
+  }
   window.WMSX = {
     SCREEN_ELEMENT_ID: 'wmsx-screen',
     MACHINE: isMsx2 ? 'MSX2PE' : 'MSX1E',
     RAMMAPPER_SIZE: ramParam > 0 ? ramParam : 512,
-    EXTENSIONS: extList,
+    EXTENSIONS: extObj,
     AUTO_START: true,
     SCREEN_CONTROL_BAR: 1,
     SCREEN_FULLSCREEN_MODE: 0,
@@ -48,9 +53,16 @@
       room.fileLoader.loadFromContent(name, data, openType, 0, autostart);
       if (autostart && openType === 'DISK') {
         setTimeout(function () { room.machine && room.machine.reset && room.machine.reset(); }, 250);
+      } else if (autostart && openType === 'TAPE') {
+        setTimeout(function () {
+          try {
+            const cs = room.machine && room.machine.getCassetteSocket && room.machine.getCassetteSocket();
+            if (cs && cs.typeAutoRunCommand) cs.typeAutoRunCommand();
+          } catch (e) {}
+        }, 1200);
       }
     } else if (msg.type === 'infinite8bit:type' && msg.text && room.machine && room.machine.typeString) {
-      room.machine.typeString(String(msg.text));
+      room.machine.typeString(String(msg.text).replace(/\r?\n/g, '\r'));
     } else if (msg.type === 'infinite8bit:key' && msg.down && msg.key && room.machine && room.machine.typeString) {
       if (msg.key === 'Enter') room.machine.typeString('\r');
       else if (msg.key.length === 1) room.machine.typeString(msg.key);

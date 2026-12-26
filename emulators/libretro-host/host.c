@@ -359,7 +359,11 @@ int host_load_game(const char *path) {
         if (av.timing.fps > 1.0) g_fps = av.timing.fps;
         if (av.timing.sample_rate > 1000.0) g_sample_rate = av.timing.sample_rate;
         retro_set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
-        retro_set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
+        if (sys_info.library_name && strcmp(sys_info.library_name, "EightyOne") == 0) {
+            retro_set_controller_port_device(1, RETRO_DEVICE_KEYBOARD);
+        } else {
+            retro_set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
+        }
     }
     return ok ? 1 : 0;
 }

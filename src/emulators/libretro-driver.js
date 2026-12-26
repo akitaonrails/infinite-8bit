@@ -98,7 +98,7 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
                 vice_plus4_model: 'PLUS4 PAL',
                 vice_autostart: 'warp',
                 vice_autoloadwarp: 'tape_mute',
-                vice_drive_true_emulation: 'enabled',
+                vice_drive_true_emulation: 'disabled',
             };
             break;
         case 'c128':
@@ -174,7 +174,7 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
 
 export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity, driveAudio = true, hardwareConfig = null }) {
     const coreName = exhibit.core;
-    const coreRev = '20261226-2';
+    const coreRev = '20261226-3';
     const moduleUrl = runtimeUrl(`/runtime/cores/${coreName}.js?v=${coreRev}`);
     const audio = createAudioSink();
     let mod = null;
@@ -329,6 +329,11 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         }
         if (initialMedia?.disableCoreAutorun && coreName === 'cap32') {
             setOpt('cap32_autorun', 'disabled');
+        }
+        if (coreName === 'atari800' && initialMedia?.filename && /\.cas$/i.test(initialMedia.filename)) {
+            setOpt('atari800_cassboot', 'enabled');
+            setOpt('atari800_sioaccel', 'enabled');
+            setOpt('atari800_internalbasic', 'disabled');
         }
 
         const initFn = mod.cwrap('host_init', 'number', ['string', 'string']);

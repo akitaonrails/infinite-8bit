@@ -47,7 +47,7 @@
     "keyboard": "trs80",
     "joystick": { "type": "keyboard", "ports": 0, "presets": ["arrows-space"] },
     "quickCommands": [
-      { "label": "Start BASIC (Enter×2)", "text": "\n\n" },
+      { "label": "Start BASIC (Enter×3)", "text": "\n\n\n" },
       { "label": "DIR", "text": "DIR\n" },
       { "label": "BASIC", "text": "BASIC\n" },
       { "label": "CLOAD", "text": "CLOAD\n" }
@@ -222,7 +222,7 @@
     "mediaSlots": [
       { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cas", "wav"] },
       { "id": "disk0", "label": "DragonDOS Drive 1", "kind": "floppy", "formats": ["vdk", "dsk", "jvc"] },
-      { "id": "cart0", "label": "Cartridge", "kind": "cartridge", "formats": ["rom", "ccc"] }
+      { "id": "cart0", "label": "Cartridge", "kind": "cartridge", "formats": ["rom", "ccc", "pak"] }
     ],
     "keyboard": "dragon32",
     "joystick": { "type": "analog", "ports": 2, "defaultPort": 1 },
@@ -552,8 +552,9 @@
     "keyboard": "spectrum",
     "joystick": { "type": "spectrum", "modes": ["kempston", "sinclair1", "sinclair2", "cursor", "qaop"], "defaultMode": "kempston" },
     "quickCommands": [
-      { "label": "CAT", "text": "CAT\n" },
-      { "label": "Loader (Enter)", "text": "\n" }
+      { "label": "Loader (Enter)", "text": "\n" },
+      { "label": "+3 BASIC", "special": "spectrum128-basic" },
+      { "label": "CAT (in +3 BASIC)", "text": "CAT\n" }
     ],
     "description": "The mature Amstrad-era Spectrum combining 128 KB banked memory, 3-channel AY-3-8912 synthesizer audio, a proper sculpted keyboard, and a 3-inch floppy drive.",
     "documentaries": [

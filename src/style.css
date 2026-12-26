@@ -153,6 +153,7 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 
 .crt-bottom { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; padding-top: 8px; }
 .crt-brand, .crt-controls, .joy-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; }
+.crt-bottom .skeuo-btn, .crt-bottom .joy-badge, .crt-menu summary { white-space: nowrap; flex-shrink: 0; }
 @media (max-width: 720px) {
     .crt-bottom, .crt-brand, .crt-controls, .joy-bar { flex-wrap: wrap; }
 }

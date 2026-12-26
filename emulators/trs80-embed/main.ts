@@ -23,9 +23,9 @@ function typeText(raw: string): void {
         for (const ch of text) {
             const key = ch === "\n" ? "Enter" : ch;
             keyboard.keyEvent(key, true);
-            await new Promise(r => setTimeout(r, 70));
+            await new Promise(r => setTimeout(r, 80));
             keyboard.keyEvent(key, false);
-            await new Promise(r => setTimeout(r, ch === "\n" ? 220 : 55));
+            await new Promise(r => setTimeout(r, ch === "\n" ? 420 : 65));
         }
     });
 }
@@ -38,9 +38,18 @@ window.addEventListener("message", ev => {
         try {
             if (name.toLowerCase().endsWith(".cas") || name.toLowerCase().endsWith(".wav")) {
                 const cas = decodeTrs80CassetteFile(bytes);
-                if (cas) cassette.setCasFile(cas, 0);
+                if (cas) {
+                    try { window.parent.postMessage({ type: "infinite8bit:io", kind: "cassette", active: true }, "*"); } catch {}
+                    if (msg.autostart !== false && cas.files && cas.files.length > 0 && cas.files[0]?.file) {
+                        cassette.setCasFile(cas, 1);
+                        trs80.runTrs80File(cas.files[0].file);
+                    } else {
+                        cassette.setCasFile(cas, 0);
+                    }
+                }
             } else {
                 const decoded = decodeTrs80File(bytes, { filename: name });
+                try { window.parent.postMessage({ type: "infinite8bit:io", kind: "floppy", active: true }, "*"); } catch {}
                 if (decoded.className === "FloppyDisk" || "readSector" in decoded) {
                     trs80.loadFloppyDisk(decoded as any, 0);
                     trs80.reset();

@@ -128,6 +128,7 @@ stage_webmsx() {
         find "$SRC_CACHE/WebMSX/release" -name 'wmsx.js' | sort | tail -n 1 | xargs -r -I{} cp {} "$CORES_OUT/webmsx/wmsx.js"
     fi
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/index.html"
+    cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v2.html"
     echo "Staged WebMSX in $CORES_OUT/webmsx"
 }
 
@@ -170,6 +171,10 @@ if ml.exists():
     subprocess.run(["git", "checkout", "--", str(ml)], check=False)
     txt = ml.read_text()
     txt = txt.replace(
+        'import { passSetRunMode, handleGetState6502, passSetBinaryBlock, handleGetRunMode } from "../main2worker"',
+        'import { passSetRunMode, handleGetState6502, passSetBinaryBlock, handleGetRunMode, passPasteText } from "../main2worker"'
+    )
+    txt = txt.replace(
         'import { handleSetDiskOrFileFromBuffer, prepWritableFile } from "../devices/disk/driveprops"',
         'import { handleSetDiskOrFileFromBuffer, prepWritableFile, resetAllDiskDrives } from "../devices/disk/driveprops"'
     )
@@ -192,7 +197,7 @@ if ml.exists():
     if 'event.data.type === "infinite8bit:reset"' not in txt:
         txt = txt.replace(
             'if (event.data.type === "updateParameters") {',
-            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
+            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "infinite8bit:type") {\n    const raw = String(event.data.text || "").replace(/\\r?\\n/g, "\\r")\n    if (raw) passPasteText(raw)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
         )
     ml.write_text(txt)
 PY
@@ -202,6 +207,7 @@ PY
         mkdir -p "$CORES_OUT/apple2"
         cp -r dist/* "$CORES_OUT/apple2/"
         cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v2.html"
+        cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v3.html"
     )
     echo "Staged Apple2TS in $CORES_OUT/apple2"
 }
@@ -236,6 +242,7 @@ stage_trs80() {
         mkdir -p packages/trs80-embed
         cp "$ROOT/emulators/trs80-embed/"* packages/trs80-embed/
         npx vite build packages/trs80-embed --base=./ --outDir "$CORES_OUT/trs80" --emptyOutDir
+        cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v2.html"
     )
     echo "Staged TRS-80 in $CORES_OUT/trs80"
 }

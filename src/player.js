@@ -1180,7 +1180,10 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                 await powerOn();
                 if (!powered) return;
                 say(`Booting ${exhibit.name} before sending "${cmd.label}"…`);
-                await new Promise(r => setTimeout(r, 2800));
+                const bootWaitMs = exhibit.driver === 'webmsx' ? 4800
+                    : ['c128', 'atari-800xl'].includes(exhibit.id) ? 3800
+                    : 2800;
+                await new Promise(r => setTimeout(r, bootWaitMs));
             }
             say(`Sending quick command: ${cmd.label}`);
             screenBox.focus({ preventScroll: true });
@@ -1188,6 +1191,11 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                 // In 48K BASIC K-mode: J = LOAD, Sym+P twice = ""
                 driver.sendKey('KeyJ', true, { key: 'j' }); await new Promise(r => setTimeout(r, 55)); driver.sendKey('KeyJ', false, { key: 'j' });
                 await keyboard.paster.paste('""\n', { charDelayMs: 65 });
+            } else if (cmd.special === 'spectrum128-basic') {
+                // On Spectrum +3 main menu: Down arrow moves from Loader -> +3 BASIC, Enter enters BASIC
+                driver.sendKey('ArrowDown', true, { key: 'ArrowDown' }); await new Promise(r => setTimeout(r, 80)); driver.sendKey('ArrowDown', false, { key: 'ArrowDown' });
+                await new Promise(r => setTimeout(r, 140));
+                driver.sendKey('Enter', true, { key: 'Enter' }); await new Promise(r => setTimeout(r, 80)); driver.sendKey('Enter', false, { key: 'Enter' });
             } else if (cmd.special === 'bbc-autoboot') {
                 driver.sendKey('ShiftLeft', true, { key: 'Shift', shift: true }); driver.sendKey('F12', true, { key: 'F12', shift: true });
                 await new Promise(r => setTimeout(r, 120));

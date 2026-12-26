@@ -18,7 +18,7 @@ export const software = [
     { id: 'trs80-time-bandit', name: 'Time Bandit', exhibits: ['trs80-m3'], category: 'Game', kind: 'Floppy', year: 1983, source: 'trs80/time-bandit', note: 'Fast multi-world maze arcade classic created for the Model III.' },
 
     // --- Commodore VIC-20 ---
-    { id: 'vic20-vicmon', name: 'VICMON Machine Language Monitor', exhibits: ['vic20'], category: 'Programming', kind: 'Cartridge', year: 1982, source: 'vic20/vicmon', note: 'Commodore’s official 6502 assembler/monitor cartridge.' },
+    { id: 'vic20-vicmon', name: 'VICMON Machine Language Monitor', exhibits: ['vic20'], category: 'Programming', kind: 'Cartridge', year: 1982, source: 'vic20/vicmon', bootCommand: 'SYS 24576\n', note: 'Commodore’s official 6502 assembler/monitor cartridge.' },
     { id: 'vic20-gridrunner', name: 'Gridrunner', exhibits: ['vic20'], category: 'Game', kind: 'Cartridge', year: 1982, source: 'vic20/gridrunner', joystick: { port: 1 }, note: 'Jeff Minter’s frantic psychedelic arcade shooter.' },
     { id: 'vic20-omega-race', name: 'Omega Race', exhibits: ['vic20'], category: 'Game', kind: 'Cartridge', year: 1982, source: 'vic20/omega-race', joystick: { port: 1 }, note: 'Vector-style space arena shooter from Bally Midway / Commodore.' },
     { id: 'vic20-radar-rat-race', name: 'Radar Rat Race', exhibits: ['vic20'], category: 'Game', kind: 'Cartridge', year: 1981, source: 'vic20/radar-rat-race', joystick: { port: 1 }, note: 'Fast Rally-X inspired maze chase cartridge.' },
@@ -137,7 +137,7 @@ export const software = [
 
     // --- Oric Atmos ---
     { id: 'oric-sedoric', name: 'Sedoric 3.0 DOS', exhibits: ['oric-atmos'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'oric/sedoric', note: 'French-developed Microdisc operating system for Oric Atmos.' },
-    { id: 'oric-defence-force', name: 'Defence Force', exhibits: ['oric-atmos'], category: 'Game', kind: 'Cassette', year: 1983, source: 'oric/defence-force', note: 'Fast Defender-style horizontal shooter showcasing Oric Atmos speed.' },
+    { id: 'oric-defence-force', name: 'Defence Force', exhibits: ['oric-atmos'], category: 'Game', kind: 'Floppy', year: 1983, source: 'oric/defence-force', note: 'Fast Defender-style horizontal shooter on Sedoric disk showcasing Oric Atmos speed.' },
     { id: 'oric-xenon1', name: 'Xenon 1', exhibits: ['oric-atmos'], category: 'Game', kind: 'Cassette', year: 1983, source: 'oric/xenon1', note: 'IJK Software’s signature space shoot-’em-up.' },
     { id: 'oric-aigle-dor', name: "L'Aigle d'Or", exhibits: ['oric-atmos'], category: 'Game', kind: 'Cassette', year: 1984, source: 'oric/aigle-dor', note: 'Loriciels’ celebrated French isometric castle adventure.' },
 
