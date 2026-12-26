@@ -4,6 +4,7 @@
 export const CODE_TO_RETROK = {
     Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, Space: 32,
     Quote: 39, Comma: 44, Minus: 45, Period: 46, Slash: 47,
+    SymAsterisk: 42, SymPlus: 43, SymLess: 60, SymGreater: 62, SymUnderscore: 95,
     Digit0: 48, Digit1: 49, Digit2: 50, Digit3: 51, Digit4: 52,
     Digit5: 53, Digit6: 54, Digit7: 55, Digit8: 56, Digit9: 57,
     Semicolon: 59, Equal: 61, BracketLeft: 91, Backslash: 92, BracketRight: 93, Backquote: 96,

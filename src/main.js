@@ -59,9 +59,11 @@ function layout(content, current = '') {
 
 let activeCleanup = null;
 
-function clearActiveView() {
-    for (const curtain of document.querySelectorAll('.timeline-transition-curtain')) {
-        curtain.remove();
+function clearActiveView({ keepCurtains = false } = {}) {
+    if (!keepCurtains) {
+        for (const curtain of document.querySelectorAll('.timeline-transition-curtain, .exhibit-exit-curtain')) {
+            curtain.remove();
+        }
     }
     if (activeCleanup) {
         try { activeCleanup(); } catch { /* ignore */ }
@@ -69,8 +71,8 @@ function clearActiveView() {
     }
 }
 
-function renderTimelinePage({ startId = null, returning = false } = {}) {
-    clearActiveView();
+function renderTimelinePage({ startId = null, returning = false, keepCurtains = false, onReady = null } = {}) {
+    clearActiveView({ keepCurtains });
     document.title = 'Infinite 8-Bit — The classic 8-bit microcomputer archive';
     app.innerHTML = `<main id="main" class="timeline timeline-page${returning ? ' is-returning' : ''}">
         <div class="timeline-stage">
@@ -117,6 +119,7 @@ function renderTimelinePage({ startId = null, returning = false } = {}) {
         if (!timelineEl) return;
         attachTimeline(timelineEl, enriched, {
             start: startId || 'c64',
+            fromExhibit: returning,
             details(exhibit) {
                 const docs = (exhibit.documentaries || []).slice(0, 3);
                 return `<p>${escape(exhibit.description)}</p>
@@ -135,7 +138,42 @@ function renderTimelinePage({ startId = null, returning = false } = {}) {
             if (handle?.destroy && app.contains(timelineEl)) {
                 activeCleanup = handle.destroy;
             }
+            onReady?.();
         });
+    });
+}
+
+function transitionExhibitToTimeline(exhibitId, { pushUrl = true } = {}) {
+    const exhibitEl = app.querySelector('.exhibit-page');
+    const prevCleanup = activeCleanup;
+    activeCleanup = null;
+    if (pushUrl) {
+        history.pushState({ view: 'timeline', id: exhibitId }, '', `/#${exhibitId}`);
+    }
+    if (!exhibitEl) {
+        try { prevCleanup?.(); } catch { /* ignore */ }
+        renderTimelinePage({ startId: exhibitId, returning: true });
+        return;
+    }
+    // Keep the exhibit visually frozen as a fade-out curtain while the 3D timeline mounts
+    // at the close-up monitor camera and smoothly zooms BACK OUT to the desk!
+    exhibitEl.classList.add('exhibit-exit-curtain');
+    document.body.appendChild(exhibitEl);
+    renderTimelinePage({
+        startId: exhibitId,
+        returning: true,
+        keepCurtains: true,
+        onReady() {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    exhibitEl.classList.add('is-fading');
+                    setTimeout(() => {
+                        try { prevCleanup?.(); } catch { /* ignore */ }
+                        exhibitEl.remove();
+                    }, 360);
+                });
+            });
+        },
     });
 }
 
@@ -147,9 +185,7 @@ async function openExhibitView(exhibit, { fromTransition = false, pushUrl = fals
     const handle = await mountPlayer(app, exhibit, mediaIndex, {
         fromTransition,
         onLeave(exhibitId) {
-            clearActiveView();
-            history.pushState({ view: 'timeline', id: exhibitId }, '', `/#${exhibitId}`);
-            renderTimelinePage({ startId: exhibitId, returning: true });
+            transitionExhibitToTimeline(exhibitId, { pushUrl: true });
         },
     });
     activeCleanup = handle?.unmount || null;
@@ -329,5 +365,12 @@ function renderCurrentRoute({ returning = false } = {}) {
     }
 }
 
-window.addEventListener('popstate', () => renderCurrentRoute({ returning: true }));
+window.addEventListener('popstate', () => {
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    if (path === '/' && app.querySelector('.exhibit-page')) {
+        transitionExhibitToTimeline(location.hash.slice(1) || 'c64', { pushUrl: false });
+        return;
+    }
+    renderCurrentRoute({ returning: true });
+});
 renderCurrentRoute();

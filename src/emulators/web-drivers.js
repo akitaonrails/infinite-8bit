@@ -47,7 +47,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     const corePath = {
         jsbeeb: buildJsbeebUrl(),
         webmsx: buildWebmsxUrl(),
-        apple2: `/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1`,
+        apple2: `/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: '/runtime/cores/trs80/index.html?model=3',

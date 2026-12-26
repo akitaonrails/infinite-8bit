@@ -10,7 +10,7 @@ const FADE_MS = 170;
 const deskShadow = { left: -17, right: 17, top: 14, bottom: -6, near: 1, far: 50 };
 const shelfShadow = { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 140 };
 
-export function createDesk(root, exhibits, start, { onMove, onView }) {
+export function createDesk(root, exhibits, start, { onMove, onView, fromExhibit = false }) {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stage = root.querySelector('.timeline-stage');
     const topBar = root.querySelector('.timeline-top');
@@ -36,7 +36,7 @@ export function createDesk(root, exhibits, start, { onMove, onView }) {
     const mouse = { x: 0, y: 0 };
     let cameraPlaced = false;
     let target = start;
-    let position = reducedMotion ? start : start + (start > 2 ? -2.5 : 2.5);
+    let position = (reducedMotion || fromExhibit) ? start : start + (start > 2 ? -2.5 : 2.5);
     let onShelf = false;
     let entering = false;
     let hovered = -1;
@@ -195,6 +195,17 @@ export function createDesk(root, exhibits, start, { onMove, onView }) {
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
     resize();
+    if (fromExhibit && !reducedMotion) {
+        // Start camera right at the close-up CRT view so leaving a machine smoothly zooms BACK OUT to the desk!
+        const tangent = Math.tan(camera.fov * Math.PI / 360);
+        aimAtScreen(tangent);
+        camera.position.copy(goalPosition);
+        lookAt.copy(goalLookAt);
+        camera.lookAt(lookAt);
+        cameraPlaced = true;
+        renderer.render(scene, camera);
+        wake(110);
+    }
     renderer.setAnimationLoop(frame);
 
     return {

@@ -60,7 +60,7 @@ function attachRail(root, exhibits) {
 
 const DEFAULT_EXHIBIT = 'c64';
 
-export async function attachTimeline(root, catalog, { start, details, onOpen } = {}) {
+export async function attachTimeline(root, catalog, { start, details, onOpen, fromExhibit = false } = {}) {
     const exhibits = furnishTimeline(catalog);
     const name = root.querySelector('.timeline-name');
     const hint = root.querySelector('.timeline-hint');
@@ -146,7 +146,7 @@ export async function attachTimeline(root, catalog, { start, details, onOpen } =
     }
 
     await loadFonts();
-    desk = createDesk(root, exhibits, requested, { onMove, onView });
+    desk = createDesk(root, exhibits, requested, { onMove, onView, fromExhibit });
     attachDeskControls(root, desk, open);
     root.querySelector('.timeline-message')?.remove();
 

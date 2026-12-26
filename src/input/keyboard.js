@@ -121,6 +121,7 @@ const SPECTRUM_OVERRIDES = {
     '>': { code: 'KeyT', sym: true },
     '?': { code: 'KeyC', sym: true },
     '^': { code: 'KeyH', sym: true },
+    '£': { code: 'KeyX', sym: true },
 };
 
 // BBC Micro / Acorn layout
@@ -137,29 +138,52 @@ const BBC_OVERRIDES = {
     '@': { code: 'BracketLeft', shift: false },
     '|': { code: 'BracketLeft', shift: true },
     '[': { code: 'BracketRight', shift: false },
+    ']': { code: 'Backslash', shift: false },
     ';': { code: 'Semicolon', shift: false },
     '+': { code: 'Semicolon', shift: true },
     ':': { code: 'Quote', shift: false },
     '*': { code: 'Quote', shift: true },
 };
 
-// Amstrad CPC layout
+// Amstrad CPC layout (verified against cap32 libretro retro_events.c)
 const CPC_OVERRIDES = {
     '"': { code: 'Digit2', shift: true },
     '&': { code: 'Digit6', shift: true },
     "'": { code: 'Digit7', shift: true },
     '(': { code: 'Digit8', shift: true },
     ')': { code: 'Digit9', shift: true },
+    '_': { code: 'Digit0', shift: true },
     '-': { code: 'Minus', shift: false },
     '=': { code: 'Minus', shift: true },
     '^': { code: 'Equal', shift: false },
+    '£': { code: 'Equal', shift: true },
     '@': { code: 'BracketLeft', shift: false },
     '|': { code: 'BracketLeft', shift: true },
     '[': { code: 'BracketRight', shift: false },
+    ']': { code: 'Backslash', shift: false },
     ':': { code: 'Semicolon', shift: false },
     '*': { code: 'Semicolon', shift: true },
     ';': { code: 'Quote', shift: false },
     '+': { code: 'Quote', shift: true },
+};
+
+// Atari 800XL layout (verified against atari800 libretro/platform.c)
+const ATARI800_OVERRIDES = {
+    '"': { code: 'Digit2', shift: true },
+    '&': { code: 'Digit6', shift: true },
+    "'": { code: 'Digit7', shift: true },
+    '@': { code: 'Digit8', shift: true },
+    '(': { code: 'Digit9', shift: true },
+    ')': { code: 'Digit0', shift: true },
+    '-': { code: 'Minus', shift: false },
+    '=': { code: 'Equal', shift: false },
+    '+': { code: 'SymPlus', shift: false },
+    '*': { code: 'SymAsterisk', shift: false },
+    '^': { code: 'SymAsterisk', shift: true },
+    '<': { code: 'SymLess', shift: false },
+    '>': { code: 'SymGreater', shift: false },
+    '_': { code: 'SymUnderscore', shift: false },
+    '|': { code: 'Backslash', shift: true },
 };
 
 const TABLES = {
@@ -171,7 +195,7 @@ const TABLES = {
     zx81: asciiTable({ '"': { code: 'KeyP', shift: true }, '=': { code: 'KeyL', shift: true }, '+': { code: 'KeyK', shift: true }, '-': { code: 'KeyJ', shift: true }, '*': { code: 'KeyB', shift: true }, '/': { code: 'KeyV', shift: true }, '(': { code: 'KeyI', shift: true }, ')': { code: 'KeyO', shift: true }, ',': { code: 'Period', shift: true }, '.': { code: 'Period', shift: false }, ':': { code: 'KeyZ', shift: true }, ';': { code: 'KeyX', shift: true }, '?': { code: 'KeyC', shift: true } }, true),
     bbc: asciiTable(BBC_OVERRIDES, false),
     cpc: asciiTable(CPC_OVERRIDES, false),
-    atari800xl: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit9', shift: true }, ')': { code: 'Digit0', shift: true }, '*': { code: 'Quote', shift: false }, '+': { code: 'BracketRight', shift: false }, '-': { code: 'Minus', shift: false }, '=': { code: 'Equal', shift: false } }, true),
+    atari800xl: asciiTable(ATARI800_OVERRIDES, true),
     oric: asciiTable({}, false),
     dragon32: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit8', shift: true }, ')': { code: 'Digit9', shift: true }, ':': { code: 'BracketLeft', shift: false }, '*': { code: 'BracketLeft', shift: true }, ';': { code: 'Semicolon', shift: false }, '+': { code: 'Semicolon', shift: true }, '-': { code: 'Minus', shift: false }, '=': { code: 'Minus', shift: true } }, true),
     apple2e: asciiTable({}, false),
@@ -476,20 +500,32 @@ export function createKeyboardController(exhibit, { onKey, onHighlight, customKe
             return true;
         }
 
-        // 3. When holding CTRL, ALT (FUNCT/GRAPH/Open-Apple), or a custom vintage modifier,
+        // 3. Resolve international / US-Intl / ABNT2 dead keys (" ' ^ ~ `) to their intended ASCII char
+        // so typing quotes or carets works immediately on the first keypress across all 19 vintage systems.
+        const DEAD_KEY_FALLBACK = {
+            Quote: ["'", '"'],
+            Backquote: ['`', '~'],
+            Digit6: ['6', '^'],
+            BracketLeft: ["'", '`'],
+        };
+        const resolvedKey = (event.key === 'Dead' && DEAD_KEY_FALLBACK[event.code])
+            ? DEAD_KEY_FALLBACK[event.code][event.shiftKey ? 1 : 0]
+            : event.key;
+
+        // 4. When holding CTRL, ALT (FUNCT/GRAPH/Open-Apple), or a custom vintage modifier,
         // send the vintage key code directly so combinations (Ctrl+C, Alt+P, SYM+P, Shift+BREAK) work cleanly!
         const altGraph = typeof event.getModifierState === 'function' && event.getModifierState('AltGraph');
         const comboActive = activeCustomModifiers.size > 0 || ((event.ctrlKey || event.altKey) && !altGraph);
 
-        if (event.key.length > 1 || comboActive) {
+        if (resolvedKey.length > 1 || comboActive) {
             const special = translateSpecialKey(exhibit.keyboard, event.code);
             const step = special || { code: event.code };
             pressedPhysical.set(event.code, pressStep(step, meta, { highlightCode: event.code }));
             return true;
         }
 
-        // 4. Symbolic printable character translation
-        const mapped = translateCharacter(exhibit.keyboard, event.key);
+        // 5. Symbolic printable character translation
+        const mapped = translateCharacter(exhibit.keyboard, resolvedKey);
         if (!mapped) {
             pressedPhysical.set(event.code, pressStep({ code: event.code }, meta));
             return true;

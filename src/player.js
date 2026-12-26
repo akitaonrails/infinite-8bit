@@ -168,15 +168,29 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         stagedBySource.get(entry.software).push(entry);
     }
 
-    const CART_EXTS = new Set(['rom', 'crt', 'mx1', 'mx2', 'car', 'ccc', 'bin', '20', '40', '60', 'a0']);
-    const isCartridgeTitle = item => {
+    const CART_EXTS = new Set(['rom', 'crt', 'mx1', 'mx2', 'car', 'ccc', 'bin', '20', '40', '60', 'a0', 'pak']);
+    const TAPE_EXTS = new Set(['tap', 't64', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav']);
+    const resolveMediaKind = item => {
+        if (item.kind === 'Cartridge') return 'Cartridge';
+        if (item.kind === 'Cassette') return 'Cassette';
+        if (item.kind === 'Floppy') return 'Floppy';
         const files = stagedBySource.get(item.source) || [];
-        if (files.length) return files.some(f => CART_EXTS.has((f.ext || '').toLowerCase()));
-        return item.kind === 'Cartridge';
+        const ext = (files[0]?.ext || '').toLowerCase();
+        if (CART_EXTS.has(ext)) return 'Cartridge';
+        if (TAPE_EXTS.has(ext)) return 'Cassette';
+        return 'Floppy';
     };
+    const isCartridgeTitle = item => resolveMediaKind(item) === 'Cartridge';
 
-    // Unified Software Library: prioritize Cartridges -> Floppies -> Cassettes
-    const cartridgeTitles = hasCartridge ? allTitles.filter(isCartridgeTitle) : [];
+    // Unified Software Library: prioritize Cartridges -> Floppies -> Cassettes + dedicated Media Format filters
+    const cartCount = allTitles.filter(t => resolveMediaKind(t) === 'Cartridge').length;
+    const floppyCount = allTitles.filter(t => resolveMediaKind(t) === 'Floppy').length;
+    const cassetteCount = allTitles.filter(t => resolveMediaKind(t) === 'Cassette').length;
+    const libMediaFilters = [
+        ...(cartCount > 0 ? [{ kind: 'Cartridge', label: 'Cartridges', count: cartCount, cls: 'lib-media-cart' }] : []),
+        ...(floppyCount > 0 ? [{ kind: 'Floppy', label: 'Floppies', count: floppyCount, cls: 'lib-media-floppy' }] : []),
+        ...(cassetteCount > 0 ? [{ kind: 'Cassette', label: 'Cassettes', count: cassetteCount, cls: 'lib-media-cassette' }] : []),
+    ];
     const totalReadyCount = allTitles.filter(t => (stagedBySource.get(t.source)?.length || 0) > 0).length;
     const myMediaTabs = [
         ...(hasFloppy ? [{ kind: 'floppy', label: 'Floppies' }] : []),
@@ -228,6 +242,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.8 7.5a2.3 2.3 0 0 1 4.4.8c0 1.4-2.2 1.8-2.2 3.2"/><circle cx="10" cy="14.5" r=".6" fill="currentColor"/></svg>
                         </button>
                     </div>
+                    <div class="disk-swap-bar" data-disk-swapper hidden role="group" aria-label="Swap floppy disk"></div>
                     <div class="crt-controls">
                         <div class="joy-bar">${joystickControlsMarkup(exhibit)}</div>
                         <details class="crt-menu">
@@ -353,9 +368,13 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                 <summary>Software Library (${totalReadyCount} ready)</summary>
                 <div class="drawer-tray">
                     <div class="toolbar shelf-toolbar">
+                        ${libMediaFilters.length > 1 ? `
+                        <div class="lib-media-tabs" role="group" aria-label="Filter by media format" data-lib-media-tabs>
+                            <button type="button" class="lib-media-pill" aria-pressed="true" data-media="all">All Media <span class="mm-count">${allTitles.length}</span></button>
+                            ${libMediaFilters.map(f => `<button type="button" class="lib-media-pill ${f.cls}" aria-pressed="false" data-media="${f.kind}">${f.label} <span class="mm-count">${f.count}</span></button>`).join('')}
+                        </div>` : ''}
                         <div class="tabs" data-lib-tabs>
                             <button type="button" class="button small" aria-pressed="true" data-cat="all">All</button>
-                            ${cartridgeTitles.length ? `<button type="button" class="button small lib-cat-cart" aria-pressed="false" data-cat="Cartridge">Cartridges (${cartridgeTitles.length})</button>` : ''}
                             <button type="button" class="button small" aria-pressed="false" data-cat="Game">Games</button>
                             <button type="button" class="button small" aria-pressed="false" data-cat="Productivity">Productivity</button>
                             <button type="button" class="button small" aria-pressed="false" data-cat="Programming">Programming</button>
@@ -475,6 +494,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
     const controlsBtn = root.querySelector('[data-action=open-controls]');
     const controlsDialog = root.querySelector('[data-controls-dialog]');
     const controlsBody = root.querySelector('[data-controls-body]');
+    const diskSwapper = root.querySelector('[data-disk-swapper]');
     const kbToggleBtn = root.querySelector('[data-action=toggle-kb]');
     const kbModeSelect = root.querySelector('[data-kb-mode]');
     const vkPanel = root.querySelector('[data-vk-panel]');
@@ -516,8 +536,82 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
     let powered = false;
     let guideTimer = 0;
     let currentLoadedItem = null;
+    let activeMultiDisk = null; // { item, slotId, files, activeIdx }
+    const diskBytesCache = new Map(); // resolvedUrl -> Uint8Array
 
     const say = msg => { statusEl.textContent = msg; };
+
+    function shortDiskLabel(entry, idx) {
+        const name = entry?.filename || '';
+        const sideMatch = /\((Side [A-Z0-9]+)\)/i.exec(name);
+        if (sideMatch) return sideMatch[1];
+        const subMatch = /\(Disk\s+\d+(?:\s+of\s+\d+)?\)\s*\(([^)]+)\)/i.exec(name);
+        if (subMatch && subMatch[1].length <= 12) return `Disk ${idx + 1} · ${subMatch[1]}`;
+        const suffixMatch = /Disk\s*\d+[_\s-]+([A-Za-z][A-Za-z0-9]{2,11})\./i.exec(name);
+        if (suffixMatch) return `Disk ${idx + 1} · ${suffixMatch[1]}`;
+        return `Disk ${idx + 1}`;
+    }
+
+    function renderDiskSwapper() {
+        if (!diskSwapper) return;
+        if (!powered || !activeMultiDisk || (activeMultiDisk.files?.length || 0) < 2) {
+            diskSwapper.hidden = true;
+            diskSwapper.innerHTML = '';
+            return;
+        }
+        const { files, activeIdx, item } = activeMultiDisk;
+        diskSwapper.hidden = false;
+        diskSwapper.innerHTML = `
+            <span class="disk-swap-tag" title="Hot-swap floppies for ${escape(item.name)} without rebooting">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h10l3 3v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M7 3v4h6V3"/><rect x="6" y="11" width="8" height="6" rx="1"/></svg>
+                <span>Swap</span>
+            </span>
+            ${files.map((entry, idx) => {
+                const isActive = idx === activeIdx;
+                const label = shortDiskLabel(entry, idx);
+                return `<button type="button" class="disk-swap-btn${isActive ? ' is-active' : ''}" data-swap-idx="${idx}" aria-pressed="${isActive ? 'true' : 'false'}" title="${escape(entry.filename || label)} — ${isActive ? 'Currently inserted' : 'Click to hot-swap without rebooting'}">
+                    <i class="disk-led" aria-hidden="true"></i><span>${escape(label)}</span>
+                </button>`;
+            }).join('')}
+        `;
+    }
+
+    async function hotSwapDisk(nextIdx) {
+        if (!powered || !activeMultiDisk) return;
+        const { item, slotId, files, activeIdx } = activeMultiDisk;
+        const entry = files[nextIdx];
+        if (!entry || nextIdx === activeIdx) return;
+        const label = shortDiskLabel(entry, nextIdx);
+        const resolvedUrl = mediaUrl(entry.url);
+        let bytes = diskBytesCache.get(resolvedUrl);
+        if (!bytes) {
+            say(`Loading ${label} (${entry.filename || item.name})…`);
+            const resp = await fetch(resolvedUrl);
+            if (!resp.ok) { say(`Could not fetch ${entry.url}.`); return; }
+            bytes = new Uint8Array(await resp.arrayBuffer());
+            diskBytesCache.set(resolvedUrl, bytes);
+        }
+        const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId);
+        playMediaEject(slot);
+        await new Promise(r => setTimeout(r, 120));
+        const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase() || 'dsk';
+        await mountIntoSlot(slotId, bytes, entry.filename || `${item.id}-${nextIdx + 1}.${ext}`, {
+            autostart: false,
+            mediaUrl: resolvedUrl,
+        });
+        mountedItemsBySlot.set(slotId, { itemId: item.id, fileIdx: nextIdx });
+        activeMultiDisk = { ...activeMultiDisk, activeIdx: nextIdx };
+        renderDiskSwapper();
+        renderLibrary();
+        say(`Hot-swapped to ${label} (${entry.filename || item.name}) — press a key in-game if prompted.`);
+        focusMachine();
+    }
+
+    diskSwapper?.addEventListener('click', ev => {
+        const btn = ev.target.closest('[data-swap-idx]');
+        if (!btn) return;
+        hotSwapDisk(Number(btn.dataset.swapIdx));
+    });
 
     const customKeymap = createCustomKeymapStore(exhibit.id, getKeyboardLayout(exhibit.keyboard));
 
@@ -617,8 +711,10 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         await driver?.ejectMedia(slotId);
         const ejected = mountedItemsBySlot.get(slotId);
         if (ejected && currentLoadedItem?.id === ejected.itemId) currentLoadedItem = null;
+        if (activeMultiDisk?.slotId === slotId) activeMultiDisk = null;
         mountedItemsBySlot.delete(slotId);
         updateSlotLabel(slotId, '');
+        renderDiskSwapper();
         renderLibrary?.();
     }
 
@@ -724,7 +820,9 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         driver = null;
         powered = false;
         currentLoadedItem = null;
+        activeMultiDisk = null;
         mountedItemsBySlot.clear();
+        renderDiskSwapper();
         renderLibrary?.();
         overlay.hidden = false;
         for (const btn of powerButtons) {
@@ -1171,12 +1269,20 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
     }
 
     async function launchLibraryItem(item, fileIdx = 0) {
-        const entry = (stagedBySource.get(item?.source) || [])[fileIdx];
+        const files = stagedBySource.get(item?.source) || [];
+        const entry = files[fileIdx];
         if (!item || !entry) return;
         const already = findMountedSlotForItem(item.id);
         if (already && already.fileIdx === fileIdx && powered) {
             await ejectFromSlot(already.slotId);
             say(`Ejected ${item.name}.`);
+            return;
+        }
+        // If another disk of the same multi-disk title is already running, hot-swap instead of rebooting!
+        if (already && already.fileIdx !== fileIdx && powered && files.length > 1) {
+            for (const d of drawers) d.open = false;
+            activeMultiDisk = { item, slotId: already.slotId, files, activeIdx: already.fileIdx };
+            await hotSwapDisk(fileIdx);
             return;
         }
         // Close drawers immediately so the user sees the CRT boot/load without obstruction
@@ -1185,9 +1291,13 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         if (item.joystick?.mode) gamepads.setMode(item.joystick.mode);
         say(`Downloading ${item.name}…`);
         const resolvedUrl = mediaUrl(entry.url);
-        const resp = await fetch(resolvedUrl);
-        if (!resp.ok) { say(`Could not fetch ${entry.url}.`); return; }
-        const bytes = new Uint8Array(await resp.arrayBuffer());
+        let bytes = diskBytesCache.get(resolvedUrl);
+        if (!bytes) {
+            const resp = await fetch(resolvedUrl);
+            if (!resp.ok) { say(`Could not fetch ${entry.url}.`); return; }
+            bytes = new Uint8Array(await resp.arrayBuffer());
+            if (files.length > 1) diskBytesCache.set(resolvedUrl, bytes);
+        }
         const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
         const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
         const hasBootCmd = Boolean(item.bootCommand);
@@ -1198,6 +1308,8 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         });
         mountedItemsBySlot.set(slot.id, { itemId: item.id, fileIdx });
         currentLoadedItem = item;
+        activeMultiDisk = files.length > 1 ? { item, slotId: slot.id, files, activeIdx: fileIdx } : null;
+        renderDiskSwapper();
         renderLibrary();
         for (const d of drawers) d.open = false;
         const isGame = normalizeSoftwareCategory(item) === 'Game';
@@ -1406,28 +1518,26 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
     // Unified Software Library filtering & 1-click mount (ordered Ready -> Cartridges -> Floppies -> Cassettes -> Cover Art)
     let activeCat = 'all';
+    let activeMedia = 'all';
     const libGrid = root.querySelector('[data-lib-grid]');
     const libSearch = root.querySelector('[data-lib-search]');
 
     function kindPriority(item) {
-        const files = stagedBySource.get(item.source) || [];
-        const ext = (files[0]?.ext || '').toLowerCase();
-        if (CART_EXTS.has(ext) || item.kind === 'Cartridge') return 0;
-        if (['tap', 'tzx', 'cas', 'cdt', 'uef', 'p', '81', 'wav'].includes(ext) || item.kind === 'Cassette') return 2;
+        const mk = resolveMediaKind(item);
+        if (mk === 'Cartridge') return 0;
+        if (mk === 'Cassette') return 2;
         return 1;
     }
 
-    function renderLibrary() {
+    function renderLibrary({ resetScroll = false } = {}) {
         if (!libGrid) return;
         const q = (libSearch?.value || '').trim().toLowerCase();
         const filtered = allTitles.filter(item => {
             const cat = normalizeSoftwareCategory(item);
-            if (activeCat === 'Cartridge') {
-                if (!isCartridgeTitle(item)) return false;
-            } else if (activeCat !== 'all' && cat !== activeCat) {
-                return false;
-            }
-            if (q && !`${item.name} ${item.note} ${cat} ${item.kind}`.toLowerCase().includes(q)) return false;
+            const mk = resolveMediaKind(item);
+            if (activeMedia !== 'all' && mk !== activeMedia) return false;
+            if (activeCat !== 'all' && cat !== activeCat) return false;
+            if (q && !`${item.name} ${item.note} ${cat} ${mk}`.toLowerCase().includes(q)) return false;
             return true;
         }).sort((a, b) => {
             const ra = (stagedBySource.get(a.source)?.length || 0) > 0 ? 0 : 1;
@@ -1440,18 +1550,26 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
             return ba - bb;
         });
         libGrid.innerHTML = filtered.map(item => renderBoxartCard(item, { isCart: isCartridgeTitle(item) })).join('')
-            || '<p class="floppy-empty">No matching titles.</p>';
+            || '<p class="floppy-empty">No matching titles for this filter.</p>';
+        if (resetScroll) libGrid.scrollTo({ left: 0, behavior: 'smooth' });
         libCarousel.refresh();
     }
 
+    root.querySelector('[data-lib-media-tabs]')?.addEventListener('click', ev => {
+        const btn = ev.target.closest('[data-media]');
+        if (!btn) return;
+        activeMedia = btn.dataset.media;
+        for (const b of root.querySelectorAll('[data-media]')) b.setAttribute('aria-pressed', String(b === btn));
+        renderLibrary({ resetScroll: true });
+    });
     root.querySelector('[data-lib-tabs]')?.addEventListener('click', ev => {
         const btn = ev.target.closest('[data-cat]');
         if (!btn) return;
         activeCat = btn.dataset.cat;
         for (const b of root.querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b === btn));
-        renderLibrary();
+        renderLibrary({ resetScroll: true });
     });
-    libSearch?.addEventListener('input', renderLibrary);
+    libSearch?.addEventListener('input', () => renderLibrary({ resetScroll: true }));
     libGrid?.addEventListener('click', async ev => {
         const target = ev.target.closest('[data-mount-lib], [data-mount-cart]');
         if (!target) return;

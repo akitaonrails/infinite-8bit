@@ -91,7 +91,13 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     assert.doesNotMatch(playerSrc, /id="drawer-floppies"/);
     assert.doesNotMatch(playerSrc, /id="drawer-cassettes"/);
     assert.match(playerSrc, /id="drawer-my-media"/);
-    assert.match(playerSrc, /data-cat="Cartridge"/);
+    assert.match(playerSrc, /data-lib-media-tabs/);
+    assert.match(playerSrc, /data-media="\$\{f\.kind\}"/);
+    assert.match(playerSrc, /data-disk-swapper/);
+    assert.match(playerSrc, /hotSwapDisk/);
+    const carouselSrc = fs.readFileSync(new URL('../src/carousel.js', import.meta.url), 'utf8');
+    assert.match(carouselSrc, /ev\.key === 'PageDown'/);
+    assert.match(carouselSrc, /ev\.key === 'PageUp'/);
     assert.match(playerSrc, /document\.addEventListener\('paste',\s*onGlobalPaste\)/);
     assert.match(webDriversSrc, /onShortcut\('paste'\)/);
     assert.match(webDriversSrc, /autochain:\s*'1'/);
@@ -112,11 +118,29 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     assert.ok(countKind('trs80-m3', 'Floppy') >= 12 && countKind('trs80-m3', 'Cassette') >= 12);
     assert.ok(countKind('dragon32', 'Cartridge') >= 12 && countKind('dragon32', 'Cassette') >= 12);
 
-    // Smooth zero-reload SPA zoom + crossfade transition from homepage timeline to exhibit player
+    // Smooth zero-reload SPA zoom-in & reverse zoom-out transitions between homepage timeline and exhibit player
     const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
     assert.match(mainSrc, /transitionTimelineToExhibit/);
+    assert.match(mainSrc, /transitionExhibitToTimeline/);
     assert.match(mainSrc, /timeline-transition-curtain/);
+    assert.match(mainSrc, /exhibit-exit-curtain/);
     assert.match(mainSrc, /history\.pushState/);
+
+    // US-Intl / ABNT2 dead-key quotes (" ' ^ ~) map cleanly on ZX Spectrum, Atari 800XL, CPC, BBC
+    const specEvents = [];
+    const specKb = createKeyboardController({ keyboard: 'spectrum' }, {
+        onKey: (code, down) => specEvents.push(`${down ? '+' : '-'}${code}`),
+    });
+    specKb.handleKeyDown({ code: 'ShiftLeft', key: 'Shift', shiftKey: true });
+    specKb.handleKeyDown({ code: 'Quote', key: 'Dead', shiftKey: true });
+    specKb.handleKeyUp({ code: 'Quote', key: 'Dead', shiftKey: true });
+    specKb.handleKeyUp({ code: 'ShiftLeft', key: 'Shift', shiftKey: false });
+    assert.ok(specEvents.includes('+ControlRight') && specEvents.includes('+KeyP'), 'Dead-key " must emit SYM SHIFT + P on ZX Spectrum');
+    assert.deepEqual(translateCharacter('cpc', ']'), { code: 'Backslash', shift: false });
+    assert.deepEqual(translateCharacter('bbc', ']'), { code: 'Backslash', shift: false });
+    assert.deepEqual(translateCharacter('atari800xl', '+'), { code: 'SymPlus', shift: false });
+    assert.deepEqual(translateCharacter('atari800xl', '*'), { code: 'SymAsterisk', shift: false });
+    assert.deepEqual(translateCharacter('atari800xl', '@'), { code: 'Digit8', shift: true });
 
     // Per-machine UTF-8 -> vintage charset sanitization prevents garbled symbols on Paste
     assert.equal(normalizePasteText('c64', '10 print “olá_mundo” {a|b}\\~'), '10 PRINT "OLA-MUNDO" (A/B)/-');
