@@ -38,6 +38,29 @@ const soundPlayer = new WebSoundPlayer();
 const trs80 = new Trs80(buildConfig(initialModel), screen, keyboard, cassette, soundPlayer);
 
 let typeQueue: Promise<void> = Promise.resolve();
+let hasMountedMedia = false;
+let bareBootTimer: ReturnType<typeof setTimeout> | null = null;
+
+function cancelBareBootAutoReady() {
+    if (bareBootTimer !== null) {
+        clearTimeout(bareBootTimer);
+        bareBootTimer = null;
+    }
+}
+
+function scheduleBareBootAutoReady() {
+    cancelBareBootAutoReady();
+    if (hasMountedMedia) return;
+    // Bare Model III / CP-500 ROM stops at "Cass?" -> "Memory Size?" before Level II BASIC "READY".
+    // Auto-confirm both defaults after a short grace window so cold Power On lands at READY (>_),
+    // while immediately cancelling if software is mounted or the user presses a key.
+    bareBootTimer = setTimeout(() => {
+        bareBootTimer = null;
+        if (hasMountedMedia) return;
+        typeText("\n\n");
+    }, 850);
+}
+
 function typeText(raw: string): void {
     const text = String(raw || "").replace(/\r\n?/g, "\n");
     typeQueue = typeQueue.then(async () => {
@@ -51,9 +74,13 @@ function typeText(raw: string): void {
     });
 }
 
+window.addEventListener("keydown", cancelBareBootAutoReady, true);
+
 window.addEventListener("message", ev => {
     const msg = ev.data || {};
     if (msg.type === "infinite8bit:mount" && msg.bytes) {
+        hasMountedMedia = true;
+        cancelBareBootAutoReady();
         const bytes = new Uint8Array(msg.bytes);
         const name = String(msg.filename || "disk.dsk");
         try {
@@ -80,13 +107,17 @@ window.addEventListener("message", ev => {
             console.warn("[trs80 mount]", err);
         }
     } else if (msg.type === "infinite8bit:type" && msg.text) {
+        cancelBareBootAutoReady();
         typeText(String(msg.text));
     } else if (msg.type === "infinite8bit:key" && msg.key) {
+        cancelBareBootAutoReady();
         keyboard.keyEvent(String(msg.key), Boolean(msg.down));
     } else if (msg.type === "infinite8bit:eject") {
+        hasMountedMedia = false;
         trs80.loadFloppyDisk(undefined, 0);
     } else if (msg.type === "infinite8bit:reset") {
         trs80.reset();
+        scheduleBareBootAutoReady();
     } else if (msg.type === "infinite8bit:mute") {
         if (msg.muted) soundPlayer.mute();
         else soundPlayer.unmute();
@@ -95,4 +126,5 @@ window.addEventListener("message", ev => {
 
 trs80.reset();
 trs80.setRunningState(RunningState.STARTED);
+scheduleBareBootAutoReady();
 try { window.parent.postMessage({ type: "infinite8bit:ready", driver: "trs80" }, "*"); } catch {}

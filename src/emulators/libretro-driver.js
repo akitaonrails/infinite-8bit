@@ -371,13 +371,21 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         rafId = requestAnimationFrame(loop);
     }
 
+    const keyDownAt = new Map();
+    const pendingKeyReleases = new Map();
+    const MIN_KEY_HOLD_MS = coreName === '81' ? 75 : 0;
+
     return {
         kind: 'libretro',
         supportsSaveState: true,
         async start(initialMedia = null) {
             onStatus?.(`Loading ${coreName} WebAssembly core…`);
             await bootInstance(initialMedia);
-            onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
+            if (coreName === '81' && !initialMedia?.bytes) {
+                onStatus?.(`${exhibit.name} ready (K = Keyword BASIC prompt — press P for PRINT, or pick a game in Software Library).`);
+            } else {
+                onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
+            }
         },
         setOption(key, value) {
             pendingOptions.set(key, String(value));
@@ -434,10 +442,37 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             if (!mod) return;
             // Commodore Plus/4 had a single shared Shift matrix bit that vice_xplus4 maps to RETROK_RSHIFT
             const effectiveCode = (exhibit.id === 'plus4' && code === 'ShiftLeft') ? 'ShiftRight' : code;
-            updateModifiers(effectiveCode, down);
             const retrok = CODE_TO_RETROK[effectiveCode] || 0;
             const ch = meta.key && meta.key.length === 1 ? meta.key.charCodeAt(0) : 0;
-            if (retrok) mod._host_key_event(down ? 1 : 0, retrok, ch, modifiers);
+            if (!retrok) return;
+            // Sinclair ZX81 / TK82-C scans its keyboard matrix once per 50Hz frame (20ms) and debounces
+            // across multiple frames; enforce a minimum hold window so quick key taps never drop.
+            if (MIN_KEY_HOLD_MS > 0) {
+                const existing = pendingKeyReleases.get(effectiveCode);
+                if (existing) {
+                    clearTimeout(existing);
+                    pendingKeyReleases.delete(effectiveCode);
+                }
+                if (down) {
+                    keyDownAt.set(effectiveCode, performance.now());
+                    updateModifiers(effectiveCode, true);
+                    mod._host_key_event(1, retrok, ch, modifiers);
+                    return;
+                }
+                const elapsed = performance.now() - (keyDownAt.get(effectiveCode) || 0);
+                const remaining = MIN_KEY_HOLD_MS - elapsed;
+                if (remaining > 4) {
+                    pendingKeyReleases.set(effectiveCode, setTimeout(() => {
+                        pendingKeyReleases.delete(effectiveCode);
+                        if (!mod) return;
+                        updateModifiers(effectiveCode, false);
+                        mod._host_key_event(0, retrok, ch, modifiers);
+                    }, remaining));
+                    return;
+                }
+            }
+            updateModifiers(effectiveCode, down);
+            mod._host_key_event(down ? 1 : 0, retrok, ch, modifiers);
         },
         setJoystick(port, mask, analogX = 0, analogY = 0) {
             if (!mod) return;

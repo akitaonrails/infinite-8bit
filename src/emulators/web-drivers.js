@@ -52,7 +52,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     function buildTrs80Url(modelOverride = null) {
         const qs = new URLSearchParams({ model: modelOverride || hw.model || '3' });
         if (hw.cg) qs.set('cg', hw.cg);
-        return `/runtime/cores/trs80/embed-v4.html?${qs.toString()}`;
+        return `/runtime/cores/trs80/embed-v5.html?${qs.toString()}`;
     }
 
     const corePath = {

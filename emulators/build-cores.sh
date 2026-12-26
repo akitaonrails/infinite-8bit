@@ -249,6 +249,7 @@ stage_trs80() {
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v2.html"
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v3.html"
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v4.html"
+        cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v5.html"
     )
     echo "Staged TRS-80 in $CORES_OUT/trs80"
 }
