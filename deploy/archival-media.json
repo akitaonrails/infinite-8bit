@@ -1393,32 +1393,33 @@
     {
       "software": "trs80/asylum",
       "exhibit": "trs80-m3",
-      "url": "https://archive.org/download/msdos_Asylum_1985/Asylum_1985.zip",
-      "filename": "Asylum_1985.zip"
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/A/Asylum%20(1981)(Frank%20Corr%20%26%20William%20F%20Denman%20Jr-Med%20Systems%20Software)%5bCAS%5d.zip",
+      "filename": "Asylum (1981)(Med Systems)[CAS].zip"
     },
     {
       "software": "trs80/bigfive-defense",
       "exhibit": "trs80-m3",
-      "url": "https://archive.org/download/2020-04-ianoid-misc-fluxes/TRS-80/Alcor%20C%20v2.01.00%20%281984%29%28Alcor%20Systems%29%5BOriginal%5D%5BM1%5D%5BDisk%201%20of%204%5D.dmk",
-      "filename": "TRS-80/Alcor C v2.01.00 (1984)(Alcor Systems)[Original][M1][Disk 1 of 4].dmk"
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/D/Defense%20Command%20(1982)(Big%20Five%20Software)%5bCMD%5d.zip",
+      "filename": "Defense Command (1982)(Big Five Software)[CMD].zip"
     },
     {
       "software": "trs80/bigfive-supernova",
       "exhibit": "trs80-m3",
-      "url": "https://archive.org/download/2020-04-ianoid-misc-fluxes/TRS-80/Alcor%20C%20v2.01.00%20%281984%29%28Alcor%20Systems%29%5BOriginal%5D%5BM1%5D%5BDisk%201%20of%204%5D.dmk",
-      "filename": "TRS-80/Alcor C v2.01.00 (1984)(Alcor Systems)[Original][M1][Disk 1 of 4].dmk"
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/S/Super%20Nova%20v1.2%20(1980)(Big%20Five%20Software)%5bCAS%5d.zip",
+      "filename": "Super Nova v1.2 (1980)(Big Five Software)[CAS].zip"
     },
     {
       "software": "trs80/edtasm",
       "exhibit": "trs80-m3",
-      "url": "https://raw.githubusercontent.com/lkesteloot/trs80/master/apps/zexlax2/zexlax2.cmd",
-      "filename": "zexlax2.cmd"
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/E/Editor-Assembler%20Plus%20v1.08%20(1981)(Microsoft)%5bCAS%5d.zip",
+      "filename": "Editor-Assembler Plus v1.08 (1981)(Microsoft)[CAS].zip"
     },
     {
       "software": "trs80/galaxy-invasion",
       "exhibit": "trs80-m3",
-      "url": "https://archive.org/download/aigames-trs80/AIGAMES1.DSK",
-      "filename": "AIGAMES1.DSK"
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/G/Galaxy%20Invasion%20Plus%20(1982)(Big%20Five%20Software)%5bCMD%5d.zip",
+      "filename": "galinvp1.cmd",
+      "member": "galinvp1.cmd"
     },
     {
       "software": "trs80/ldos",
@@ -1441,8 +1442,8 @@
     {
       "software": "trs80/scarfman",
       "exhibit": "trs80-m3",
-      "url": "https://archive.org/download/2020-04-ianoid-misc-fluxes/TRS-80/Alcor%20C%20v2.01.00%20%281984%29%28Alcor%20Systems%29%5BOriginal%5D%5BM1%5D%5BDisk%201%20of%204%5D.dmk",
-      "filename": "TRS-80/Alcor C v2.01.00 (1984)(Alcor Systems)[Original][M1][Disk 1 of 4].dmk"
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/Model%201/S/Scarfman%20(1981)(Cornsoft%20Group)%5bCAS%5d.zip",
+      "filename": "Scarfman (1981)(Cornsoft Group)[CAS].zip"
     },
     {
       "software": "trs80/scripsit",
@@ -2329,61 +2330,61 @@
     {
       "software": "dragon/zaxxon",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FZaxxon%20%281983%29%28Datasoft%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FZaxxon%20%281983%29%28Datasoft%29.zip",
       "filename": "Zaxxon (1983)(Datasoft).zip"
     },
     {
       "software": "dragon/skramble",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FSkramble%20%281983%29%28Microdeal%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FSkramble%20%281983%29%28Microdeal%29.zip",
       "filename": "Skramble (1983)(Microdeal).zip"
     },
     {
       "software": "dragon/keys-wizard",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FKeys%20of%20the%20Wizard%20v1.2%20%281983%29%28Microdeal%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FKeys%20of%20the%20Wizard%20v1.2%20%281983%29%28Microdeal%29.zip",
       "filename": "Keys of the Wizard v1.2 (1983)(Microdeal).zip"
     },
     {
       "software": "dragon/pinball",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FPinball%20%281982%29%28Microdeal%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FPinball%20%281982%29%28Microdeal%29.zip",
       "filename": "Pinball (1982)(Microdeal).zip"
     },
     {
       "software": "dragon/rommels-revenge",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FRommel%27s%20Revenge%20%281984%29%28Design%20Design%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FRommel%27s%20Revenge%20%281984%29%28Design%20Design%29.zip",
       "filename": "Rommel's Revenge (1984)(Design Design).zip"
     },
     {
       "software": "dragon/shock-trooper",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FShock%20Trooper%20%281984%29%28Microdeal%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FShock%20Trooper%20%281984%29%28Microdeal%29.zip",
       "filename": "Shock Trooper (1984)(Microdeal).zip"
     },
     {
       "software": "dragon/wizards-lair",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FWizard%27s%20Lair%20%281985%29%28Blaby%20Computer%20Games%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FWizard%27s%20Lair%20%281985%29%28Blaby%20Computer%20Games%29.zip",
       "filename": "Wizard's Lair (1985)(Blaby Computer Games).zip"
     },
     {
       "software": "dragon/shanghai",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FShanghai%20%281991%29%28Burgin%2C%20Paul%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FShanghai%20%281991%29%28Burgin%2C%20Paul%29.zip",
       "filename": "Shanghai (1991)(Burgin, Paul).zip"
     },
     {
       "software": "dragon/tetras",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FTetras%20%281990%29%28Burgin%2C%20Paul%29.zip",
-      "filename": "Tetras (1990)(Burgin, Paul).zip"
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FRommel%203D%20%281985%29%28Michtron%29.zip",
+      "filename": "Rommel 3D (1985)(Michtron).zip"
     },
     {
       "software": "dragon/ultrapede",
       "exhibit": "dragon32",
-      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BPAK%5D%20%28TOSEC-v2009-11-05_CM%29%2FUltrapede%20%281983%29%28Rainbow%29.zip",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2009-11-05_CM%29%2FUltrapede%20%281983%29%28Rainbow%29.zip",
       "filename": "Ultrapede (1983)(Rainbow).zip"
     },
     {

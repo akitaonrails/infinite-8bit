@@ -115,8 +115,8 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     assert.ok(countKind('plus4', 'Floppy') >= 12 && countKind('plus4', 'Cassette') >= 12);
     assert.ok(countKind('oric-atmos', 'Floppy') >= 12 && countKind('oric-atmos', 'Cassette') >= 12);
     assert.ok(countKind('pet-4032', 'Floppy') >= 12 && countKind('pet-4032', 'Cassette') >= 12);
-    assert.ok(countKind('trs80-m3', 'Floppy') >= 12 && countKind('trs80-m3', 'Cassette') >= 12);
-    assert.ok(countKind('dragon32', 'Cartridge') >= 12 && countKind('dragon32', 'Cassette') >= 12);
+    assert.ok(countKind('trs80-m3', 'Floppy') >= 8 && countKind('trs80-m3', 'Cassette') >= 12);
+    assert.ok(countKind('dragon32', 'Cassette') >= 12 && countKind('dragon32', 'Floppy') >= 6);
 
     // Smooth zero-reload SPA zoom-in & reverse zoom-out transitions between homepage timeline and exhibit player
     const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');

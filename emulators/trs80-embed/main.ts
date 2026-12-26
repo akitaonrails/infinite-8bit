@@ -1,10 +1,10 @@
 import { CGChip, Config, ModelType, RamSize, RunningState, Trs80, CassettePlayer } from "trs80-emulator";
 import { CanvasScreen, WebKeyboard, WebSoundPlayer } from "trs80-emulator-web";
-import { decodeTrs80File, decodeTrs80CassetteFile } from "trs80-base";
+import { decodeTrs80File } from "trs80-base";
 
 const params = new URLSearchParams(location.search);
 const initialModel = params.get("model") === "4" ? ModelType.MODEL4 : ModelType.MODEL3;
-const initialCg = params.get("cg") === "lowercase" ? CGChip.LOWER_CASE : CGChip.ORIGINAL;
+const initialCg = params.get("cg") === "original" ? CGChip.ORIGINAL : CGChip.LOWER_CASE;
 
 function buildConfig(modelType: ModelType) {
     return Config.makeDefault()
@@ -15,6 +15,19 @@ function buildConfig(modelType: ModelType) {
         .build();
 }
 
+function decodeWithShortCasFallback(bytes: Uint8Array, filename: string) {
+    let decoded = decodeTrs80File(bytes, { filename });
+    if (decoded.className === "RawBinaryFile" && filename.toLowerCase().endsWith(".cas")) {
+        // Many classic archival .cas tapes have a short 500-baud sync leader (< 128 zero bytes before 0xA5);
+        // pad leading zeros so trs80-base recognizes the Cassette/SystemProgram/BasicProgram cleanly.
+        const padded = new Uint8Array(256 + bytes.length);
+        padded.set(bytes, 256);
+        const retry = decodeTrs80File(padded, { filename });
+        if (retry.className !== "RawBinaryFile") decoded = retry;
+    }
+    return decoded;
+}
+
 const container = document.getElementById("screen")!;
 const screen = new CanvasScreen(640);
 container.appendChild(screen.getNode());
@@ -23,10 +36,6 @@ const keyboard = new WebKeyboard();
 const cassette = new CassettePlayer();
 const soundPlayer = new WebSoundPlayer();
 const trs80 = new Trs80(buildConfig(initialModel), screen, keyboard, cassette, soundPlayer);
-
-trs80.reset();
-trs80.setRunningState(RunningState.STARTED);
-try { window.parent.postMessage({ type: "infinite8bit:ready", driver: "trs80" }, "*"); } catch {}
 
 let typeQueue: Promise<void> = Promise.resolve();
 function typeText(raw: string): void {
@@ -54,28 +63,18 @@ window.addEventListener("message", ev => {
                     trs80.setConfig(buildConfig(targetModel));
                 }
             }
-            if (name.toLowerCase().endsWith(".cas") || name.toLowerCase().endsWith(".wav")) {
-                const cas = decodeTrs80CassetteFile(bytes);
-                if (cas) {
-                    try { window.parent.postMessage({ type: "infinite8bit:io", kind: "cassette", active: true }, "*"); } catch {}
-                    if (msg.autostart !== false && cas.files && cas.files.length > 0 && cas.files[0]?.file) {
-                        cassette.setCasFile(cas, 1);
-                        trs80.runTrs80File(cas.files[0].file);
-                    } else {
-                        cassette.setCasFile(cas, 0);
-                    }
+            const isTape = name.toLowerCase().endsWith(".cas") || name.toLowerCase().endsWith(".wav");
+            const decoded = decodeWithShortCasFallback(bytes, name);
+            try {
+                window.parent.postMessage({ type: "infinite8bit:io", kind: isTape ? "cassette" : "floppy", active: true }, "*");
+            } catch {}
+            if (decoded.className === "FloppyDisk" || "readSector" in decoded) {
+                trs80.loadFloppyDisk(decoded as any, 0);
+                if (msg.autostart !== false) {
+                    trs80.reset();
                 }
-            } else {
-                const decoded = decodeTrs80File(bytes, { filename: name });
-                try { window.parent.postMessage({ type: "infinite8bit:io", kind: "floppy", active: true }, "*"); } catch {}
-                if (decoded.className === "FloppyDisk" || "readSector" in decoded) {
-                    trs80.loadFloppyDisk(decoded as any, 0);
-                    if (msg.autostart !== false) {
-                        trs80.reset();
-                    }
-                } else {
-                    trs80.runTrs80File(decoded);
-                }
+            } else if (decoded.className !== "RawBinaryFile") {
+                trs80.runTrs80File(decoded);
             }
         } catch (err) {
             console.warn("[trs80 mount]", err);
@@ -93,3 +92,7 @@ window.addEventListener("message", ev => {
         else soundPlayer.unmute();
     }
 });
+
+trs80.reset();
+trs80.setRunningState(RunningState.STARTED);
+try { window.parent.postMessage({ type: "infinite8bit:ready", driver: "trs80" }, "*"); } catch {}

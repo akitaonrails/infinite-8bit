@@ -113,6 +113,10 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
     const prefs = loadMonitorPrefs();
     const defaultPhosphor = exhibit.phosphor || 'color';
 
+    const initPhosphor = prefs.phosphor && prefs.phosphor !== 'auto' ? prefs.phosphor : defaultPhosphor;
+    const initScanlines = prefs.scanlines !== false;
+    const initCurvature = prefs.curvature !== false;
+
     root.innerHTML = `
     <div class="exhibit-page${fromTransition ? ' from-transition' : ''}">
         <div class="exhibit-top-bar">
@@ -120,11 +124,12 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
             ${langSwitcherMarkup(lang)}
         </div>
         <section id="player" class="player-stage">
-            <div class="crt" data-phosphor="${escape(defaultPhosphor)}">
+            <div class="crt" data-phosphor="${escape(initPhosphor)}" data-scanlines="${initScanlines ? 'on' : 'off'}" data-curvature="${initCurvature ? 'on' : 'off'}" data-driver="${escape(exhibit.driver)}">
                 <div class="bezel">
                     <div class="guest-screen" data-drop-zone tabindex="0" aria-label="${escape(exhibit.name)} screen">
                         <canvas class="crt-canvas" width="640" height="480"></canvas>
                         <div class="core-host" data-core-host hidden></div>
+                        <div class="crt-iframe-fx" aria-hidden="true"></div>
                         <div class="screen-overlay" data-screen-overlay>
                             <h2>${escape(exhibit.name)}</h2>
                             <p>${escape(exhibit.machine)}</p>
@@ -132,16 +137,16 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
                         </div>
                     </div>
                 </div>
+                ${(hasFloppy || hasCassette) ? `
+                <div class="bezel-drive-leds" aria-label="Drive activity indicators">
+                    ${hasFloppy ? `<span class="drive-led-chip" data-drive-led="floppy" title="Floppy drive activity"><i class="drive-led-dot is-fdd"></i><span>FDD</span></span>` : ''}
+                    ${hasCassette ? `<span class="drive-led-chip" data-drive-led="cassette" title="Cassette deck activity"><i class="drive-led-dot is-tape"></i><span>TAPE</span></span>` : ''}
+                </div>` : ''}
                 <div class="crt-bottom">
                     <div class="crt-brand">
                         <button type="button" class="power-switch skeuo-btn" data-action="power" aria-pressed="false" data-tip="Power On / Off" title="Power On / Off">
                             <i class="power"></i><span>${escape(tr('power'))}</span>
                         </button>
-                        ${(hasFloppy || hasCassette) ? `
-                        <div class="drive-leds" aria-label="Drive activity indicators">
-                            ${hasFloppy ? `<span class="drive-led-chip" data-drive-led="floppy" title="Floppy drive activity"><i class="drive-led-dot is-fdd"></i><span>FDD</span></span>` : ''}
-                            ${hasCassette ? `<span class="drive-led-chip" data-drive-led="cassette" title="Cassette deck activity"><i class="drive-led-dot is-tape"></i><span>TAPE</span></span>` : ''}
-                        </div>` : ''}
                         <button type="button" class="button small skeuo-btn icon-btn" data-action="reset" disabled data-tip="${escape(tr('reset'))}" title="${escape(tr('reset'))}" aria-label="${escape(tr('reset'))}">
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 1 2 5"/><path d="M3 4v6h6"/></svg>
                             <span class="btn-label">${escape(tr('reset'))}</span>
@@ -624,9 +629,20 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
             if (!powered) return;
             updateSlotLabel(slotId, filename);
             say(`Mounted & booting ${filename} in ${slot?.label || slotId}…`);
+            if (exhibit.id === 'zx81') {
+                // EightyOne flash-loads .p snapshots automatically on boot; send lowercase 'r' + Enter (RUN)
+                // so tapes that finish loading at the 0/0 ready prompt start immediately.
+                setTimeout(() => {
+                    if (powered && driver) {
+                        keyboard.paster.paste('r\n', { charDelayMs: 90, lineDelayMs: 260 });
+                    }
+                }, 1500);
+            }
             return;
         }
-        if (!powered) await powerOn();
+        if (!powered) {
+            await powerOn(opts.autostart ? { slot: slotId, filename, model: opts.model } : null);
+        }
         if (!powered) return;
         playMediaInsert(slot);
         triggerMountActivity();
@@ -635,6 +651,13 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         say(opts.autostart
             ? `Mounted & booting ${filename} in ${slot?.label || slotId}…`
             : `Mounted ${filename} in ${slot?.label || slotId}.`);
+        if (opts.autostart && exhibit.id === 'zx81') {
+            setTimeout(() => {
+                if (powered && driver) {
+                    keyboard.paster.paste('r\n', { charDelayMs: 90, lineDelayMs: 260 });
+                }
+            }, 1500);
+        }
     }
 
     async function ejectFromSlot(slotId) {
@@ -1147,6 +1170,8 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         saveMonitorPrefs(nextPrefs);
         const effPhosphor = nextPrefs.phosphor === 'auto' ? defaultPhosphor : nextPrefs.phosphor;
         crtEl.dataset.phosphor = effPhosphor;
+        crtEl.dataset.scanlines = nextPrefs.scanlines ? 'on' : 'off';
+        crtEl.dataset.curvature = nextPrefs.curvature ? 'on' : 'off';
         crt.setOptions({
             curvature: nextPrefs.curvature,
             scanlines: nextPrefs.scanlines,

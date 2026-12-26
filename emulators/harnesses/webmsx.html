@@ -16,31 +16,41 @@
 <div id="wmsx-screen"></div>
 <script>
   const params = new URLSearchParams(location.search);
-  const isMsx2 = params.get('machine') === 'MSX2PE';
-  const ramParam = Number(params.get('ram'));
-  const extList = params.get('extensions') || (isMsx2
-    ? [params.get('fmpac') === '0' ? '' : 'FMPAC,SCCI', params.get('moonsound') === '1' ? 'MOONSOUND' : '', 'DISK'].filter(Boolean).join(',')
-    : 'SCC,DISK');
-  const extObj = {};
-  for (const name of extList.split(',')) {
+  const isMsx2 = (params.get('i8b_machine') || params.get('machine')) === 'MSX2PE';
+  const ramParam = Number(params.get('i8b_ram') || params.get('ram'));
+  const rawExts = (params.get('i8b_ext') || (isMsx2
+    ? [params.get('i8b_fmpac') === '0' ? '' : 'MSXMUSIC,SCCI', params.get('i8b_moonsound') === '1' ? 'OPL4' : '', 'DISK'].filter(Boolean).join(',')
+    : 'SCC,DISK'));
+  const PRESET_ALIAS = { FMPAC: 'MSXMUSIC', MOONSOUND: 'OPL4' };
+  const presets = [];
+  for (const name of rawExts.split(',')) {
     const clean = name.trim().toUpperCase();
-    if (clean) extObj[clean] = 1;
+    const mapped = PRESET_ALIAS[clean] || clean;
+    if (mapped && !presets.includes(mapped)) presets.push(mapped);
   }
+  if (ramParam >= 4096) presets.push('RAM4096');
+  else if (ramParam >= 2048) presets.push('RAM2048');
+  else if (ramParam >= 1024) presets.push('RAM1024');
+  else if (ramParam >= 512) presets.push('RAM512');
+
   window.WMSX = {
     SCREEN_ELEMENT_ID: 'wmsx-screen',
     MACHINE: isMsx2 ? 'MSX2PE' : 'MSX1E',
-    RAMMAPPER_SIZE: ramParam > 0 ? ramParam : 512,
-    EXTENSIONS: extObj,
+    PRESETS: presets.join(','),
     AUTO_START: true,
     SCREEN_CONTROL_BAR: 1,
     SCREEN_FULLSCREEN_MODE: 0,
     SCREEN_DEFAULT_SCALE: 2,
     SCREEN_FILTER_MODE: 0,
   };
-  window.addEventListener('message', function (ev) {
-    const msg = ev.data || {};
+
+  var pendingMessages = [];
+  function handleMsg(msg) {
     const room = window.WMSX && window.WMSX.room;
-    if (!room) return;
+    if (!room) {
+      pendingMessages.push(msg);
+      return;
+    }
     if (msg.type === 'infinite8bit:mount' && msg.bytes && room.fileLoader) {
       const name = msg.filename || 'media.rom';
       const ext = name.split('.').pop().toLowerCase();
@@ -82,9 +92,13 @@
     } else if (msg.type === 'infinite8bit:mute') {
       room.speaker && room.speaker.setMuted && room.speaker.setMuted(Boolean(msg.muted));
     }
+  }
+
+  window.addEventListener('message', function (ev) {
+    handleMsg(ev.data || {});
   });
 
-  // Forward real floppy drive & cassette deck I/O events to Infinite 8-Bit Foley audio
+  // Forward real floppy drive & cassette deck I/O events + drain any early messages once WebMSX boots
   (function hookIoAudio() {
     var attempts = 0;
     function notify(kind) {
@@ -94,8 +108,10 @@
       attempts++;
       var room = window.WMSX && window.WMSX.room;
       var machine = room && room.machine;
-      if (!machine) { if (attempts > 80) clearInterval(timer); return; }
+      if (!machine) { if (attempts > 120) clearInterval(timer); return; }
       clearInterval(timer);
+      try { window.parent.postMessage({ type: 'infinite8bit:ready', driver: 'webmsx' }, '*'); } catch (e) {}
+      while (pendingMessages.length > 0) handleMsg(pendingMessages.shift());
       try {
         var drive = machine.getDiskDriveSocket && machine.getDiskDriveSocket().getDrive();
         if (drive) {
@@ -121,7 +137,7 @@
           });
         }
       } catch (e) {}
-    }, 250);
+    }, 150);
   })();
 </script>
 <script src="wmsx.js"></script>

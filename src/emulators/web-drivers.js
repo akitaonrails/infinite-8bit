@@ -26,32 +26,33 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     }
 
     function buildWebmsxUrl() {
-        const qs = new URLSearchParams({ machine: isMsx2 ? 'MSX2PE' : 'MSX1E' });
-        if (hw.extensions) qs.set('extensions', hw.extensions);
-        if (hw.fmpac !== undefined) qs.set('fmpac', hw.fmpac);
-        if (hw.moonsound !== undefined) qs.set('moonsound', hw.moonsound);
-        if (hw.ram) qs.set('ram', hw.ram);
-        return `/runtime/cores/webmsx/embed-v2.html?${qs.toString()}`;
+        const qs = new URLSearchParams({ i8b_machine: isMsx2 ? 'MSX2PE' : 'MSX1E' });
+        if (hw.extensions) qs.set('i8b_ext', hw.extensions);
+        if (hw.fmpac !== undefined) qs.set('i8b_fmpac', hw.fmpac);
+        if (hw.moonsound !== undefined) qs.set('i8b_moonsound', hw.moonsound);
+        if (hw.ram) qs.set('i8b_ram', hw.ram);
+        return `/runtime/cores/webmsx/embed-v4.html?${qs.toString()}`;
     }
 
-    function buildXroarUrl() {
+    function buildXroarUrl({ withoutCart = false } = {}) {
         const defaultMachine = exhibit.defaultModel || 'dragon64';
         const defaultCart = exhibit.id === 'coco2' ? 'rsdos' : 'dragondos';
         const qs = new URLSearchParams({ machine: hw.machine || defaultMachine });
-        if (hw.cart !== undefined) {
+        if (withoutCart) {
+            qs.set('nodos', '1');
+        } else if (hw.cart !== undefined) {
             if (hw.cart) qs.set('cart', hw.cart);
+            else qs.set('nodos', '1');
         } else {
             qs.set('cart', defaultCart);
         }
-        qs.set('v', '20261226-3');
-        return `/runtime/cores/xroar/embed-v2.html?${qs.toString()}`;
+        return `/runtime/cores/xroar/embed-v4.html?${qs.toString()}`;
     }
 
-    function buildTrs80Url() {
-        const qs = new URLSearchParams({ model: hw.model || '3' });
+    function buildTrs80Url(modelOverride = null) {
+        const qs = new URLSearchParams({ model: modelOverride || hw.model || '3' });
         if (hw.cg) qs.set('cg', hw.cg);
-        qs.set('v', '20261226-4');
-        return `/runtime/cores/trs80/embed-v2.html?${qs.toString()}`;
+        return `/runtime/cores/trs80/embed-v4.html?${qs.toString()}`;
     }
 
     const corePath = {
@@ -66,6 +67,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     let iframe = null;
     const mounted = new Map();
     let xroarHadAutostart = false;
+    let xroarCurrentWithoutCart = false;
     let xroarReadyResolve = null;
     let trs80ReadyResolve = null;
     let trs80CurrentModel = hw.model || '3';
@@ -90,7 +92,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     return {
         kind: exhibit.driver,
         supportsSaveState: false,
-        async start() {
+        async start(initialMedia = null) {
             onStatus?.(`Starting ${exhibit.driver} runtime…`);
             const probe = await fetch(runtimeUrl(corePath.split('?')[0]), { method: 'HEAD' }).catch(() => null);
             if (!probe?.ok) {
@@ -98,13 +100,34 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                     `Runtime "${exhibit.driver}" is not staged yet. Run "emulators/build-cores.sh ${exhibit.driver}" to stage it.`,
                 );
             }
+            let startUrl = corePath;
+            if (exhibit.driver === 'xroar' && initialMedia?.filename) {
+                const isCart = /\.(rom|ccc|pak)$/i.test(initialMedia.filename);
+                const isTape = /\.(cas|wav)$/i.test(initialMedia.filename);
+                if (isCart || isTape) {
+                    xroarCurrentWithoutCart = true;
+                    startUrl = buildXroarUrl({ withoutCart: true });
+                }
+            } else if (exhibit.driver === 'trs80' && initialMedia?.model) {
+                trs80CurrentModel = initialMedia.model;
+                startUrl = buildTrs80Url(trs80CurrentModel);
+            }
             iframe = document.createElement('iframe');
             iframe.className = 'embedded-core-frame';
-            iframe.src = runtimeUrl(corePath);
+            const readyPromise = (exhibit.driver === 'xroar' || exhibit.driver === 'trs80')
+                ? new Promise(resolve => {
+                    const timer = setTimeout(() => { xroarReadyResolve = null; trs80ReadyResolve = null; resolve(); }, 10000);
+                    const done = () => { clearTimeout(timer); resolve(); };
+                    if (exhibit.driver === 'xroar') xroarReadyResolve = done;
+                    else trs80ReadyResolve = done;
+                })
+                : null;
+            iframe.src = runtimeUrl(startUrl);
             iframe.allow = 'gamepad; autoplay';
             iframe.title = exhibit.name;
             container.replaceChildren(iframe);
             await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
+            if (readyPromise) await readyPromise;
             // Forward Super+C/V and Ctrl+Shift+C/V from same-origin emulator iframes to host clipboard handlers
             if (onShortcut) {
                 const bindIframeShortcuts = () => {
@@ -192,35 +215,28 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             }
             if (exhibit.driver === 'xroar' && iframe && opts.autostart) {
                 const isCart = /\.(rom|ccc|pak)$/i.test(filename || '');
-                const isDiskOrTape = /\.(vdk|dsk|jvc|dmk|cas|wav)$/i.test(filename || '');
-                if (isCart) {
-                    // Reload XRoar without DragonDOS cartridge so ROM cartridges occupy the cartridge slot cleanly
-                    const bareUrl = corePath.replace(/([?&])cart=[^&]*&?/i, '$1').replace(/[?&]$/, '');
+                const isTape = /\.(cas|wav)$/i.test(filename || '');
+                const isDisk = /\.(vdk|dsk|jvc|dmk)$/i.test(filename || '');
+                const wantWithoutCart = isCart || isTape;
+                const needReload = xroarHadAutostart || (wantWithoutCart !== xroarCurrentWithoutCart);
+                if (needReload && (isCart || isTape || isDisk)) {
+                    xroarCurrentWithoutCart = wantWithoutCart;
+                    const nextUrl = buildXroarUrl({ withoutCart: wantWithoutCart });
                     await new Promise(resolve => {
-                        const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 3000);
+                        const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 10000);
                         xroarReadyResolve = () => { clearTimeout(timer); resolve(); };
-                        iframe.src = runtimeUrl(bareUrl);
-                    });
-                } else if (isDiskOrTape && xroarHadAutostart) {
-                    // Reload XRoar cleanly when switching from a running game to a new DragonDOS floppy or cassette
-                    await new Promise(resolve => {
-                        const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 3000);
-                        xroarReadyResolve = () => { clearTimeout(timer); resolve(); };
-                        iframe.src = runtimeUrl(corePath);
+                        iframe.src = runtimeUrl(nextUrl);
                     });
                 }
                 xroarHadAutostart = true;
             }
             if (exhibit.driver === 'trs80' && iframe && opts.model && opts.model !== trs80CurrentModel) {
-                // Reload TRS-80 cleanly in Model 4 (128 KB 80-col) or Model III (48 KB) mode before mounting
                 trs80CurrentModel = opts.model;
-                const qs = new URLSearchParams({ model: trs80CurrentModel });
-                if (hw.cg) qs.set('cg', hw.cg);
-                qs.set('v', '20261226-4');
+                const nextUrl = buildTrs80Url(trs80CurrentModel);
                 await new Promise(resolve => {
-                    const timer = setTimeout(() => { trs80ReadyResolve = null; resolve(); }, 3000);
+                    const timer = setTimeout(() => { trs80ReadyResolve = null; resolve(); }, 10000);
                     trs80ReadyResolve = () => { clearTimeout(timer); resolve(); };
-                    iframe.src = runtimeUrl(`/runtime/cores/trs80/embed-v2.html?${qs.toString()}`);
+                    iframe.src = runtimeUrl(nextUrl);
                 });
                 await new Promise(resolve => setTimeout(resolve, 250));
             }

@@ -1,6 +1,6 @@
 # Infinite 8-Bit
 
-**Boot 19 classic 8-bit microcomputers (1977–1992) directly in your browser** via WebAssembly and WebGL2 — complete with procedural 3D hardware models, recessed 3D monitor bezels framing a curved CRT phosphor shader, exploded motherboard cutaways, interactive box-art shelf carousels (**293 curated titles**), toggleable hardware expansion cards, tactile floppy/cassette/cartridge audio, 3D-flipping remappable vintage keyboards, clipboard BASIC paste/copy, and persistent personal floppies & cassettes.
+**Boot 20 classic 8-bit microcomputers (1977–1992) directly in your browser** via WebAssembly and WebGL2 — complete with procedural 3D hardware models, recessed 3D monitor bezels framing a curved CRT phosphor shader with embedded FDD/TAPE activity LEDs, exploded motherboard cutaways, interactive box-art shelf carousels (**497 curated titles**), toggleable hardware expansion cards, tactile floppy/cassette/cartridge audio, 3D-flipping remappable vintage keyboards, clipboard BASIC paste/copy, persistent personal floppies & cassettes, and full **English + Brazilian Portuguese (`PT-BR`)** localization featuring 1980s Brazilian *Reserva de Mercado* hardware clones.
 
 Inspired by [Infinite Mac](https://infinitemac.org/) and Infinite PC.
 
@@ -25,8 +25,8 @@ Open **Machine Details** on any exhibit to inspect a full-resolution photorealis
 
 ![Machine Details with exploded Commodore 64 motherboard and documentaries](docs/screenshots/03-machine-details.webp)
 
-### Box-Art Shelf Carousels — Software Library & Instant ROM Cartridges
-Browse **293 curated titles** (games, productivity suites, assemblers, operating systems, trackers, and demos) across all 19 systems in tactile horizontal **box-art shelf carousels** with mouse-wheel, touch-swipe, and keyboard (`←`/`→`/`Home`/`End`/`Enter`) navigation. Click any card to mount & boot immediately (closing the drawer), or click a mounted emerald card again to eject. Cartridge-capable systems (**VIC-20**, **C64**, **Plus/4**, **Dragon 32/64**, **Atari 800XL**, **MSX1**, **MSX2**) prioritize a dedicated **Cartridges** drawer with browser-persisted personal ROM uploads ahead of floppies and cassettes. Titles without archival box art automatically render cohesive studio floppy, cassette, or cartridge artwork stamped with their title.
+### Box-Art Shelf Carousels — Unified Software Library & Media Filters
+Browse **497 curated titles** (games, productivity suites, assemblers, CP/M & DOS operating systems, trackers, and demos) across all 20 systems in tactile horizontal **box-art shelf carousels** with media-format filters (`All` / `Cartridges` / `Floppies` / `Cassettes`), mouse-wheel, touch-swipe, and keyboard (`←`/`→`/`PageUp`/`PageDown`/`Home`/`End`/`Enter`) navigation. Click any card to mount & boot immediately (closing the drawer), or click a mounted emerald card again to eject. Multi-disk games automatically expose a live disk hot-swapper right on the monitor bar, and titles without archival box art render cohesive studio floppy, cassette, or cartridge artwork stamped with their title.
 
 ![Commodore 64 Box-Art Shelf Carousel Software Library](docs/screenshots/04-cartridges.webp)
 
@@ -44,13 +44,34 @@ Toggle clickable visual keyboards tailored to each machine (PETSCII PET, C64/C12
 
 ---
 
-## Featured Microcomputers (19 Exhibits)
+## 🇧🇷 Brazilian 1980s Clone Edition (`PT-BR` — *Era dos Clones*)
+
+Switch the top-right language toggle to **`PT-BR`** to experience 1980s Brazilian home computing under the *Lei de Informática / Reserva de Mercado*. Beyond full Portuguese localization, **8 exhibits transform their 3D desk models, bedroom wall posters, primary titles, exploded motherboard cutaways, and historical notes** into the iconic Brazilian clones that shaped an entire generation of programmers — while clearly documenting which original machines they cloned (and noting which international systems were never officially sold in Brazil):
+
+| Brazilian Clone (`PT-BR`) | Original Machine (`EN`) | Brazilian Maker |
+| :--- | :--- | :--- |
+| **Prológica CP-500 / CP-500 M80** | Tandy TRS-80 Model III / Model 4 (CP/M Plus 3.0) | Prológica |
+| **Microdigital TK82-C / TK85** | Sinclair ZX81 | Microdigital Eletrônica |
+| **Microdigital TK90X** | Sinclair ZX Spectrum 48K | Microdigital Eletrônica |
+| **Unitron AP II / Microdigital TK2000** | Apple IIe (Enhanced) | Unitron / Microdigital |
+| **Prológica CP-400 Color** | Tandy TRS-80 Color Computer 2 | Prológica |
+| **Gradiente Expert XP-800** | MSX (MSX1) | Gradiente Eletrônica |
+| **Gradiente Expert DD Plus** | MSX2 | Gradiente Eletrônica |
+| **Microdigital TK95** | Sinclair ZX Spectrum +3 (128K) | Microdigital Eletrônica |
+
+![Infinite 8-Bit PT-BR 3D Timeline featuring Microdigital TK90X](docs/screenshots/09-ptbr-timeline.webp)
+
+![Gradiente Expert XP-800 Machine Details in PT-BR with Era dos Clones history and exploded cutaway](docs/screenshots/10-ptbr-clone-details.webp)
+
+---
+
+## Featured Microcomputers (20 Exhibits)
 
 - **Commodore**: PET 2001/4032 · VIC-20 · Commodore 64 · Plus/4 · Commodore 128
-- **British & European Classics**: Sinclair ZX81 · BBC Micro Model B · ZX Spectrum 48K · Dragon 32/64 · Oric Atmos · Amstrad CPC 464 · Amstrad CPC 6128 · BBC Master 128 · ZX Spectrum +3 (128K)
-- **Global 8-Bit Icons**: Tandy TRS-80 Model III · Apple IIe (Enhanced) · Atari 800XL · MSX1 · MSX2
+- **British & European Classics**: Sinclair ZX81 (*TK82-C/TK85*) · BBC Micro Model B · ZX Spectrum 48K (*TK90X*) · Dragon 32/64 · Oric Atmos · Amstrad CPC 464 · Amstrad CPC 6128 · BBC Master 128 · ZX Spectrum +3 128K (*TK95*)
+- **Global 8-Bit Icons**: Tandy TRS-80 Model III/4 (*Prológica CP-500*) · Tandy TRS-80 Color Computer 2 (*Prológica CP-400 Color*) · Apple IIe Enhanced (*Unitron AP II / TK2000*) · Atari 800XL · MSX1 (*Gradiente Expert XP-800*) · MSX2 (*Gradiente Expert DD Plus*)
 
-See the full 19-machine hardware, emulator core, storage, and audio matrix in **[docs/hardware-and-features.md](docs/hardware-and-features.md)**.
+See the full 20-machine hardware, emulator core, storage, and audio matrix in **[docs/hardware-and-features.md](docs/hardware-and-features.md)**.
 
 ---
 
@@ -79,7 +100,7 @@ scripts/init-local.sh
 # 2. Build all standalone WASM cores & stage native web emulator engines
 emulators/build-cores.sh all
 
-# 3. Stage open demo disks/tapes, curated software (302 verified files), and archival box art
+# 3. Stage open demo disks/tapes, curated software (506 verified files), and archival box art
 python3 scripts/media.py --manifest deploy/archival-media.json
 python3 scripts/media.py --verify
 python3 scripts/fetch-boxart.py

@@ -129,6 +129,8 @@ stage_webmsx() {
     fi
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/index.html"
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v2.html"
+    cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v3.html"
+    cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v4.html"
     echo "Staged WebMSX in $CORES_OUT/webmsx"
 }
 
@@ -229,6 +231,8 @@ stage_xroar() {
     done
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/index.html"
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v2.html"
+    cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v3.html"
+    cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v4.html"
     echo "Staged XRoar in $CORES_OUT/xroar"
 }
 
@@ -243,6 +247,8 @@ stage_trs80() {
         cp "$ROOT/emulators/trs80-embed/"* packages/trs80-embed/
         npx vite build packages/trs80-embed --base=./ --outDir "$CORES_OUT/trs80" --emptyOutDir
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v2.html"
+        cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v3.html"
+        cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v4.html"
     )
     echo "Staged TRS-80 in $CORES_OUT/trs80"
 }
@@ -262,6 +268,8 @@ for target in "${targets[@]}"; do
             ;;
         81)
             build_libretro_core 81 "https://github.com/libretro/81-libretro.git" "" "81_libretro_emscripten.bc" ""
+            cp "$CORES_OUT/81.js" "$CORES_OUT/81-v2.js"
+            cp "$CORES_OUT/81.wasm" "$CORES_OUT/81-v2.wasm"
             ;;
         atari800)
             build_libretro_core atari800 "https://github.com/libretro/libretro-atari800.git" "" "atari800_libretro_emscripten.bc" "-sUSE_ZLIB=1"

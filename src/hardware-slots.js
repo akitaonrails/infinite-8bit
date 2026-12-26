@@ -449,14 +449,14 @@ export const HARDWARE_SLOTS = {
         },
         {
             id: 'cg',
-            name: 'Lowercase Character Generator ROM',
+            name: 'Vintage Model I Uppercase-Only Character ROM',
             slot: 'Socket Z29',
             art: '/assets/cards/rom-eprom.webp',
             kind: 'toggle',
             defaultValue: false,
             optional: true,
-            description: 'Installs the popular aftermarket lowercase character generator ROM for word processors and CP/M terminals.',
-            toWebParam: v => ({ cg: v ? 'lowercase' : 'original' }),
+            description: 'Model III & CP-500 include lowercase characters by default. Enable only for vintage 1977 Model I uppercase-only character glyphs.',
+            toWebParam: v => ({ cg: v ? 'original' : 'lowercase' }),
         },
     ],
     coco2: [

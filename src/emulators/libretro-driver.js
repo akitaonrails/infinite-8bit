@@ -174,8 +174,9 @@ function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
 
 export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity, driveAudio = true, hardwareConfig = null }) {
     const coreName = exhibit.core;
-    const coreRev = '20261226-3';
-    const moduleUrl = runtimeUrl(`/runtime/cores/${coreName}.js?v=${coreRev}`);
+    const coreFile = coreName === '81' ? '81-v2' : coreName;
+    const coreRev = '20261226-4';
+    const moduleUrl = runtimeUrl(`/runtime/cores/${coreFile}.js?v=${coreRev}`);
     const audio = createAudioSink();
     let mod = null;
     let running = false;
@@ -312,7 +313,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             }
         }
         mod = await factoryMod.default({
-            locateFile: file => runtimeUrl(`/runtime/cores/${file}?v=${coreRev}`),
+            locateFile: file => runtimeUrl(`/runtime/cores/${coreName === '81' && file === '81.wasm' ? '81-v2.wasm' : file}?v=${coreRev}`),
             print: () => {},
             printErr: msg => {
                 if (msg && !/DriveROM: (2000|4000|CMDHD)/.test(msg)) console.warn(`[${coreName}]`, msg);
