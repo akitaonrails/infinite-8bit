@@ -66,6 +66,9 @@
 }
 .timeline-brand { justify-self: start; gap: 12px; padding: 0 16px 0 12px; color: inherit; font: 30px/1 VT323, monospace; text-decoration: none; white-space: nowrap; }
 .timeline-top nav, .timeline-views { gap: 4px; padding: 4px; }
+.timeline-top-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.timeline-top-right .lang-switch { height: 48px; padding: 4px; border-radius: 4px; background: var(--panel); border: 0; }
+.timeline-top-right .lang-btn { height: 40px; padding: 0 11px; font-size: 13px; border-radius: 2px; }
 .timeline-views { justify-self: end; }
 .timeline-top nav a, .timeline-views button {
     display: grid;

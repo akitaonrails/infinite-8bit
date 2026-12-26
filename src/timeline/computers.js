@@ -873,18 +873,440 @@ function buildC128(model, station) {
     addFloppyStack(model, -3.5, 0, 2.1, { count: 5 });
 }
 
+function buildCoco2(model, station) {
+    // Classic 1983 Tandy TRS-80 Color Computer 2: crisp off-white sculpted wedge, rainbow RGB stripe,
+    // black keycaps in recessed well, Program Pak side cartridge slot, and matching Tandy FD-501 drive.
+    addMonitor(model, station, -0.55, 0, -1.15, { color: '#eae6dc', darkColor: '#a8a296', knobs: true });
+    const cx = -0.25;
+    const cz = 2.22;
+    const white = material('#edeae0');
+    const profile = [
+        [-1.08, 0.0],
+        [1.08, 0.0],
+        [1.08, 0.11],
+        [-0.36, 0.34],
+        [-0.44, 0.44],
+        [-1.08, 0.44],
+    ];
+    addProfile(model, 4.05, profile, white, cx, 0, cz, 0.035);
+    // Iconic Tandy CoCo 2 dark badge strip + RGB tri-stripe along upper left bezel
+    addBox(model, [3.82, 0.03, 0.22], material('#1a1d24'), cx, 0.445, cz - 0.74);
+    ['#e52521', '#22b14c', '#2b6cf0'].forEach((col, i) => {
+        addBox(model, [0.22, 0.035, 0.18], material(col), cx + 1.25 + i * 0.23, 0.448, cz - 0.74);
+    });
+    addLed(model, station, cx - 1.72, 0.448, cz - 0.74, '#ff3b30');
+    addVents(model, cx - 0.35, 0.445, cz - 0.92, 18, 2.2, 0.16, '#9a9488');
+
+    // Program Pak cartridge sticking slightly out of right-hand slot
+    addRoundedBox(model, [0.44, 0.20, 0.76], 0.02, material('#262932'), cx + 2.14, 0.18, cz - 0.50);
+    addBox(model, [0.30, 0.02, 0.56], material('#d94626'), cx + 2.14, 0.285, cz - 0.50);
+
+    // Recessed matte-black CoCo 2 keyboard
+    const kbZ = cz + 0.34;
+    const kbSlope = slopeAt(cz - 0.36, 0.34, cz + 1.08, 0.11, kbZ);
+    addKeyGrid(model, cx, kbSlope.y + 0.012, kbZ, {
+        cols: 13,
+        rows: 4,
+        width: 3.42,
+        depth: 1.06,
+        keyColor: '#22252c',
+        keyHeight: 0.06,
+        tilt: kbSlope.tilt,
+        spacebar: true,
+        wellColor: '#13151a',
+        wellPadding: 0.05,
+    });
+
+    // Tandy FD-501 5.25" disk drive beside monitor
+    addBox(model, [1.58, 0.72, 1.95], white, 2.75, 0.36, -1.05);
+    addBox(model, [1.38, 0.54, 0.08], material('#1a1d24'), 2.75, 0.36, -0.06);
+    addBox(model, [1.06, 0.06, 0.05], material('#060709'), 2.75, 0.42, -0.01);
+    addLed(model, station, 2.18, 0.22, -0.01, '#ff3b30');
+
+    addJoystick(model, 2.95, 0, 2.40);
+    addFloppyStack(model, -3.45, 0, 2.15, { count: 5 });
+}
+
+// --- 1980s Brazilian Clone Era 3D Models (Reserva de Mercado) ---
+
+function buildCp500(model, station) {
+    // 1982 Brazilian Prológica CP-500 (TRS-80 Model III clone): iconic two-tone warm-cream sculpted upper hood
+    // paired with matte charcoal-black front CRT/drive fascia and dark charcoal integrated keyboard deck.
+    const cream = material('#e6dfd0');
+    const charcoal = material('#22252b');
+    const bodyZ = -0.35;
+
+    // Two-tone chassis: dark charcoal lower base + warm cream upper hood
+    const lowerProfile = [
+        [-1.78, 0.0],
+        [3.12, 0.0],
+        [3.12, 0.12],
+        [1.56, 0.40],
+        [1.50, 0.48],
+        [-1.82, 0.58],
+    ];
+    addProfile(model, 4.95, lowerProfile, charcoal, 0, 0, bodyZ, 0.04);
+
+    const hoodProfile = [
+        [-1.82, 0.56],
+        [1.50, 0.46],
+        [1.14, 2.46],
+        [-0.78, 2.52],
+        [-1.76, 1.94],
+    ];
+    addProfile(model, 4.95, hoodProfile, cream, 0, 0, bodyZ, 0.05);
+
+    const face = addGroup(model, 0, 1.48, bodyZ + 1.32);
+    face.rotation.x = -0.175;
+    addBox(face, [4.56, 1.98, 0.10], charcoal, 0, 0, 0);
+    // Prológica silver & red trim line across top of display bezel
+    addBox(face, [4.38, 0.06, 0.04], material('#c9c5bc'), 0, 0.90, 0.07);
+    addBox(face, [0.92, 0.06, 0.045], material('#d93829'), 1.65, 0.90, 0.075);
+
+    addRoundedBox(face, [2.42, 1.84, 0.20], 0.08, material('#2c3038'), -0.92, 0.0, 0.11, {
+        width: 2.00,
+        height: 1.50,
+        y: 0.0,
+    });
+    addScreen(face, station, 2.18, 1.68, -0.92, 0.02, 0.07, 0.04, { width: 2.00, height: 1.50, dz: 0.14 });
+    // Twin vertical 5.25" drives on right
+    for (const dy of [0.40, -0.36]) {
+        addBox(face, [1.44, 0.60, 0.08], material('#111317'), 1.34, dy, 0.07);
+        addBox(face, [1.08, 0.06, 0.05], material('#050608'), 1.34, dy + 0.06, 0.11);
+        addBox(face, [0.28, 0.18, 0.06], material('#2a2e38'), 1.34, dy - 0.08, 0.11);
+        addLed(face, station, 0.78, dy - 0.16, 0.12, '#ff3b30');
+    }
+
+    const kbZ = bodyZ + 2.34;
+    const kbSlope = slopeAt(bodyZ + 1.56, 0.40, bodyZ + 3.12, 0.12, kbZ);
+    addKeyGrid(model, -0.32, kbSlope.y + 0.01, kbZ, {
+        cols: 13,
+        rows: 4,
+        width: 3.35,
+        depth: 1.12,
+        keyColor: '#2c3038',
+        keyHeight: 0.055,
+        tilt: kbSlope.tilt,
+        spacebar: true,
+        wellColor: '#15171c',
+    });
+    addKeyGrid(model, 1.78, kbSlope.y + 0.01, kbZ, {
+        cols: 3,
+        rows: 4,
+        width: 0.62,
+        depth: 1.12,
+        keyColor: '#454a54',
+        keyHeight: 0.055,
+        tilt: kbSlope.tilt,
+        spacebar: false,
+        wellColor: '#15171c',
+        wellPadding: 0.04,
+    });
+    addFloppyStack(model, -3.55, 0, 1.95, { count: 5 });
+}
+
+function buildTk85(model, station) {
+    // 1983 Brazilian Microdigital TK85 (ZX81 clone in a sleek rubber-key wedge with 16K onboard + joystick port)
+    addMonitor(model, station, 0, 0, -1.15, { scale: 0.88, color: '#2b2e36', darkColor: '#17191f', knobs: true });
+    const cz = 2.25;
+    const profile = [
+        [-0.86, 0.0],
+        [0.86, 0.0],
+        [0.86, 0.10],
+        [-0.30, 0.25],
+        [-0.36, 0.31],
+        [-0.86, 0.31],
+    ];
+    addProfile(model, 2.86, profile, material('#16181d'), 0, 0, cz, 0.025);
+    // Signature Microdigital red / orange / yellow diagonal stripe on right shoulder
+    ['#e52521', '#f58220', '#ffd23e'].forEach((col, i) => {
+        addSlopedStrip(model, [0.14, 0.018, 0.42], material(col), 0.92 + i * 0.15, cz - 0.86, 0.31, cz - 0.36, 0.31, cz - 0.60, 0.01);
+    });
+    addBox(model, [0.82, 0.016, 0.14], material('#3a3e48'), -0.82, 0.316, cz - 0.60);
+    // 40 sculpted rubber keys (TK85 ditched the ZX81 membrane!)
+    const kbZ = cz + 0.26;
+    const kbSlope = slopeAt(cz - 0.30, 0.25, cz + 0.86, 0.10, kbZ);
+    addKeyGrid(model, 0, kbSlope.y + 0.012, kbZ, {
+        cols: 10,
+        rows: 4,
+        width: 2.38,
+        depth: 0.92,
+        keyColor: '#343942',
+        keyHeight: 0.055,
+        tilt: kbSlope.tilt,
+        spacebar: false,
+        wellColor: '#101216',
+        wellPadding: 0.05,
+    });
+    addCassetteDeck(model, -3.15, 0, 1.5, { color: '#262930', trim: '#b8b3a6' });
+    addJoystick(model, 2.55, 0, 2.35);
+    addCassetteStack(model, 2.75, 0, 0.75, 4);
+}
+
+function buildTk90x(model, station) {
+    // 1985 Brazilian Microdigital TK90X (ZX Spectrum 48K clone): jet-black contoured wedge,
+    // metallic silver & vivid red Microdigital trim, charcoal rubber keys with red shift/enter accents.
+    addMonitor(model, station, -0.35, 0, -1.15, { color: '#2b2e36', darkColor: '#16181e', knobs: true });
+    const cz = 2.25;
+    const profile = [
+        [-0.92, 0.0],
+        [0.92, 0.0],
+        [0.92, 0.11],
+        [-0.30, 0.27],
+        [-0.36, 0.35],
+        [-0.92, 0.35],
+    ];
+    addProfile(model, 3.12, profile, material('#15171c'), -0.15, 0, cz, 0.03);
+    // Iconic silver & crimson TK90X diagonal badge bar
+    addBox(model, [1.22, 0.018, 0.22], material('#c7cbd4'), 0.62, 0.356, cz - 0.64);
+    addBox(model, [0.42, 0.022, 0.24], material('#d92525'), 0.16, 0.358, cz - 0.64);
+    addLed(model, station, -1.38, 0.358, cz - 0.64, '#ff3b30');
+
+    const kbZ = cz + 0.28;
+    const kbSlope = slopeAt(cz - 0.30, 0.27, cz + 0.92, 0.11, kbZ);
+    addKeyGrid(model, -0.15, kbSlope.y + 0.012, kbZ, {
+        cols: 10,
+        rows: 4,
+        width: 2.58,
+        depth: 0.96,
+        keyColor: '#363b45',
+        keyHeight: 0.058,
+        tilt: kbSlope.tilt,
+        spacebar: false,
+        wellColor: '#0f1115',
+        wellPadding: 0.05,
+    });
+    // Signature red CAPS SHIFT & ENTER keycaps
+    addSlopedStrip(model, [0.28, 0.06, 0.18], material('#c92a2a'), -1.30, cz - 0.30, 0.27, cz + 0.92, 0.11, kbZ + 0.34, 0.04);
+    addSlopedStrip(model, [0.30, 0.06, 0.18], material('#c92a2a'), 1.00, cz - 0.30, 0.27, cz + 0.92, 0.11, kbZ + 0.12, 0.04);
+
+    addCassetteDeck(model, -3.25, 0, 1.55, { color: '#24272f', trim: '#c5c0b5' });
+    addJoystick(model, 2.75, 0, 2.40);
+    addCassetteStack(model, 2.75, 0, -0.85, 5);
+}
+
+function buildTk95(model, station) {
+    // 1986 Brazilian Microdigital TK95: sleek dark-charcoal contoured wedge with full-travel sculpted
+    // grey & charcoal mechanical keycaps, angled top cooling louvers, and silver/red TK95 badge.
+    addMonitor(model, station, -0.45, 0, -1.15, { color: '#2b2e36', darkColor: '#16181e', knobs: true });
+    const cz = 2.25;
+    const cx = -0.15;
+    const profile = [
+        [-1.02, 0.0],
+        [1.02, 0.0],
+        [1.02, 0.11],
+        [-0.36, 0.32],
+        [-0.44, 0.42],
+        [-1.02, 0.42],
+    ];
+    addProfile(model, 3.85, profile, material('#262931'), cx, 0, cz, 0.03);
+    addVents(model, cx + 0.45, 0.425, cz - 0.78, 16, 2.0, 0.24, '#13151a');
+    addBox(model, [1.05, 0.02, 0.16], material('#cfd3dc'), cx - 1.20, 0.426, cz - 0.72);
+    addBox(model, [0.24, 0.024, 0.16], material('#d92525'), cx - 1.62, 0.428, cz - 0.72);
+    addLed(model, station, cx + 1.65, 0.428, cz - 0.72, '#ff3b30');
+
+    const kbZ = cz + 0.34;
+    const kbSlope = slopeAt(cz - 0.36, 0.32, cz + 1.02, 0.11, kbZ);
+    addKeyGrid(model, cx, kbSlope.y + 0.012, kbZ, {
+        cols: 13,
+        rows: 4,
+        width: 3.30,
+        depth: 1.06,
+        keyColor: '#6d7380',
+        keyHeight: 0.065,
+        tilt: kbSlope.tilt,
+        spacebar: true,
+        wellColor: '#15171c',
+        wellPadding: 0.05,
+    });
+    addCassetteDeck(model, -3.40, 0, 1.55, { color: '#24272f', trim: '#c5c0b5' });
+    addJoystick(model, 2.95, 0, 2.40);
+    addCassetteStack(model, 2.85, 0, -0.85, 5);
+}
+
+function buildUnitronAp2(model, station) {
+    // 1982-84 Brazilian Unitron AP II / Microdigital TK2000 II (Apple II clone):
+    // warm cream trapezoidal chassis with dark chocolate trim, cream & brown sculpted keys,
+    // green phosphor CRT, and twin Brazilian 5.25" drives stacked beside it.
+    addMonitor(model, station, -0.62, 0, -1.15, { color: '#ded6c2', darkColor: '#3a3026', knobs: true });
+    addDiskII(model, station, 2.68, 0, -1.12);
+    addDiskII(model, station, 2.68, 0.72, -1.12);
+
+    const cx = -0.25;
+    const cz = 2.15;
+    const cream = material('#e4dcc8');
+    const brown = material('#3a2e25');
+    const profile = [
+        [-1.32, 0.0],
+        [1.22, 0.0],
+        [1.22, 0.14],
+        [-0.08, 0.42],
+        [-0.14, 0.62],
+        [-1.32, 0.62],
+    ];
+    addProfile(model, 4.10, profile, cream, cx, 0, cz, 0.035);
+    // Dark chocolate front trim strip & metallic Unitron / TK2000 badge bar
+    addBox(model, [3.90, 0.03, 0.24], material('#b9b4a8'), cx, 0.626, cz - 0.28);
+    addBox(model, [0.42, 0.034, 0.14], material('#d93829'), cx - 1.52, 0.628, cz - 0.28);
+    addBox(model, [4.14, 0.10, 2.50], brown, cx, 0.05, cz - 0.05);
+
+    const kbZ = cz + 0.56;
+    const kbSlope = slopeAt(cz - 0.08, 0.42, cz + 1.22, 0.14, kbZ);
+    addKeyGrid(model, cx, kbSlope.y + 0.012, kbZ, {
+        cols: 13,
+        rows: 4,
+        width: 3.35,
+        depth: 1.02,
+        keyColor: '#ece5d3',
+        keyHeight: 0.06,
+        tilt: kbSlope.tilt,
+        spacebar: true,
+        wellColor: '#2d231c',
+        wellPadding: 0.06,
+    });
+    addFloppyStack(model, -3.55, 0, 2.05, { count: 6 });
+}
+
+function buildCp400(model, station) {
+    // 1984 Brazilian Prológica CP-400 Color (TRS-80 CoCo 2 clone):
+    // sleek matte charcoal-grey & black angled wedge, metallic silver badge bar with vivid RGB stripes,
+    // dark sculpted keyboard, Program Pak side cartridge, and charcoal Prológica CP-450 drive.
+    addMonitor(model, station, -0.55, 0, -1.15, { color: '#32353d', darkColor: '#1a1c22', knobs: true });
+    const cx = -0.25;
+    const cz = 2.22;
+    const charcoal = material('#353840');
+    const profile = [
+        [-1.08, 0.0],
+        [1.08, 0.0],
+        [1.08, 0.12],
+        [-0.36, 0.36],
+        [-0.44, 0.48],
+        [-1.08, 0.48],
+    ];
+    addProfile(model, 4.05, profile, charcoal, cx, 0, cz, 0.03);
+    // Iconic brushed silver CP-400 faceplate bar with red/green/blue Color bars
+    addBox(model, [3.84, 0.032, 0.24], material('#cfd4dc'), cx, 0.485, cz - 0.62);
+    ['#e52521', '#22b14c', '#2b6cf0'].forEach((col, i) => {
+        addBox(model, [0.24, 0.038, 0.14], material(col), cx + 1.15 + i * 0.26, 0.488, cz - 0.62);
+    });
+    addVents(model, cx, 0.485, cz - 0.90, 22, 3.5, 0.18, '#1a1c22');
+    addLed(model, station, cx - 1.72, 0.488, cz - 0.62, '#ff3b30');
+
+    // Side Program Pak cartridge
+    addRoundedBox(model, [0.44, 0.20, 0.76], 0.02, material('#1c1e24'), cx + 2.14, 0.18, cz - 0.50);
+    addBox(model, [0.30, 0.02, 0.56], material('#2b6cf0'), cx + 2.14, 0.285, cz - 0.50);
+
+    const kbZ = cz + 0.34;
+    const kbSlope = slopeAt(cz - 0.36, 0.36, cz + 1.08, 0.12, kbZ);
+    addKeyGrid(model, cx, kbSlope.y + 0.012, kbZ, {
+        cols: 13,
+        rows: 4,
+        width: 3.42,
+        depth: 1.06,
+        keyColor: '#23262e',
+        keyHeight: 0.06,
+        tilt: kbSlope.tilt,
+        spacebar: true,
+        wellColor: '#12141a',
+        wellPadding: 0.05,
+    });
+
+    // Prológica CP-450 charcoal 5.25" disk drive
+    addBox(model, [1.58, 0.72, 1.95], charcoal, 2.75, 0.36, -1.05);
+    addBox(model, [1.38, 0.54, 0.08], material('#17191f'), 2.75, 0.36, -0.06);
+    addBox(model, [1.06, 0.06, 0.05], material('#050608'), 2.75, 0.42, -0.01);
+    addLed(model, station, 2.18, 0.22, -0.01, '#ff3b30');
+
+    addJoystick(model, 2.95, 0, 2.40);
+    addFloppyStack(model, -3.45, 0, 2.15, { count: 5 });
+}
+
+function buildExpert(model, station) {
+    // Iconic 1985-89 Brazilian Gradiente Expert XP-800 (MSX1) & Expert DD Plus (MSX2):
+    // signature TWO-PIECE modular matte charcoal-black CPU console (dual top cartridge bays +
+    // optional right-side 3.5" floppy drive on DD Plus) + matching DETACHABLE mechanical keyboard in front!
+    const { msx2 } = station.exhibit.look.options;
+    const charcoal = material('#22252c');
+    const dark = material('#14161b');
+    addMonitor(model, station, -0.45, 0, -1.45, { color: '#272a32', darkColor: '#15171d', knobs: true });
+
+    // Modular rectangular Gradiente Expert main CPU unit tucked right in front of/beside monitor
+    const ux = -0.35;
+    const uz = 0.52;
+    addRoundedBox(model, [4.20, 0.62, 1.72], 0.04, charcoal, ux, 0.31, uz);
+    // Crisp Gradiente metallic silver & red front accent line
+    addBox(model, [4.08, 0.04, 0.05], material('#cfd3dc'), ux, 0.16, uz + 0.86);
+    addBox(model, [4.08, 0.03, 0.055], material('#d92525'), ux, 0.21, uz + 0.86);
+    addLed(model, station, ux - 1.85, 0.42, uz + 0.86, '#39ff14');
+
+    // Dual top MSX cartridge slots (with a Konami cartridge seated in Slot 1!)
+    addBox(model, [1.28, 0.05, 0.46], dark, ux - 0.82, 0.63, uz + 0.12);
+    addBox(model, [1.28, 0.05, 0.46], dark, ux + 0.62, 0.63, uz + 0.12);
+    addRoundedBox(model, [1.14, 0.24, 0.36], 0.02, material('#181a20'), ux - 0.82, 0.72, uz + 0.12);
+    addBox(model, [0.96, 0.02, 0.24], material(msx2 ? '#d92525' : '#2b6cf0'), ux - 0.82, 0.845, uz + 0.12);
+
+    // On Expert DD Plus (MSX2), integrated 3.5" floppy drive right in the front-right bezel!
+    if (msx2) {
+        addBox(model, [1.26, 0.36, 0.08], dark, ux + 1.32, 0.38, uz + 0.85);
+        addBox(model, [0.92, 0.05, 0.05], material('#050608'), ux + 1.32, 0.40, uz + 0.89);
+        addBox(model, [0.16, 0.08, 0.05], material('#5a606e'), ux + 1.68, 0.30, uz + 0.89);
+        addLed(model, station, ux + 0.86, 0.30, uz + 0.89, '#39ff14');
+    } else {
+        addCassetteDeck(model, -3.45, 0, 1.45, { color: '#24272f', trim: '#c9c4b8' });
+    }
+
+    // Iconic Gradiente Expert detachable slanted mechanical keyboard in foreground
+    const kx = -0.35;
+    const kz = 2.48;
+    const kbProfile = [
+        [-0.76, 0.0],
+        [0.76, 0.0],
+        [0.76, 0.09],
+        [-0.58, 0.28],
+        [-0.76, 0.28],
+    ];
+    addProfile(model, 4.10, kbProfile, charcoal, kx, 0, kz, 0.03);
+    const kbSlope = slopeAt(kz - 0.58, 0.28, kz + 0.76, 0.09, kz + 0.08);
+    addKeyGrid(model, kx - 0.34, kbSlope.y + 0.012, kz + 0.08, {
+        cols: 13,
+        rows: 4,
+        width: 3.12,
+        depth: 1.02,
+        keyColor: '#363b45',
+        keyHeight: 0.06,
+        tilt: kbSlope.tilt,
+        spacebar: true,
+        wellColor: '#121419',
+        wellPadding: 0.04,
+    });
+    // Signature red ESC/STOP & amber function/cursor accent keys on Expert keyboard
+    addSlopedStrip(model, [0.22, 0.06, 0.16], material('#d92525'), kx - 1.76, kz - 0.58, 0.28, kz + 0.76, 0.09, kz - 0.32, 0.04);
+    addSlopedStrip(model, [0.58, 0.055, 0.58], material('#2a2e38'), kx + 1.56, kz - 0.58, 0.28, kz + 0.76, 0.09, kz + 0.12, 0.03);
+
+    addJoystick(model, 2.95, 0, 2.38);
+    addFloppyStack(model, 2.85, 0, -0.75, { count: 5 });
+}
+
 const builders = {
     pet: buildPet,
     trs80: buildTrs80,
+    cp500: buildCp500,
     breadbin: buildBreadbin,
     zx81: buildZx81,
+    tk85: buildTk85,
     bbc: buildBbc,
     spectrum48: buildSpectrum48,
+    tk90x: buildTk90x,
     spectrum128: buildSpectrum128,
+    tk95: buildTk95,
     dragon32: buildDragon32,
+    coco2: buildCoco2,
+    cp400: buildCp400,
     apple2e: buildApple2e,
+    unitronAp2: buildUnitronAp2,
     atari800xl: buildAtari800xl,
     msx: buildMsx,
+    expert: buildExpert,
     plus4: buildPlus4,
     oric: buildOric,
     cpc464: buildCpc464,

@@ -35,14 +35,23 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     }
 
     function buildXroarUrl() {
-        const qs = new URLSearchParams({ machine: hw.machine || 'dragon64' });
+        const defaultMachine = exhibit.defaultModel || 'dragon64';
+        const defaultCart = exhibit.id === 'coco2' ? 'rsdos' : 'dragondos';
+        const qs = new URLSearchParams({ machine: hw.machine || defaultMachine });
         if (hw.cart !== undefined) {
             if (hw.cart) qs.set('cart', hw.cart);
         } else {
-            qs.set('cart', 'dragondos');
+            qs.set('cart', defaultCart);
         }
         qs.set('v', '20261226-3');
         return `/runtime/cores/xroar/embed-v2.html?${qs.toString()}`;
+    }
+
+    function buildTrs80Url() {
+        const qs = new URLSearchParams({ model: hw.model || '3' });
+        if (hw.cg) qs.set('cg', hw.cg);
+        qs.set('v', '20261226-4');
+        return `/runtime/cores/trs80/embed-v2.html?${qs.toString()}`;
     }
 
     const corePath = {
@@ -51,13 +60,15 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         apple2: `/runtime/cores/apple2/embed-v3.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-4#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
-        trs80: '/runtime/cores/trs80/embed-v2.html?model=3',
+        trs80: buildTrs80Url(),
     }[exhibit.driver];
 
     let iframe = null;
     const mounted = new Map();
     let xroarHadAutostart = false;
     let xroarReadyResolve = null;
+    let trs80ReadyResolve = null;
+    let trs80CurrentModel = hw.model || '3';
 
     function onWindowMessage(ev) {
         if (!iframe || ev.source !== iframe.contentWindow) return;
@@ -67,6 +78,10 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         } else if (msg.type === 'infinite8bit:ready' && msg.driver === 'xroar' && xroarReadyResolve) {
             const fn = xroarReadyResolve;
             xroarReadyResolve = null;
+            fn();
+        } else if (msg.type === 'infinite8bit:ready' && msg.driver === 'trs80' && trs80ReadyResolve) {
+            const fn = trs80ReadyResolve;
+            trs80ReadyResolve = null;
             fn();
         }
     }
@@ -128,6 +143,8 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             }
             if (exhibit.driver === 'apple2') {
                 await new Promise(resolve => setTimeout(resolve, 600));
+            } else if (exhibit.driver === 'trs80') {
+                await new Promise(resolve => setTimeout(resolve, 450));
             }
             onStatus?.(`${exhibit.name} running (${exhibit.driver}).`);
         },
@@ -194,8 +211,21 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                 }
                 xroarHadAutostart = true;
             }
+            if (exhibit.driver === 'trs80' && iframe && opts.model && opts.model !== trs80CurrentModel) {
+                // Reload TRS-80 cleanly in Model 4 (128 KB 80-col) or Model III (48 KB) mode before mounting
+                trs80CurrentModel = opts.model;
+                const qs = new URLSearchParams({ model: trs80CurrentModel });
+                if (hw.cg) qs.set('cg', hw.cg);
+                qs.set('v', '20261226-4');
+                await new Promise(resolve => {
+                    const timer = setTimeout(() => { trs80ReadyResolve = null; resolve(); }, 3000);
+                    trs80ReadyResolve = () => { clearTimeout(timer); resolve(); };
+                    iframe.src = runtimeUrl(`/runtime/cores/trs80/embed-v2.html?${qs.toString()}`);
+                });
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }
             iframe?.contentWindow?.postMessage(
-                { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart) },
+                { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart), model: opts.model || undefined },
                 '*',
                 [bytes.slice().buffer],
             );

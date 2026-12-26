@@ -2853,6 +2853,174 @@
       "exhibit": "c128",
       "url": "https://archive.org/download/tosec-20161111-commodore-c128/TOSEC.2016.11.11.Commodore.C128.AlphaBot.zip/TOSEC.2016.11.11.Commodore.C128.AlphaBot%2FCommodore%20C128%20-%20Magazines%20-%20%5BTAP%5D%2FProgrammi%20per%20Commodore%20128%20%2819xx%29%28Jackson%29%28it%29.zip",
       "filename": "Programmi per Commodore 128 (19xx)(Jackson)(it).zip"
+    },
+    {
+      "software": "trs80/cpm3",
+      "exhibit": "trs80-m3",
+      "url": "http://cpmarchives.classiccmp.org/trs80/Software/cpm/2006/Operating%20System%20Packages/cpmplus3.zip",
+      "filename": "cpmplus3.zip"
+    },
+    {
+      "software": "coco2/daggorath",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FDungeons%20of%20Daggorath%20%281983%29%28Tandy%29%5B26-3093%5D.zip",
+      "filename": "Dungeons of Daggorath (1983)(Tandy)[26-3093].zip"
+    },
+    {
+      "software": "coco2/downland",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FDownland%20v1.1%20%281984%29%28Tandy%29%5B26-3046%5D.zip",
+      "filename": "Downland v1.1 (1984)(Tandy)[26-3046].zip"
+    },
+    {
+      "software": "coco2/clowns",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FClowns%20%26%20Balloons%20%281982%29%28Tandy%29%5B26-3087%5D.zip",
+      "filename": "Clowns & Balloons (1982)(Tandy)[26-3087].zip"
+    },
+    {
+      "software": "coco2/poltergeist",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FPoltergeist%20%281982%29%28Tandy%29%5B26-3073%5D.zip",
+      "filename": "Poltergeist (1982)(Tandy)[26-3073].zip"
+    },
+    {
+      "software": "coco2/megabug",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FMega-Bug%20%281982%29%28Tandy%29%5B26-3076%5D.zip",
+      "filename": "Mega-Bug (1982)(Tandy)[26-3076].zip"
+    },
+    {
+      "software": "coco2/canyon-climber",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FCanyon%20Climber%20%281982%29%28Tandy%29%5B26-3089%5D.zip",
+      "filename": "Canyon Climber (1982)(Tandy)[26-3089].zip"
+    },
+    {
+      "software": "coco2/popcorn",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FPopcorn%20%281982%29%28Tandy%29%5B26-3090%5D.zip",
+      "filename": "Popcorn (1982)(Tandy)[26-3090].zip"
+    },
+    {
+      "software": "coco2/zaxxon",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FZaxxon%20%281983%29%28Tandy%29%5B26-3062%5D.zip",
+      "filename": "Zaxxon (1983)(Tandy)[26-3062].zip"
+    },
+    {
+      "software": "coco2/demon-attack",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FDemon%20Attack%20%281984%29%28Tandy%29%5B26-3099%5D.zip",
+      "filename": "Demon Attack (1984)(Tandy)[26-3099].zip"
+    },
+    {
+      "software": "coco2/dino-wars",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FDino%20Wars%20%281980%29%28Tandy%29%5B26-3057%5D.zip",
+      "filename": "Dino Wars (1980)(Tandy)[26-3057].zip"
+    },
+    {
+      "software": "coco2/doubleback",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FDoubleback%20%281982%29%28Tandy%29%5B26-3091%5D.zip",
+      "filename": "Doubleback (1982)(Tandy)[26-3091].zip"
+    },
+    {
+      "software": "coco2/chess",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FCyrus%20Chess%20%281982%29%28Tandy%29%5B26-3064%5D.zip",
+      "filename": "Cyrus Chess (1982)(Tandy)[26-3064].zip"
+    },
+    {
+      "software": "coco2/edtasm",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FEDTASM%2B%20%281982%29%28Tandy%29%5B26-3250%5D.zip",
+      "filename": "EDTASM+ (1982)(Tandy)[26-3250].zip"
+    },
+    {
+      "software": "coco2/color-logo",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FColor%20Logo%20%281982%29%28Tandy%29%5B26-2722%5D.zip",
+      "filename": "Color Logo (1982)(Tandy)[26-2722].zip"
+    },
+    {
+      "software": "coco2/color-forth",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FColor%20Forth%20%281981%29%28Tandy%29.zip",
+      "filename": "Color Forth (1981)(Tandy).zip"
+    },
+    {
+      "software": "coco2/color-scripsit",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FColor%20Scripsit%20%281982%29%28Tandy%29%5B26-3105%5D.zip",
+      "filename": "Color Scripsit (1982)(Tandy)[26-3105].zip"
+    },
+    {
+      "software": "coco2/micro-painter",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FMicro%20Painter%20%281981%29%28Tandy%29%5B26-3077%5D.zip",
+      "filename": "Micro Painter (1981)(Tandy)[26-3077].zip"
+    },
+    {
+      "software": "coco2/orchestra90",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BROM%5D%20%28TOSEC-v2011-01-01_CM%29%2FOrchestra-90%20%28198x%29%28Tandy%29%5B26-3143%5D.zip",
+      "filename": "Orchestra-90 (198x)(Tandy)[26-3143].zip"
+    },
+    {
+      "software": "coco2/pooyan",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2011-01-01_CM%29%2FPooyan%20%281983%29%28Tandy%29%5B26-3048%5D.zip",
+      "filename": "Pooyan (1983)(Tandy)[26-3048].zip"
+    },
+    {
+      "software": "coco2/pitfall2",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2011-01-01_CM%29%2FPitfall%20II%20%281985-10%29%28Tandy%29%5B26-3287%5D.zip",
+      "filename": "Pitfall II (1985-10)(Tandy)[26-3287].zip"
+    },
+    {
+      "software": "coco2/ghana-bwana",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2011-01-01_CM%29%2FGhana%20Bwana%20%281984%29%28Tandy%29%5B26-3293%5D.zip",
+      "filename": "Ghana Bwana (1984)(Tandy)[26-3293].zip"
+    },
+    {
+      "software": "coco2/telewriter",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-01-01_CM%29%2FTelewriter-64%20%281983%29%28Computer%20Hut%20Software%29.zip",
+      "filename": "Telewriter-64 (1983)(Computer Hut Software).zip"
+    },
+    {
+      "software": "coco2/vip-calc",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2011-01-01_CM%29%2FVIP%20Calc%20%281984%29%28Softlaw%20Corporation%29.zip",
+      "filename": "VIP Calc (1984)(Softlaw Corporation).zip"
+    },
+    {
+      "software": "coco2/donkey-monkey",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2011-01-03_CM%29%2FDonkey%20Monkey%20%281985%29%28Engesoft%29.zip",
+      "filename": "Donkey Monkey (1985)(Engesoft).zip"
+    },
+    {
+      "software": "coco2/donkey-king",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2011-01-03_CM%29%2FDonkey%20King%20%281982%29%28Tom%20Mix%20Software%29.zip",
+      "filename": "Donkey King (1982)(Tom Mix Software).zip"
+    },
+    {
+      "software": "coco2/pengon",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2011-01-03_CM%29%2FPengon%20%281983%29%28Spectral%20Associates%29.zip",
+      "filename": "Pengon (1983)(Spectral Associates).zip"
+    },
+    {
+      "software": "coco2/rommel3d",
+      "exhibit": "coco2",
+      "url": "https://archive.org/download/Tandy_TRS80_Color_Computer_TOSEC_2012_04_23/Tandy_TRS80_Color_Computer_2012_04_23.zip/Tandy%20TRS%2080%20Color%20Computer%2FTandy%20Radio%20Shack%20TRS-80%20Color%20Computer%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2011-01-03_CM%29%2FRommel-3D%20%281985%29%28MichTron%29.zip",
+      "filename": "Rommel-3D (1985)(MichTron).zip"
     }
   ]
 }

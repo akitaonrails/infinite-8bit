@@ -432,6 +432,59 @@ export const HARDWARE_SLOTS = {
             toWebParam: v => ({ color: v }),
         },
     ],
+    'trs80-m3': [
+        {
+            id: 'model',
+            name: 'TRS-80 Model 4 / CP/M Expansion (128 KB · 80-Col)',
+            slot: 'System Bus',
+            art: '/assets/cards/ram-pack.webp',
+            kind: 'select',
+            defaultValue: '3',
+            description: 'Default Model III (48 KB · 64×16) boots classic TRSDOS/LDOS & cassettes. Switch to Model 4 (128 KB · 80×24) to run Digital Research CP/M Plus 3.0 & Montezuma CP/M 2.2.',
+            options: [
+                { value: '3', label: 'TRS-80 Model III (48 KB · TRSDOS/BASIC — Default)' },
+                { value: '4', label: 'TRS-80 Model 4 (128 KB · 80-Col · CP/M Plus 3.0)' },
+            ],
+            toWebParam: v => ({ model: v }),
+        },
+        {
+            id: 'cg',
+            name: 'Lowercase Character Generator ROM',
+            slot: 'Socket Z29',
+            art: '/assets/cards/rom-eprom.webp',
+            kind: 'toggle',
+            defaultValue: false,
+            optional: true,
+            description: 'Installs the popular aftermarket lowercase character generator ROM for word processors and CP/M terminals.',
+            toWebParam: v => ({ cg: v ? 'lowercase' : 'original' }),
+        },
+    ],
+    coco2: [
+        {
+            id: 'rsdos',
+            name: 'Tandy FD-501 Floppy Disk Controller (RS-DOS 1.1)',
+            slot: 'Program Pak Slot',
+            art: '/assets/cards/cpc-ddi1.webp',
+            kind: 'toggle',
+            defaultValue: true,
+            description: 'Disk Extended Color BASIC 1.1 controller for 5.25" RS-DOS floppies. Automatically bypassed when plugging in a Program Pak ROM cartridge.',
+            toWebParam: v => ({ cart: v ? 'rsdos' : '' }),
+        },
+        {
+            id: 'machine',
+            name: 'CoCo 2 Video & Region Standard',
+            slot: 'Motherboard',
+            art: '/assets/cards/video-board.webp',
+            kind: 'select',
+            defaultValue: 'cocous',
+            description: 'NTSC (60 Hz) matches US Tandy CoCo 2 & Brazilian Prológica CP-400 Color software; switch to PAL (50 Hz) for European releases.',
+            options: [
+                { value: 'cocous', label: 'CoCo 2 NTSC 60 Hz · 64 KB (Recommended)' },
+                { value: 'coco', label: 'CoCo 2 PAL 50 Hz · 64 KB' },
+            ],
+            toWebParam: v => ({ machine: v }),
+        },
+    ],
 };
 
 function defaultStorage() {

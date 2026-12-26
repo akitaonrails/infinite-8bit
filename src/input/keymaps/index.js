@@ -144,6 +144,18 @@ export const KEYBOARD_LAYOUTS = {
             [k('SPACE', 'Space', { w: 9.5 })],
         ],
     },
+    coco2: {
+        title: 'TRS-80 Color Computer 2 Keyboard',
+        note: 'Program Pak cartridges auto-boot immediately. Use DIR for RS-DOS floppies or CLOAD / CLOADM:EXEC for cassettes. BREAK maps to Esc.',
+        theme: 'default',
+        rows: [
+            [k('1', 'Digit1', { sub: '!' }), k('2', 'Digit2', { sub: '"' }), k('3', 'Digit3', { sub: '#' }), k('4', 'Digit4', { sub: '$' }), k('5', 'Digit5', { sub: '%' }), k('6', 'Digit6', { sub: '&' }), k('7', 'Digit7', { sub: "'" }), k('8', 'Digit8', { sub: '(' }), k('9', 'Digit9', { sub: ')' }), k('0', 'Digit0'), k(':', 'BracketLeft', { sub: '*' }), k('-', 'Minus', { sub: '=' }), k('DEL', 'Backspace', { accent: 'dark' }), k('BREAK', 'Escape', { w: 1.5, accent: 'red' })],
+            [k('Q', 'KeyQ'), k('W', 'KeyW'), k('E', 'KeyE'), k('R', 'KeyR'), k('T', 'KeyT'), k('Y', 'KeyY'), k('U', 'KeyU'), k('I', 'KeyI'), k('O', 'KeyO'), k('P', 'KeyP'), k('@', 'Backquote'), k('↑', 'ArrowUp'), k('CLEAR', 'Home', { w: 1.5 })],
+            [k('A', 'KeyA'), k('S', 'KeyS'), k('D', 'KeyD'), k('F', 'KeyF'), k('G', 'KeyG'), k('H', 'KeyH'), k('J', 'KeyJ'), k('K', 'KeyK'), k('L', 'KeyL'), k(';', 'Semicolon', { sub: '+' }), k('←', 'ArrowLeft'), k('→', 'ArrowRight'), k('ENTER', 'Enter', { w: 1.8 })],
+            [k('SHIFT', 'ShiftLeft', { w: 1.6, sticky: true }), k('Z', 'KeyZ'), k('X', 'KeyX'), k('C', 'KeyC'), k('V', 'KeyV'), k('B', 'KeyB'), k('N', 'KeyN'), k('M', 'KeyM'), k(',', 'Comma', { sub: '<' }), k('.', 'Period', { sub: '>' }), k('/', 'Slash', { sub: '?' }), k('↓', 'ArrowDown'), k('SHIFT', 'ShiftRight', { w: 1.6, sticky: true })],
+            [k('SPACE', 'Space', { w: 9.5 })],
+        ],
+    },
     apple2e: {
         title: 'Apple IIe Keyboard',
         note: 'Open-Apple (LAlt) & Solid-Apple (RAlt) combine with CTRL+RESET or act as joystick buttons 0/1.',

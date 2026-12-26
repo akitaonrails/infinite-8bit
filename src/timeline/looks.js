@@ -47,6 +47,10 @@ const looks = {
         build: 'apple2e', outside: 'day', released: [1, 1],
         poster: poster('sunset', 'CUPERTINO', 'enhanced 1983', '#fdf6e4', '#5dc04a', '#ff7a1a'),
     },
+    coco2: {
+        build: 'coco2', outside: 'day', released: [10, 1],
+        poster: poster('shapes', 'COCO 2', '6809 color 1983', '#f4f1e6', '#e02c2c', '#18a558'),
+    },
     'atari-800xl': {
         build: 'atari800xl', outside: 'sunset', released: [6, 1],
         poster: poster('rocket', 'POKEY', 'star raiders 83', '#1d1424', '#ffb800', '#39a8ff'),
@@ -89,9 +93,44 @@ const looks = {
     },
 };
 
-export function furnish(exhibit) {
+const brLooks = {
+    'trs80-m3': {
+        build: 'cp500', outside: 'day', released: [7, 1],
+        poster: poster('grid', 'CP-500', 'prologica 1982', '#1d1c19', '#f2e8cf', '#d93829'),
+    },
+    zx81: {
+        build: 'tk85', outside: 'rain', released: [3, 5],
+        poster: poster('tape', 'TK85', 'microdigital 16k', '#121318', '#ffd23e', '#e52521'),
+    },
+    'zx-spectrum-48': {
+        build: 'tk90x', outside: 'night', released: [4, 23],
+        poster: poster('shapes', 'TK90X', 'sao paulo 1985', '#121318', '#e52521', '#cfd4dc'),
+    },
+    apple2e: {
+        build: 'unitronAp2', outside: 'day', released: [1, 1],
+        poster: poster('sunset', 'UNITRON', 'ap II & tk2000', '#f7efe0', '#22b14c', '#d93829'),
+    },
+    coco2: {
+        build: 'cp400', outside: 'day', released: [10, 1],
+        poster: poster('shapes', 'CP-400', 'prologica color', '#1c1f26', '#22b14c', '#e52521'),
+    },
+    msx1: {
+        build: 'expert', options: { msx2: false }, outside: 'night', released: [10, 21],
+        poster: poster('globe', 'EXPERT', 'gradiente xp-800', '#121826', '#e52521', '#ffd23e'),
+    },
+    msx2: {
+        build: 'expert', options: { msx2: true }, outside: 'night', released: [5, 1],
+        poster: poster('robot', 'DD PLUS', 'msx2 brasil', '#101114', '#e52521', '#39d0ff'),
+    },
+    'zx-spectrum-128': {
+        build: 'tk95', outside: 'night', released: [6, 1],
+        poster: poster('disc', 'TK95', 'teclado prof.', '#15171c', '#e52521', '#cfd4dc'),
+    },
+};
+
+export function furnish(exhibit, lang = 'en') {
     const era = Math.max(0, periods.findIndex(period => exhibit.year >= period.start && exhibit.year <= period.end));
-    const look = looks[exhibit.id] || {
+    const baseLook = (lang === 'pt-BR' && brLooks[exhibit.id]) || looks[exhibit.id] || {
         build: 'breadbin',
         outside: 'day',
         poster: poster('grid', '8-BIT', String(exhibit.year), '#15204f', '#ffd23e', '#29d3e8'),
@@ -99,10 +138,10 @@ export function furnish(exhibit) {
     return {
         ...exhibit,
         era,
-        look: { options: {}, ...look },
+        look: { options: {}, ...baseLook },
     };
 }
 
-export function furnishTimeline(catalog) {
-    return catalog.map(furnish);
+export function furnishTimeline(catalog, lang = 'en') {
+    return catalog.map(ex => furnish(ex, lang));
 }

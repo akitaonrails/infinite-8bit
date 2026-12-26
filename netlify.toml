@@ -16,9 +16,30 @@
     Referrer-Policy = "same-origin"
 
 [[headers]]
+  for = "/media/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/runtime/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
   for = "/site-config.json"
   [headers.values]
     Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
   for = "/runtime/previews/index.json"

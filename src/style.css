@@ -739,6 +739,26 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .site-footer { margin-top: 56px; padding: 22px 0; border-top: 1px solid var(--edge); color: var(--muted); font-size: .86rem; }
 .site-footer .shell { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
 
+/* Language switcher (EN / PT-BR) */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 6px; background: rgb(28 14 9 / .78); border: 1px solid rgb(255 247 232 / .2); }
+.lang-btn { appearance: none; border: 0; background: transparent; color: rgb(255 247 232 / .72); font: 600 .72rem/1 Archivo, sans-serif; letter-spacing: .04em; padding: 5px 8px; border-radius: 4px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.lang-btn:hover { color: #fff7e8; }
+.lang-btn.is-active { background: #e87a24; color: #1c0e09; }
+.topbar .lang-switch { margin-left: 10px; vertical-align: middle; }
+.exhibit-top-bar { position: fixed; top: 14px; left: 14px; z-index: 40; display: flex; align-items: center; gap: 8px; }
+.exhibit-top-bar .leave-pc { position: static; }
+
+/* Brazilian 1980s Clone Era ("Reserva de Mercado") History Banner */
+.br-history-card { margin: 12px 0 16px; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line); background: linear-gradient(135deg, rgb(22 101 52 / .10), rgb(234 179 8 / .10)); }
+.br-history-card.is-clone { border-color: rgb(22 163 74 / .42); }
+.br-history-card.is-unavailable { background: linear-gradient(135deg, rgb(120 113 108 / .10), rgb(28 14 9 / .06)); border-color: rgb(120 113 108 / .35); }
+.br-history-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.br-flag-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #166534; color: #fefce8; font: 700 .75rem/1.2 Archivo, sans-serif; letter-spacing: .02em; }
+.br-flag-pill.is-muted { background: #57534e; color: #fafaf9; }
+.br-origin-pill { font-size: .84rem; color: var(--muted); }
+.br-history-maker { margin: 0 0 6px; font: 16px/1.2 VT323, monospace; color: var(--ink); letter-spacing: .02em; }
+.br-history-card p:last-child { margin: 0; font-size: .9rem; line-height: 1.5; }
+
 @media (max-width: 900px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -28,7 +28,7 @@ function hashFramebuffer(mod) {
     return hsh.toString(16);
 }
 
-test('Every one of the 19 microcomputers has at least 12 curated software entries with no duplicates', () => {
+test('Every one of the 20 microcomputers has at least 12 curated software entries with no duplicates', () => {
     for (const ex of catalog) {
         const list = softwareFor(ex);
         assert.ok(list.length >= 12, `${ex.id} only has ${list.length} software titles (expected >= 12)`);

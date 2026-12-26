@@ -53,7 +53,9 @@ export function machineDetailsMarkup(exhibit, options = {}) {
                 <img src="${escape(internalsSrc)}" alt="${escape(labels.internalsAlt || `Exploded internal hardware and motherboard view of ${exhibit.name}`)}" loading="lazy" onerror="if(this.dataset.fb){this.closest('figure').hidden=true}else{this.dataset.fb='1';this.src='${escape(fallbackInternalsSrc)}'}">
                 <span class="internals-badge">${escape(labels.internalsBadge || 'Inside the Hardware · Click to zoom ⤢')}</span>
             </button>
-            <figcaption>${escape(labels.internalsCaption || `Exploded cutaway view of the ${exhibit.name} chassis, motherboard, and signature 8-bit chips (${exhibit.machine}).`)}</figcaption>
+            <figcaption>${escape(labels.internalsCaption || (labels.internalsCaptionTemplate
+                ? labels.internalsCaptionTemplate.replace('{name}', exhibit.name).replace('{machine}', exhibit.machine)
+                : `Exploded cutaway view of the ${exhibit.name} chassis, motherboard, and signature 8-bit chips (${exhibit.machine}).`))}</figcaption>
         </figure>
         <dl class="detail-meta machine-specs">
             <div><dt>${escape(labels.family || 'Family')}</dt><dd>${escape(exhibit.family)}</dd></div>

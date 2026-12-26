@@ -46,6 +46,33 @@ def add_google_analytics(index_path, measurement_id: str) -> None:
     index_path.write_text(html, encoding="utf-8")
 
 
+def build_sitemap(catalog_path, site_url: str = "https://infinite8bit.org") -> str:
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    urls = [
+        ("/", "1.0", "weekly"),
+        ("/catalog", "0.9", "weekly"),
+        ("/library", "0.9", "weekly"),
+        ("/about", "0.7", "monthly"),
+    ]
+    for ex in catalog:
+        urls.append((f"/{ex['year']}/{ex['id']}", "0.8", "monthly"))
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ]
+    for path, prio, freq in urls:
+        loc = f"{site_url}{path}"
+        lines.append("  <url>")
+        lines.append(f"    <loc>{loc}</loc>")
+        lines.append(f'    <xhtml:link rel="alternate" hreflang="en" href="{loc}?lang=en"/>')
+        lines.append(f'    <xhtml:link rel="alternate" hreflang="pt-BR" href="{loc}?lang=pt-BR"/>')
+        lines.append(f"    <changefreq>{freq}</changefreq>")
+        lines.append(f"    <priority>{prio}</priority>")
+        lines.append("  </url>")
+    lines.append("</urlset>\n")
+    return "\n".join(lines)
+
+
 def main() -> None:
     measurement_id = os.environ.get("GOOGLE_ANALYTICS_ID", "").strip()
     if measurement_id and not re.fullmatch(r"(?:G|GTM)-[A-Z0-9]+", measurement_id):
@@ -55,11 +82,18 @@ def main() -> None:
     assets = json.loads(config_bytes)
     output = ROOT / "dist"
 
+    sitemap_xml = build_sitemap(ROOT / "src/catalog.json")
+    (ROOT / "public/sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
     subprocess.run(["npm", "run", "build", "--", "--mode", "netlify"], cwd=ROOT, check=True)
     if measurement_id:
         add_google_analytics(output / "index.html", measurement_id)
 
     shutil.copytree(ROOT / "public/assets", output / "assets", dirs_exist_ok=True)
+    for static_seo in ("robots.txt", "sitemap.xml"):
+        src_f = ROOT / "public" / static_seo
+        if src_f.exists():
+            shutil.copy2(src_f, output / static_seo)
     (output / "site-config.json").write_bytes(config_bytes)
 
     rules: list[str] = []

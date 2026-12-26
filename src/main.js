@@ -1,4 +1,12 @@
 import catalog from './catalog.json';
+import {
+    PERIODS_I18N,
+    getLang,
+    langSwitcherMarkup,
+    localizeExhibit,
+    setLang,
+    t,
+} from './i18n.js';
 import { mediaUrl } from './media-url.js';
 import { periods } from './periods.js';
 import { mountPlayer } from './player.js';
@@ -10,11 +18,26 @@ const app = document.querySelector('#app');
 
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
-const navigation = [
-    ['/catalog', 'Catalog'],
-    ['/library', 'Software'],
-    ['/about', 'About'],
-];
+
+function getNavigation(lang) {
+    return [
+        ['/catalog', t('navCatalog', {}, lang), 'Catalog'],
+        ['/library', t('navSoftware', {}, lang), 'Software'],
+        ['/about', t('navAbout', {}, lang), 'About'],
+    ];
+}
+
+function updateSeoMeta({ title, description, path = location.pathname }) {
+    document.title = title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl && description) descEl.setAttribute('content', description);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', title);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && description) ogDesc.setAttribute('content', description);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', `${location.origin}${path}`);
+}
 
 async function loadMediaIndex() {
     const url = mediaUrl('/media/index.json');
@@ -39,19 +62,32 @@ const previewUrl = id => (previewSet.has(id)
     ? `/runtime/previews/${id}.webp${previewManifest.version ? `?v=${encodeURIComponent(previewManifest.version)}` : ''}`
     : '');
 
-function layout(content, current = '') {
-    const nav = ([href, name]) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
-    app.innerHTML = `<a class="skip" href="#main">Skip to content</a>
+function bindLangSwitcher(container) {
+    for (const btn of container.querySelectorAll('[data-set-lang]')) {
+        btn.addEventListener('click', () => {
+            const next = btn.dataset.setLang;
+            if (!next || next === getLang()) return;
+            setLang(next);
+            renderCurrentRoute({ returning: false });
+        });
+    }
+}
+
+function layout(content, current = '', lang = getLang()) {
+    const navItems = getNavigation(lang);
+    const nav = ([href, label, id]) => `<a href="${href}" ${current === id ? 'aria-current="page"' : ''}>${escape(label)}</a>`;
+    app.innerHTML = `<a class="skip" href="#main">${escape(t('skipToContent', {}, lang))}</a>
         <header class="site-header"><div class="shell topbar">
             <a class="brand" href="/">${mark}<span>Infinite 8-Bit</span></a>
-            <nav aria-label="Main navigation">${navigation.map(nav).join('')}</nav>
+            <nav aria-label="Main navigation">${navItems.map(nav).join('')}${langSwitcherMarkup(lang)}</nav>
         </div>
-        <div class="site-notice"><p class="shell">Work in progress.
-            <a href="https://github.com/akitaonrails/infinite-8bit/issues" target="_blank" rel="noopener noreferrer">Share feedback or report a bug on GitHub</a>
-            <span><a href="https://github.com/akitaonrails/infinite-8bit" target="_blank" rel="noopener noreferrer">View the source</a> or <a href="https://github.com/akitaonrails/infinite-8bit/blob/main/docs/self-hosting.md" target="_blank" rel="noopener noreferrer">self-host with Docker</a>.</span>
+        <div class="site-notice"><p class="shell">${escape(t('wipNotice', {}, lang))}
+            <a href="https://github.com/akitaonrails/infinite-8bit/issues" target="_blank" rel="noopener noreferrer">${escape(t('shareFeedbackGh', {}, lang))}</a>
+            <span><a href="https://github.com/akitaonrails/infinite-8bit" target="_blank" rel="noopener noreferrer">${escape(t('viewSource', {}, lang))}</a> ${escape(t('orText', {}, lang))} <a href="https://github.com/akitaonrails/infinite-8bit/blob/main/docs/self-hosting.md" target="_blank" rel="noopener noreferrer">${escape(t('selfHostDocker', {}, lang))}</a>.</span>
         </p></div></header>
         <main id="main" class="shell">${content}</main>
-        <footer class="site-footer"><div class="shell"><a href="/">Infinite 8-Bit</a><span>A browser museum of the 8-bit microcomputer era.</span><a href="/about">About &amp; Self-Hosting</a></div></footer>`;
+        <footer class="site-footer"><div class="shell"><a href="/">Infinite 8-Bit</a><span>${escape(t('siteTagline', {}, lang))}</span><a href="/about">${escape(t('aboutFooter', {}, lang))}</a></div></footer>`;
+    bindLangSwitcher(app);
 }
 
 let activeCleanup = null;
@@ -70,21 +106,31 @@ function clearActiveView({ keepCurtains = false } = {}) {
 
 function renderTimelinePage({ startId = null, returning = false, keepCurtains = false, onReady = null } = {}) {
     clearActiveView({ keepCurtains });
-    document.title = 'Infinite 8-Bit — The classic 8-bit microcomputer archive';
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    updateSeoMeta({
+        title: t('siteTitle', {}, lang),
+        description: t('siteTagline', {}, lang),
+        path: '/',
+    });
+    const navItems = getNavigation(lang);
     app.innerHTML = `<main id="main" class="timeline timeline-page${returning ? ' is-returning' : ''}">
         <div class="timeline-stage">
-            <p class="timeline-message" role="status">Setting up the desk…</p>
-            <button type="button" class="timeline-arrow prev" data-nav-prev aria-label="Previous microcomputer" title="Previous machine (←)">‹</button>
-            <button type="button" class="timeline-arrow next" data-nav-next aria-label="Next microcomputer" title="Next machine (→)">›</button>
+            <p class="timeline-message" role="status">${escape(t('settingUpDesk', {}, lang))}</p>
+            <button type="button" class="timeline-arrow prev" data-nav-prev aria-label="${escape(t('prevMachine', {}, lang))}" title="${escape(t('prevMachine', {}, lang))} (←)">‹</button>
+            <button type="button" class="timeline-arrow next" data-nav-next aria-label="${escape(t('nextMachine', {}, lang))}" title="${escape(t('nextMachine', {}, lang))} (→)">›</button>
         </div>
         <header class="timeline-top">
             <a class="timeline-brand" href="/">${mark}<span>Infinite 8-Bit</span></a>
-            <nav aria-label="Main navigation">${navigation.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}</nav>
-            <div class="timeline-views" role="group" aria-label="View">
-                <button type="button" data-view="desk" aria-pressed="true">Desk</button>
-                <button type="button" data-view="shelf" aria-pressed="false">Shelf</button>
+            <nav aria-label="Main navigation">${navItems.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join('')}</nav>
+            <div class="timeline-top-right">
+                ${langSwitcherMarkup(lang)}
+                <div class="timeline-views" role="group" aria-label="View">
+                    <button type="button" data-view="desk" aria-pressed="true">${escape(t('viewDesk', {}, lang))}</button>
+                    <button type="button" data-view="shelf" aria-pressed="false">${escape(t('viewShelf', {}, lang))}</button>
+                </div>
             </div>
-            <p class="timeline-notice">Work in progress. <a href="https://github.com/akitaonrails/infinite-8bit/issues" target="_blank" rel="noopener noreferrer">Share feedback or report a bug</a></p>
+            <p class="timeline-notice">${escape(t('wipNotice', {}, lang))} <a href="https://github.com/akitaonrails/infinite-8bit/issues" target="_blank" rel="noopener noreferrer">${escape(t('shareFeedback', {}, lang))}</a></p>
         </header>
         <section class="timeline-dock" aria-label="Timeline">
             <div class="timeline-caption">
@@ -99,33 +145,39 @@ function renderTimelinePage({ startId = null, returning = false, keepCurtains = 
                 <div class="timeline-ticks" aria-hidden="true"></div>
                 <span class="timeline-year" aria-hidden="true">1982</span>
                 <span class="timeline-tooltip" aria-hidden="true" hidden></span>
-                <input class="timeline-range" type="range" min="0" max="${catalog.length - 1}" step="0.01" value="5" aria-label="Travel through 8-bit history">
+                <input class="timeline-range" type="range" min="0" max="${catalog.length - 1}" step="0.01" value="5" aria-label="${escape(t('travelAria', {}, lang))}">
             </div>
         </section>
     </main>`;
+    bindLangSwitcher(app);
 
-    const enriched = catalog.map(ex => ({
-        ...ex,
-        href: exhibitPath(ex),
-        available: true,
-        preview: previewUrl(ex.id),
-    }));
+    const enriched = catalog.map(ex => {
+        const loc = localizeExhibit(ex, lang);
+        return {
+            ...loc,
+            href: exhibitPath(ex),
+            available: true,
+            preview: previewUrl(ex.id),
+        };
+    });
 
     import('./timeline/timeline.js').then(({ attachTimeline }) => {
         const timelineEl = app.querySelector('.timeline-page');
         if (!timelineEl) return;
         attachTimeline(timelineEl, enriched, {
-            start: startId || 'c64',
+            start: startId || (lang === 'pt-BR' ? 'zx-spectrum-48' : 'c64'),
             fromExhibit: returning,
+            lang,
             details(exhibit) {
                 const docs = (exhibit.documentaries || []).slice(0, 3);
+                const dl = t('detailsLabels', {}, lang);
                 return `<p>${escape(exhibit.description)}</p>
                     <dl class="detail-meta">
-                        <div><dt>Region</dt><dd>${escape(exhibit.region)}</dd></div>
+                        <div><dt>${escape(dl.region)}</dt><dd>${escape(exhibit.region)}</dd></div>
                         <div><dt>Core</dt><dd>${escape(exhibit.core)}</dd></div>
-                        <div><dt>Media</dt><dd>${exhibit.mediaSlots.map(s => s.kind).join(' · ')}</dd></div>
+                        <div><dt>${escape(dl.storage)}</dt><dd>${exhibit.mediaSlots.map(s => s.kind).join(' · ')}</dd></div>
                     </dl>
-                    ${docs.length ? `<div class="timeline-docs"><strong>Documentaries — The 8-Bit Guy</strong>${docs.map(d => `<a href="${escape(d.url)}" target="_blank" rel="noopener noreferrer">${d.kind === 'playlist' ? '☰' : '▶'} ${escape(d.title)} ↗</a>`).join('')}</div>` : ''}`;
+                    ${docs.length ? `<div class="timeline-docs"><strong>${escape(dl.documentaries)}</strong>${docs.map(d => `<a href="${escape(d.url)}" target="_blank" rel="noopener noreferrer">${d.kind === 'playlist' ? '☰' : '▶'} ${escape(d.title)} ↗</a>`).join('')}</div>` : ''}`;
             },
             onOpen(selected, destroyTimeline) {
                 const exhibit = catalog.find(ex => ex.id === selected.id) || selected;
@@ -152,8 +204,6 @@ function transitionExhibitToTimeline(exhibitId, { pushUrl = true } = {}) {
         renderTimelinePage({ startId: exhibitId, returning: true });
         return;
     }
-    // Keep the exhibit visually frozen as a fade-out curtain while the 3D timeline mounts
-    // at the close-up monitor camera and smoothly zooms BACK OUT to the desk!
     exhibitEl.classList.add('exhibit-exit-curtain');
     document.body.appendChild(exhibitEl);
     renderTimelinePage({
@@ -175,21 +225,32 @@ function transitionExhibitToTimeline(exhibitId, { pushUrl = true } = {}) {
 }
 
 async function openExhibitView(exhibit, { fromTransition = false, pushUrl = false } = {}) {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    const loc = localizeExhibit(exhibit, lang);
     if (pushUrl) {
         history.pushState({ view: 'exhibit', id: exhibit.id }, '', exhibitPath(exhibit));
     }
-    document.title = `${exhibit.name} (${exhibit.year}) — Infinite 8-Bit`;
-    const handle = await mountPlayer(app, exhibit, mediaIndex, {
+    updateSeoMeta({
+        title: `${loc.name} (${loc.year}) — Infinite 8-Bit`,
+        description: loc.description,
+        path: exhibitPath(exhibit),
+    });
+    const handle = await mountPlayer(app, loc, mediaIndex, {
+        lang,
         fromTransition,
         onLeave(exhibitId) {
             transitionExhibitToTimeline(exhibitId, { pushUrl: true });
+        },
+        onLangChange(nextLang) {
+            setLang(nextLang);
+            openExhibitView(exhibit, { fromTransition: false, pushUrl: false });
         },
     });
     activeCleanup = handle?.unmount || null;
 }
 
 async function transitionTimelineToExhibit(exhibit, timelineEl, destroyTimeline) {
-    // Keep the zoomed-in 3D timeline canvas frozen as a crossfade curtain while mounting the exhibit underneath
     activeCleanup = null;
     timelineEl.classList.add('timeline-transition-curtain');
     document.body.appendChild(timelineEl);
@@ -206,53 +267,62 @@ async function transitionTimelineToExhibit(exhibit, timelineEl, destroyTimeline)
 }
 
 function renderCatalogPage() {
-    document.title = 'Catalog — Infinite 8-Bit';
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    const eraLabels = PERIODS_I18N[lang] || PERIODS_I18N.en;
+    updateSeoMeta({
+        title: `${t('navCatalog', {}, lang)} — Infinite 8-Bit`,
+        description: t('catalogIntro', { n: catalog.length }, lang),
+        path: '/catalog',
+    });
     layout(`<section id="catalog" class="catalog">
         <div class="page-top">
-            <h1>8-Bit Microcomputer Catalog</h1>
-            <p>Explore 19 iconic microcomputers from the 1977 Trinity through late-80s European and global classics. Every machine includes CRT WebGL shaders, gamepad joystick mapping, clipboard BASIC paste, graphical keyboard maps, and personal floppies/cassettes.</p>
+            <h1>${escape(t('catalogTitle', {}, lang))}</h1>
+            <p>${escape(t('catalogIntro', { n: catalog.length }, lang))}</p>
         </div>
         <div class="toolbar">
             <div class="tabs" aria-label="Filter by era">
-                <button type="button" class="button" aria-pressed="true" data-era="all">All eras</button>
-                ${periods.map(p => `<button type="button" class="button" aria-pressed="false" data-era="${p.id}">${p.label}</button>`).join('')}
+                <button type="button" class="button" aria-pressed="true" data-era="all">${escape(t('allEras', {}, lang))}</button>
+                ${periods.map(p => `<button type="button" class="button" aria-pressed="false" data-era="${p.id}">${escape(eraLabels[p.id]?.label || p.label)}</button>`).join('')}
             </div>
-            <label class="search"><span class="sr-only">Search systems</span><input type="search" placeholder="Search systems, CPUs, regions…"></label>
+            <label class="search"><span class="sr-only">${escape(t('searchSystems', {}, lang))}</span><input type="search" placeholder="${escape(t('searchSystems', {}, lang))}"></label>
         </div>
         <div id="exhibits"></div>
-    </section>`, 'Catalog');
+    </section>`, 'Catalog', lang);
 
     let activeEra = 'all';
     const search = document.querySelector('input[type=search]');
     const container = document.querySelector('#exhibits');
+    const localizedCatalog = catalog.map(ex => localizeExhibit(ex, lang));
 
     function render() {
         const q = search.value.trim().toLowerCase();
         const groups = periods.filter(p => activeEra === 'all' || p.id === activeEra);
         container.innerHTML = groups.map(era => {
-            const items = catalog.filter(ex =>
+            const items = localizedCatalog.filter(ex =>
                 ex.year >= era.start && ex.year <= era.end &&
-                (!q || `${ex.name} ${ex.family} ${ex.machine} ${ex.region} ${ex.description}`.toLowerCase().includes(q)),
+                (!q || `${ex.name} ${ex.originalName} ${ex.family} ${ex.machine} ${ex.region} ${ex.description}`.toLowerCase().includes(q)),
             );
             if (!items.length) return '';
+            const ep = eraLabels[era.id] || era;
             return `<section class="era era-${era.id}">
-                <div class="era-heading"><span>${era.label}</span><h2>${era.title}</h2></div>
+                <div class="era-heading"><span>${escape(ep.label)}</span><h2>${escape(ep.title)}</h2></div>
                 <div class="grid">
                     ${items.map(ex => `<article class="card">
-                        <a href="${exhibitPath(ex)}" class="crt catalog-crt" aria-label="Open ${escape(ex.name)}">
+                        <a href="${exhibitPath(ex)}" class="crt catalog-crt" aria-label="${escape(t('openMachine', { name: ex.name }, lang))}">
                             <div class="bezel"><div class="catalog-screen">
                                 ${previewSet.has(ex.id)
                                     ? `<img src="${escape(previewUrl(ex.id))}" alt="" width="480" height="360" loading="lazy">`
                                     : `<span>${escape(ex.family)}<br><small>${ex.year}</small></span>`}
                             </div></div>
-                            <div class="catalog-bezel"><span>${escape(ex.family)} · ${escape(ex.region)}</span><i class="power lit"></i></div>
+                            <div class="catalog-bezel"><span>${escape(ex.brInfo?.isClone ? '🇧🇷 ' + ex.brInfo.originalName : `${ex.family} · ${ex.region}`)}</span><i class="power lit"></i></div>
                         </a>
-                        <div><span class="card-year">${ex.year}</span><h3>${escape(ex.name)}</h3></div>
+                        <div><span class="card-year">${ex.year}${ex.brInfo?.isClone ? ' · 🇧🇷 Clone' : ''}</span><h3>${escape(ex.name)}</h3></div>
                         <p>${escape(ex.description)}</p>
                     </article>`).join('')}
                 </div>
             </section>`;
-        }).join('') || '<p>No matching 8-bit microcomputers.</p>';
+        }).join('') || `<p>${escape(t('noMatchingSystems', {}, lang))}</p>`;
     }
 
     for (const btn of document.querySelectorAll('[data-era]')) {
@@ -267,34 +337,41 @@ function renderCatalogPage() {
 }
 
 function renderLibraryPage() {
-    document.title = 'Software & Games Library — Infinite 8-Bit';
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    updateSeoMeta({
+        title: `${t('libraryTitle', {}, lang)} — Infinite 8-Bit`,
+        description: t('libraryIntro', { n: software.length, m: catalog.length }, lang),
+        path: '/library',
+    });
     const families = [...new Set(catalog.map(c => c.family))];
     layout(`<section class="catalog">
         <div class="page-top">
-            <h1>Era Software &amp; Games Library</h1>
-            <p>${software.length} historically significant productivity tools, assemblers, operating systems, demoscene showcases, and games curated across all 19 microcomputers.</p>
+            <h1>${escape(t('libraryTitle', {}, lang))}</h1>
+            <p>${escape(t('libraryIntro', { n: software.length, m: catalog.length }, lang))}</p>
         </div>
         <div class="toolbar">
             <div class="tabs" data-fam-tabs>
-                <button type="button" class="button small" aria-pressed="true" data-fam="all">All Systems</button>
+                <button type="button" class="button small" aria-pressed="true" data-fam="all">${escape(t('allSystems', {}, lang))}</button>
                 ${families.map(f => `<button type="button" class="button small" aria-pressed="false" data-fam="${escape(f)}">${escape(f)}</button>`).join('')}
             </div>
-            <label class="search"><span class="sr-only">Search software</span><input type="search" data-sw-search placeholder="Search software &amp; games…"></label>
+            <label class="search"><span class="sr-only">${escape(t('searchSoftware', {}, lang))}</span><input type="search" data-sw-search placeholder="${escape(t('searchSoftware', {}, lang))}"></label>
         </div>
         <div class="software-grid" data-sw-grid style="margin-top:20px"></div>
-    </section>`, 'Software');
+    </section>`, 'Software', lang);
 
     let fam = 'all';
-    const byId = new Map(catalog.map(c => [c.id, c]));
+    const byId = new Map(catalog.map(c => [c.id, localizeExhibit(c, lang)]));
     const grid = document.querySelector('[data-sw-grid]');
     const input = document.querySelector('[data-sw-search]');
+    const catLabels = t('shelfLabels', {}, lang).categories || {};
 
     function render() {
         const q = input.value.trim().toLowerCase();
         const rows = software.filter(item => {
             const exs = item.exhibits.map(id => byId.get(id)).filter(Boolean);
             if (fam !== 'all' && !exs.some(e => e.family === fam)) return false;
-            if (q && !`${item.name} ${item.note} ${exs.map(e => e.name).join(' ')}`.toLowerCase().includes(q)) return false;
+            if (q && !`${item.name} ${item.note} ${exs.map(e => `${e.name} ${e.originalName}`).join(' ')}`.toLowerCase().includes(q)) return false;
             return true;
         });
         grid.innerHTML = rows.map(item => {
@@ -302,14 +379,14 @@ function renderLibraryPage() {
             const cat = normalizeSoftwareCategory(item);
             return `<article class="software-card ${cat === 'Game' ? 'is-game' : item.kind === 'Cassette' ? 'on-cd' : ''}">
                 <div>
-                    <div class="media-card-head"><h3>${escape(item.name)}</h3><span class="badge">${item.year} · ${escape(cat)}</span></div>
+                    <div class="media-card-head"><h3>${escape(item.name)}</h3><span class="badge">${item.year} · ${escape(catLabels[cat] || cat)}</span></div>
                     <p>${escape(item.note)}</p>
                 </div>
                 <div class="media-buttons">
-                    ${exs.map(ex => `<a class="button small" href="${exhibitPath(ex)}">Open on ${escape(ex.name)}</a>`).join('')}
+                    ${exs.map(ex => `<a class="button small" href="${exhibitPath(ex)}">${escape(t('openOn', { name: ex.name }, lang))}</a>`).join('')}
                 </div>
             </article>`;
-        }).join('') || '<p>No matching software found.</p>';
+        }).join('') || `<p>${escape(t('noMatchingSoftware', {}, lang))}</p>`;
     }
 
     document.querySelector('[data-fam-tabs]').addEventListener('click', ev => {
@@ -324,17 +401,23 @@ function renderLibraryPage() {
 }
 
 function renderAboutPage() {
-    document.title = 'About — Infinite 8-Bit';
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    updateSeoMeta({
+        title: `${t('navAbout', {}, lang)} — Infinite 8-Bit`,
+        description: t('aboutIntro', {}, lang),
+        path: '/about',
+    });
     layout(`<section class="page-top">
-        <h1>About Infinite 8-Bit</h1>
-        <p>Infinite 8-Bit preserves the golden age of 8-bit microcomputers (1977–1992) in an interactive WebGL &amp; WebAssembly museum inspired by Infinite Mac and Infinite PC.</p>
+        <h1>${escape(t('aboutTitle', {}, lang))}</h1>
+        <p>${escape(t('aboutIntro', {}, lang))}</p>
     </section>
     <div class="panel">
-        <h2>Architecture &amp; Emulators</h2>
-        <p>Commodore (PET, VIC-20, C64, Plus/4, C128), Sinclair (ZX81, ZX Spectrum 48K/128K/+3), Amstrad CPC (464/6128), and Atari 800XL run on our standalone minimal Libretro-WASM host (zero RetroArch overhead). BBC Micro Model B &amp; Master 128 use <strong>jsbeeb</strong>, MSX1 &amp; MSX2 use <strong>WebMSX</strong>, Apple IIe uses <strong>Apple2TS</strong>, Dragon 32 uses <strong>XRoar WASM</strong>, Oric Atmos uses <strong>Oricutron WASM</strong>, and TRS-80 Model III uses <strong>trs-80-emulator</strong>.</p>
-        <h3>Linux XDG Storage &amp; Self-Hosting</h3>
-        <p>The Git repository contains no copyrighted ROMs or commercial software. Provision local data into <code>~/.local/share/infinite-8bit/</code> (symlinkable to a local NAS) using <code>scripts/init-local.sh</code>, <code>emulators/build-cores.sh</code>, and <code>scripts/media.py</code>, then run via <code>docker compose up -d --build</code> or publish a reviewed release to S3 + Netlify.</p>
-    </div>`, 'About');
+        <h2>${escape(t('aboutArchTitle', {}, lang))}</h2>
+        <p>${escape(t('aboutArchBody', {}, lang))}</p>
+        <h3>${escape(t('aboutXdgTitle', {}, lang))}</h3>
+        <p>${escape(t('aboutXdgBody', {}, lang))}</p>
+    </div>`, 'About', lang);
 }
 
 // Route resolution (supports both direct loads and seamless SPA transitions)

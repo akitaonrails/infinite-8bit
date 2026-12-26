@@ -44,6 +44,11 @@ const MACHINE_TIPS = {
         load: 'Tape games: type CLOAD or CLOADM:EXEC. Floppies: type DIR. Cartridges auto-boot.',
         extra: 'Supports analog & digital gamepads in Port 1 or 2.',
     },
+    coco2: {
+        mount: 'Open Software Library for instant-boot Program Pak cartridges, RS-DOS floppies, or .cas cassettes.',
+        load: 'Program Paks auto-boot immediately! Floppies: type DIR. Tapes: CLOAD or CLOADM:EXEC.',
+        extra: 'Full Motorola 6809E 64 KB with Extended Color BASIC, RS-DOS 1.1, and analog gamepad support.',
+    },
     apple2e: {
         mount: 'Click Mount & Boot in Software Library or drop a .dsk / .woz / .po floppy onto the CRT.',
         load: 'Floppies boot automatically on reset (or type PR#6). Type CATALOG to list files on DOS 3.3 / ProDOS.',

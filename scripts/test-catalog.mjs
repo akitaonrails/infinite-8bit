@@ -6,8 +6,8 @@ import catalog from '../src/catalog.json' with { type: 'json' };
 import { periods } from '../src/periods.js';
 import { normalizeSoftwareCategory, software, softwareFor } from '../src/software.js';
 
-test('Catalog has 19 unique exhibits spanning all 4 chronological eras', () => {
-    assert.equal(catalog.length, 19);
+test('Catalog has 20 unique exhibits spanning all 4 chronological eras', () => {
+    assert.equal(catalog.length, 20);
     const ids = new Set(catalog.map(e => e.id));
     assert.equal(ids.size, catalog.length);
     for (const era of periods) {

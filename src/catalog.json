@@ -35,7 +35,7 @@
     "name": "Tandy TRS-80 Model III",
     "family": "Tandy",
     "region": "North America",
-    "machine": "Zilog Z80 · 48 KB · Monochrome CRT",
+    "machine": "Zilog Z80 · 48 KB (128 KB Model 4 / CP/M) · Monochrome CRT",
     "phosphor": "bw",
     "aspect": [4, 3],
     "driver": "trs80",
@@ -264,6 +264,36 @@
       { "title": "How the Apple ][ Works!", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=VStscvYLYLs" },
       { "title": "The Apple IIe on a Card", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=tvZ43JqrvXA" },
       { "title": "How Oldschool Graphics Work, Part 2 — Apple and Atari", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=_rsycfDliZU" },
+      { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
+    ]
+  },
+  {
+    "id": "coco2",
+    "year": 1983,
+    "name": "Tandy TRS-80 Color Computer 2",
+    "family": "Tandy",
+    "region": "North America / Brazil",
+    "machine": "Motorola 6809E · 64 KB · Extended Color BASIC · RS-DOS",
+    "phosphor": "color",
+    "aspect": [4, 3],
+    "driver": "xroar",
+    "core": "xroar",
+    "defaultModel": "cocous",
+    "mediaSlots": [
+      { "id": "cart0", "label": "Program Pak (Cartridge)", "kind": "cartridge", "formats": ["rom", "ccc", "pak"] },
+      { "id": "disk0", "label": "RS-DOS Drive 0", "kind": "floppy", "formats": ["dsk", "vdk", "jvc", "dmk"] },
+      { "id": "tape0", "label": "Cassette", "kind": "cassette", "formats": ["cas", "wav"] }
+    ],
+    "keyboard": "coco2",
+    "joystick": { "type": "analog", "ports": 2, "defaultPort": 1 },
+    "quickCommands": [
+      { "label": "DIR", "text": "DIR\n" },
+      { "label": "CLOAD", "text": "CLOAD\n" },
+      { "label": "CLOADM:EXEC", "text": "CLOADM:EXEC\n" }
+    ],
+    "description": "Tandy's beloved Motorola 6809E home computer with instant-boot Program Pak cartridges, Extended Color BASIC, and iconic games like Dungeons of Daggorath and Downland.",
+    "documentaries": [
+      { "title": "How the Tandy Color Computer Works", "channel": "The 8-Bit Guy", "kind": "video", "url": "https://www.youtube.com/watch?v=r2Tq8jdS6mY" },
       { "title": "How Old School Computers and Games Work", "channel": "The 8-Bit Guy", "kind": "playlist", "url": "https://www.youtube.com/playlist?list=PLfABUWdDse7bfBp4HvkN_RSKdXygMO71Z" }
     ]
   },

@@ -1224,10 +1224,11 @@ function defaultControlsForMachine(exhibit, item) {
                 ],
             };
         case 'dragon32':
+        case 'coco2':
             return {
                 rows: [
-                    [['↑', '↓', '←', '→'], 'Move / Steer (or Z/X + Up/Down)'],
-                    [['Space'], 'Fire / Jump'],
+                    [['↑', '↓', '←', '→'], 'Move / Steer (Analog Joystick or Arrows)'],
+                    [['Space'], 'Fire / Jump / Action'],
                 ],
             };
         case 'oric-atmos':
@@ -1273,7 +1274,7 @@ function defaultGamepadSummary(exhibit, item) {
     if (exhibit.id === 'zx-spectrum-48' || exhibit.id === 'zx-spectrum-128') {
         return `USB / Bluetooth gamepads supported (${mode} mode — switch Kempston/Sinclair/QAOP on the bezel).`;
     }
-    if (exhibit.id === 'apple2e' || exhibit.id === 'bbc-b' || exhibit.id === 'bbc-master' || exhibit.id === 'dragon32') {
+    if (exhibit.id === 'apple2e' || exhibit.id === 'bbc-b' || exhibit.id === 'bbc-master' || exhibit.id === 'dragon32' || exhibit.id === 'coco2') {
         return 'USB / Bluetooth gamepads work automatically as an analog joystick (Stick/D-Pad + Buttons).';
     }
     return 'USB / Bluetooth gamepads are supported — plug in and press any button (A / Cross / Start) to wake it.';

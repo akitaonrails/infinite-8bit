@@ -9,14 +9,14 @@ import { updateWindowView } from './room.js';
 // UNDER the 3D monitor bezel with zero pointer-event interference.
 const BEZEL_OVERLAP_PX = 4;
 
-export async function attachBackdrop(root, exhibit) {
+export async function attachBackdrop(root, exhibit, { lang = 'en' } = {}) {
     const page = root.closest('.exhibit-page');
     const screen = root.querySelector('.guest-screen');
     if (!screen) return;
     await loadFonts();
     const renderer = createRenderer({ alpha: true });
     renderer.setClearColor(0x1c0e09, 1);
-    const furnished = furnish(exhibit);
+    const furnished = furnish(exhibit, lang);
     const { scene, sun, stations: [station] } = createRoom(renderer, [furnished]);
     const { screenMesh, screenSize } = station;
     const camera = new THREE.PerspectiveCamera(DESK_FOV, 1, 0.1, 420);

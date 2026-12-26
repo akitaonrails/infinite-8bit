@@ -60,8 +60,8 @@ function attachRail(root, exhibits) {
 
 const DEFAULT_EXHIBIT = 'c64';
 
-export async function attachTimeline(root, catalog, { start, details, onOpen, fromExhibit = false } = {}) {
-    const exhibits = furnishTimeline(catalog);
+export async function attachTimeline(root, catalog, { start, details, onOpen, fromExhibit = false, lang = 'en' } = {}) {
+    const exhibits = furnishTimeline(catalog, lang);
     const name = root.querySelector('.timeline-name');
     const hint = root.querySelector('.timeline-hint');
     const link = root.querySelector('.timeline-open');
@@ -85,12 +85,14 @@ export async function attachTimeline(root, catalog, { start, details, onOpen, fr
     function describe(index) {
         const exhibit = exhibits[index];
         name.textContent = exhibit.name;
+        const shelfHint = lang === 'pt-BR' ? 'Clique em uma máquina para ver de perto.' : 'Click a machine to take a closer look.';
+        const powerHint = lang === 'pt-BR' ? 'Clique no computador para ligar.' : 'Click the computer to power it on.';
         hint.textContent = desk?.onShelf()
-            ? `${exhibit.machine} · Click a machine to take a closer look.`
-            : `${exhibit.machine} · Click the computer to power it on.`;
+            ? `${exhibit.machine} · ${shelfHint}`
+            : `${exhibit.machine} · ${powerHint}`;
         if (link) {
             link.href = exhibit.href;
-            link.textContent = 'Click the computer to power it on.';
+            link.textContent = powerHint;
         }
         if (card && details) card.innerHTML = details(exhibit);
         root.style.setProperty('--era', rooms[exhibit.era].accent);

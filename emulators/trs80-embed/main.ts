@@ -1,20 +1,32 @@
-import { Config, ModelType, RunningState, Trs80, CassettePlayer } from "trs80-emulator";
+import { CGChip, Config, ModelType, RamSize, RunningState, Trs80, CassettePlayer } from "trs80-emulator";
 import { CanvasScreen, WebKeyboard, WebSoundPlayer } from "trs80-emulator-web";
 import { decodeTrs80File, decodeTrs80CassetteFile } from "trs80-base";
 
+const params = new URLSearchParams(location.search);
+const initialModel = params.get("model") === "4" ? ModelType.MODEL4 : ModelType.MODEL3;
+const initialCg = params.get("cg") === "lowercase" ? CGChip.LOWER_CASE : CGChip.ORIGINAL;
+
+function buildConfig(modelType: ModelType) {
+    return Config.makeDefault()
+        .edit()
+        .withModelType(modelType)
+        .withRamSize(modelType === ModelType.MODEL4 ? RamSize.RAM_128_KB : RamSize.RAM_48_KB)
+        .withCGChip(modelType === ModelType.MODEL4 ? CGChip.LOWER_CASE : initialCg)
+        .build();
+}
+
 const container = document.getElementById("screen")!;
-// Maxed era-correct TRS-80 Model III: 48 KB RAM, Level II BASIC ROM, 4 floppy drives, cassette, sound
-const config = Config.makeDefault(ModelType.MODEL3);
 const screen = new CanvasScreen(640);
 container.appendChild(screen.getNode());
 
 const keyboard = new WebKeyboard();
 const cassette = new CassettePlayer();
 const soundPlayer = new WebSoundPlayer();
-const trs80 = new Trs80(config, screen, keyboard, cassette, soundPlayer);
+const trs80 = new Trs80(buildConfig(initialModel), screen, keyboard, cassette, soundPlayer);
 
 trs80.reset();
 trs80.setRunningState(RunningState.STARTED);
+try { window.parent.postMessage({ type: "infinite8bit:ready", driver: "trs80" }, "*"); } catch {}
 
 let typeQueue: Promise<void> = Promise.resolve();
 function typeText(raw: string): void {
@@ -36,6 +48,12 @@ window.addEventListener("message", ev => {
         const bytes = new Uint8Array(msg.bytes);
         const name = String(msg.filename || "disk.dsk");
         try {
+            if (msg.model === "4" || msg.model === "3") {
+                const targetModel = msg.model === "4" ? ModelType.MODEL4 : ModelType.MODEL3;
+                if (trs80.getConfig().modelType !== targetModel) {
+                    trs80.setConfig(buildConfig(targetModel));
+                }
+            }
             if (name.toLowerCase().endsWith(".cas") || name.toLowerCase().endsWith(".wav")) {
                 const cas = decodeTrs80CassetteFile(bytes);
                 if (cas) {
@@ -52,7 +70,9 @@ window.addEventListener("message", ev => {
                 try { window.parent.postMessage({ type: "infinite8bit:io", kind: "floppy", active: true }, "*"); } catch {}
                 if (decoded.className === "FloppyDisk" || "readSector" in decoded) {
                     trs80.loadFloppyDisk(decoded as any, 0);
-                    trs80.reset();
+                    if (msg.autostart !== false) {
+                        trs80.reset();
+                    }
                 } else {
                     trs80.runTrs80File(decoded);
                 }

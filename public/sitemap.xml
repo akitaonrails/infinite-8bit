@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://infinite8bit.org/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/?lang=pt-BR"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/catalog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/catalog?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/catalog?lang=pt-BR"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/library</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/library?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/library?lang=pt-BR"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/about?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/about?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1977/pet-4032</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1977/pet-4032?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1977/pet-4032?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1980/trs80-m3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1980/trs80-m3?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1980/trs80-m3?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1981/vic20</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1981/vic20?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1981/vic20?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1981/zx81</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1981/zx81?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1981/zx81?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1981/bbc-b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1981/bbc-b?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1981/bbc-b?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1982/c64</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1982/c64?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1982/c64?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1982/zx-spectrum-48</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1982/zx-spectrum-48?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1982/zx-spectrum-48?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1982/dragon32</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1982/dragon32?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1982/dragon32?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1983/apple2e</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1983/apple2e?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1983/apple2e?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1983/coco2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1983/coco2?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1983/coco2?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1983/atari-800xl</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1983/atari-800xl?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1983/atari-800xl?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1983/msx1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1983/msx1?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1983/msx1?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1984/plus4</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1984/plus4?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1984/plus4?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1984/oric-atmos</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1984/oric-atmos?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1984/oric-atmos?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1984/cpc-464</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1984/cpc-464?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1984/cpc-464?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1985/c128</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1985/c128?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1985/c128?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1985/cpc-6128</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1985/cpc-6128?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1985/cpc-6128?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1985/msx2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1985/msx2?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1985/msx2?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1986/bbc-master</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1986/bbc-master?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1986/bbc-master?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infinite8bit.org/1987/zx-spectrum-128</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://infinite8bit.org/1987/zx-spectrum-128?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://infinite8bit.org/1987/zx-spectrum-128?lang=pt-BR"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

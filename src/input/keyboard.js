@@ -198,6 +198,7 @@ const TABLES = {
     atari800xl: asciiTable(ATARI800_OVERRIDES, true),
     oric: asciiTable({}, false),
     dragon32: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit8', shift: true }, ')': { code: 'Digit9', shift: true }, ':': { code: 'BracketLeft', shift: false }, '*': { code: 'BracketLeft', shift: true }, ';': { code: 'Semicolon', shift: false }, '+': { code: 'Semicolon', shift: true }, '-': { code: 'Minus', shift: false }, '=': { code: 'Minus', shift: true } }, true),
+    coco2: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit8', shift: true }, ')': { code: 'Digit9', shift: true }, ':': { code: 'BracketLeft', shift: false }, '*': { code: 'BracketLeft', shift: true }, ';': { code: 'Semicolon', shift: false }, '+': { code: 'Semicolon', shift: true }, '-': { code: 'Minus', shift: false }, '=': { code: 'Minus', shift: true } }, true),
     apple2e: asciiTable({}, false),
     msx: asciiTable({}, false),
     trs80: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit8', shift: true }, ')': { code: 'Digit9', shift: true }, ':': { code: 'Semicolon', shift: false }, '*': { code: 'Semicolon', shift: true }, ';': { code: 'Quote', shift: false }, '+': { code: 'Quote', shift: true } }, true),
@@ -228,6 +229,7 @@ export const SPECIAL_KEY_DEFAULTS = {
     },
     bbc: { Delete: { code: 'Backspace' } },
     dragon32: { Delete: { code: 'Backspace' } },
+    coco2: { Delete: { code: 'Backspace' } },
     oric: { Delete: { code: 'Backspace' } },
     apple2e: { Delete: { code: 'Backspace' } },
     trs80: { Delete: { code: 'Backspace' } },
@@ -276,8 +278,9 @@ const MACHINE_CHARSET_RULES = {
         [/[\[{]/g, '('], [/[\]}]/g, ')'], [/'/g, '"'], [/[_~]/g, '-'], [/[|\\]/g, '/'],
         [/[^A-Z0-9 "\$:?\(\)><=+\-*/;,\.\n]/g, ' '],
     ],
-    // Motorola 6847 VDG on Dragon 32/64 (uppercase ASCII, no { } _ ~ | \)
+    // Motorola 6847 VDG on Dragon 32/64 & TRS-80 CoCo 2 (uppercase ASCII, no { } _ ~ | \)
     dragon32: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    coco2: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
     // TRS-80 Model III & Atari 8-bit ATASCII (uppercase-default BASIC, no { } ~ |)
     trs80: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/']],
     atari800xl: [[/\{/g, '('], [/\}/g, ')'], [/~/g, '-']],
@@ -290,7 +293,7 @@ export function normalizePasteText(keyboardType, rawText) {
     }
     text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     text = text.replace(/[^\x20-\x7E\n]/g, '');
-    if (['pet', 'c64', 'c128', 'plus4', 'zx81', 'dragon32', 'trs80', 'atari800xl'].includes(keyboardType)) {
+    if (['pet', 'c64', 'c128', 'plus4', 'zx81', 'dragon32', 'coco2', 'trs80', 'atari800xl'].includes(keyboardType)) {
         text = text.toUpperCase();
     }
     const rules = MACHINE_CHARSET_RULES[keyboardType];

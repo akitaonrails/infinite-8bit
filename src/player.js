@@ -20,6 +20,12 @@ import { createCustomKeymapStore } from './input/custom-keymap.js';
 import { createGamepadManager } from './input/gamepad.js';
 import { createKeyboardController, normalizePasteText } from './input/keyboard.js';
 import { getKeyboardLayout, renderVisualKeyboard } from './input/keymaps/index.js';
+import {
+    cloneBannerMarkup,
+    getLang,
+    langSwitcherMarkup,
+    t,
+} from './i18n.js';
 import { mediaUrl } from './media-url.js';
 import { attachPersonalMedia, personalMediaDrawerMarkup } from './my-media.js';
 import { renderControlsModalMarkup } from './player/controls-modal.js';
@@ -50,7 +56,14 @@ function saveMonitorPrefs(prefs) {
     catch { /* ignore */ }
 }
 
-export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, fromTransition = false } = {}) {
+export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(), onLeave = null, onLangChange = null, fromTransition = false } = {}) {
+    const tr = (key, vars = {}) => t(key, vars, lang);
+    const detailsLabels = tr('detailsLabels');
+    const shelfLabels = tr('shelfLabels');
+    const controlsLabels = tr('controlsLabels');
+    const hwLabels = tr('hwLabels');
+    const internalsSrc = exhibit.internalsSrc || `/assets/internals/${exhibit.id}.webp`;
+    const cloneBannerHtml = cloneBannerMarkup(exhibit, lang);
     const hasCartridge = (exhibit.mediaSlots || []).some(s => s.kind === 'cartridge');
     const hasFloppy = (exhibit.mediaSlots || []).some(s => s.kind === 'floppy');
     const hasCassette = (exhibit.mediaSlots || []).some(s => s.kind === 'cassette');
@@ -85,15 +98,15 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
     const floppyCount = allTitles.filter(t => mediaKindOf(t) === 'Floppy').length;
     const cassetteCount = allTitles.filter(t => mediaKindOf(t) === 'Cassette').length;
     const libMediaFilters = [
-        ...(cartCount > 0 ? [{ kind: 'Cartridge', label: 'Cartridges', count: cartCount, cls: 'lib-media-cart' }] : []),
-        ...(floppyCount > 0 ? [{ kind: 'Floppy', label: 'Floppies', count: floppyCount, cls: 'lib-media-floppy' }] : []),
-        ...(cassetteCount > 0 ? [{ kind: 'Cassette', label: 'Cassettes', count: cassetteCount, cls: 'lib-media-cassette' }] : []),
+        ...(cartCount > 0 ? [{ kind: 'Cartridge', label: tr('cartridges'), count: cartCount, cls: 'lib-media-cart' }] : []),
+        ...(floppyCount > 0 ? [{ kind: 'Floppy', label: tr('floppies'), count: floppyCount, cls: 'lib-media-floppy' }] : []),
+        ...(cassetteCount > 0 ? [{ kind: 'Cassette', label: tr('cassettes'), count: cassetteCount, cls: 'lib-media-cassette' }] : []),
     ];
     const totalReadyCount = allTitles.filter(t => (stagedBySource.get(t.source)?.length || 0) > 0).length;
     const myMediaTabs = [
-        ...(hasFloppy ? [{ kind: 'floppy', label: 'Floppies' }] : []),
-        ...(hasCassette ? [{ kind: 'cassette', label: 'Cassettes' }] : []),
-        ...(hasCartridge ? [{ kind: 'cartridge', label: 'ROM Cartridges' }] : []),
+        ...(hasFloppy ? [{ kind: 'floppy', label: tr('floppies') }] : []),
+        ...(hasCassette ? [{ kind: 'cassette', label: tr('cassettes') }] : []),
+        ...(hasCartridge ? [{ kind: 'cartridge', label: tr('romCartridges') }] : []),
     ];
     const cartFormatsText = (exhibit.mediaSlots.find(s => s.kind === 'cartridge')?.formats || ['rom']).map(f => '.' + f).join(' ');
     const cartAcceptAttr = (exhibit.mediaSlots.find(s => s.kind === 'cartridge')?.formats || ['rom']).map(f => '.' + f).join(',');
@@ -102,7 +115,10 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
     root.innerHTML = `
     <div class="exhibit-page${fromTransition ? ' from-transition' : ''}">
-        <a class="leave-pc" href="/#${escape(exhibit.id)}">← Timeline</a>
+        <div class="exhibit-top-bar">
+            <a class="leave-pc" href="/#${escape(exhibit.id)}">${escape(tr('backTimeline'))}</a>
+            ${langSwitcherMarkup(lang)}
+        </div>
         <section id="player" class="player-stage">
             <div class="crt" data-phosphor="${escape(defaultPhosphor)}">
                 <div class="bezel">
@@ -112,33 +128,33 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                         <div class="screen-overlay" data-screen-overlay>
                             <h2>${escape(exhibit.name)}</h2>
                             <p>${escape(exhibit.machine)}</p>
-                            <p class="overlay-hint" data-overlay-hint>Press <strong>POWER</strong> on the monitor bezel below to boot — or drop a disk, tape, or cartridge anywhere on the CRT.</p>
+                            <p class="overlay-hint" data-overlay-hint>${tr('overlayHint')}</p>
                         </div>
                     </div>
                 </div>
                 <div class="crt-bottom">
                     <div class="crt-brand">
                         <button type="button" class="power-switch skeuo-btn" data-action="power" aria-pressed="false" data-tip="Power On / Off" title="Power On / Off">
-                            <i class="power"></i><span>POWER</span>
+                            <i class="power"></i><span>${escape(tr('power'))}</span>
                         </button>
                         ${(hasFloppy || hasCassette) ? `
                         <div class="drive-leds" aria-label="Drive activity indicators">
                             ${hasFloppy ? `<span class="drive-led-chip" data-drive-led="floppy" title="Floppy drive activity"><i class="drive-led-dot is-fdd"></i><span>FDD</span></span>` : ''}
                             ${hasCassette ? `<span class="drive-led-chip" data-drive-led="cassette" title="Cassette deck activity"><i class="drive-led-dot is-tape"></i><span>TAPE</span></span>` : ''}
                         </div>` : ''}
-                        <button type="button" class="button small skeuo-btn icon-btn" data-action="reset" disabled data-tip="Reset computer" title="Reset computer" aria-label="Reset computer">
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="reset" disabled data-tip="${escape(tr('reset'))}" title="${escape(tr('reset'))}" aria-label="${escape(tr('reset'))}">
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 1 2 5"/><path d="M3 4v6h6"/></svg>
-                            <span class="btn-label">Reset</span>
+                            <span class="btn-label">${escape(tr('reset'))}</span>
                         </button>
-                        <button type="button" class="button small skeuo-btn icon-btn" data-action="toggle-kb" aria-pressed="false" data-tip="Toggle interactive vintage keyboard map" title="Toggle interactive vintage keyboard map" aria-label="Keyboard Map">
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="toggle-kb" aria-pressed="false" data-tip="${escape(tr('keys'))}" title="${escape(tr('keys'))}" aria-label="${escape(tr('keys'))}">
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8h1m2 0h1m2 0h1m2 0h1M5 11h1m2 0h4m2 0h1"/></svg>
-                            <span class="btn-label">Keys</span>
+                            <span class="btn-label">${escape(tr('keys'))}</span>
                         </button>
-                        <select class="kb-mode-select skeuo-select" data-kb-mode aria-label="Keyboard mapping mode" title="Symbolic maps modern punctuation; Positional maps raw physical keys">
-                            <option value="symbolic">Symbolic</option>
-                            <option value="positional">Positional</option>
+                        <select class="kb-mode-select skeuo-select" data-kb-mode aria-label="Keyboard mapping mode" title="Symbolic / Positional">
+                            <option value="symbolic">${escape(tr('symbolic'))}</option>
+                            <option value="positional">${escape(tr('positional'))}</option>
                         </select>
-                        <button type="button" class="button small skeuo-btn icon-btn" data-action="open-controls" data-tip="Game &amp; Machine Controls Cheatsheet" title="Game Controls Cheatsheet" aria-label="Game Controls Cheatsheet">
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="open-controls" data-tip="${escape(controlsLabels.kicker)}" title="${escape(controlsLabels.kicker)}" aria-label="${escape(controlsLabels.kicker)}">
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="16" height="9" rx="4"/><path d="M6 10.5h3M7.5 9v3"/><circle cx="13.2" cy="9.7" r=".8" fill="currentColor"/><circle cx="15.1" cy="11.2" r=".8" fill="currentColor"/></svg>
                         </button>
                         <button type="button" class="button small skeuo-btn icon-btn" data-action="open-guide" data-tip="Quick Start Guide · Clipboard: Super+C/V or Ctrl+Shift+C/V" title="Quick Start Guide" aria-label="Quick Start Guide">
@@ -147,21 +163,21 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                     </div>
                     <div class="disk-swap-bar" data-disk-swapper hidden role="group" aria-label="Swap floppy disk"></div>
                     <div class="crt-controls">
-                        <div class="joy-bar">${joystickControlsMarkup(exhibit)}</div>
+                        <div class="joy-bar">${joystickControlsMarkup(exhibit, { port: tr('port'), autofire: tr('autofire'), noGamepad: tr('noGamepad') })}</div>
                         <details class="crt-menu">
                             <summary class="button small skeuo-btn icon-btn" data-tip="CRT display, audio, save states &amp; fullscreen" title="Display, Audio, Save States &amp; Fullscreen">
                                 <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="2"/><path d="M7 17h6M10 14v3"/></svg>
-                                <span>CRT ▾</span>
+                                <span>${escape(tr('crtMenu'))}</span>
                             </summary>
                             <div class="crt-menu-pop">
-                                <button type="button" data-monitor="paste">Paste Text / BASIC… <kbd class="menu-kbd">Ctrl+Shift+V</kbd></button>
-                                <button type="button" data-monitor="copy">Copy BASIC / Screen <kbd class="menu-kbd">Ctrl+Shift+C</kbd></button>
-                                <button type="button" data-monitor="controls">Game Controls…</button>
-                                <button type="button" data-monitor="settings">Display &amp; Audio…</button>
-                                <button type="button" data-monitor="save-state">Save State</button>
-                                <button type="button" data-monitor="load-state">Restore State</button>
-                                <button type="button" data-monitor="screenshot">Save Screenshot</button>
-                                <button type="button" data-monitor="fullscreen">Fullscreen</button>
+                                <button type="button" data-monitor="paste">${escape(tr('menuPaste'))} <kbd class="menu-kbd">Ctrl+Shift+V</kbd></button>
+                                <button type="button" data-monitor="copy">${escape(tr('menuCopy'))} <kbd class="menu-kbd">Ctrl+Shift+C</kbd></button>
+                                <button type="button" data-monitor="controls">${escape(tr('menuControls'))}</button>
+                                <button type="button" data-monitor="settings">${escape(tr('menuSettings'))}</button>
+                                <button type="button" data-monitor="save-state">${escape(tr('menuSaveState'))}</button>
+                                <button type="button" data-monitor="load-state">${escape(tr('menuLoadState'))}</button>
+                                <button type="button" data-monitor="screenshot">${escape(tr('menuScreenshot'))}</button>
+                                <button type="button" data-monitor="fullscreen">${escape(tr('menuFullscreen'))}</button>
                             </div>
                         </details>
                     </div>
@@ -169,8 +185,8 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
                 <dialog class="monitor-settings" data-settings-dialog>
                     <form method="dialog" class="settings-form">
-                        <h2>${escape(exhibit.name)} — Display &amp; Audio</h2>
-                        <label>Phosphor
+                        <h2>${escape(tr('settingsTitle', { name: exhibit.name }))}</h2>
+                        <label>${escape(tr('phosphor'))}
                             <select name="phosphor">
                                 <option value="auto">Auto (${escape(defaultPhosphor)})</option>
                                 <option value="color">Color CRT</option>
@@ -179,87 +195,87 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                                 <option value="bw">Black &amp; White</option>
                             </select>
                         </label>
-                        <label>Scaling
+                        <label>${escape(tr('scaling'))}
                             <select name="scaling">
                                 <option value="sharp">Sharp pixels (Nearest)</option>
                                 <option value="smooth">CRT smooth (Linear)</option>
                             </select>
                         </label>
-                        <label class="inline-check"><input type="checkbox" name="curvature" ${prefs.curvature !== false ? 'checked' : ''}> CRT screen curvature</label>
-                        <label class="inline-check"><input type="checkbox" name="scanlines" ${prefs.scanlines !== false ? 'checked' : ''}> Scanlines &amp; shadow mask</label>
-                        <label class="inline-check"><input type="checkbox" name="muted" ${prefs.muted ? 'checked' : ''}> Mute computer audio</label>
-                        <label class="inline-check"><input type="checkbox" name="driveAudio" ${prefs.driveAudio !== false ? 'checked' : ''}> Drive, cassette &amp; cartridge mechanical sounds</label>
+                        <label class="inline-check"><input type="checkbox" name="curvature" ${prefs.curvature !== false ? 'checked' : ''}> ${escape(tr('curvature'))}</label>
+                        <label class="inline-check"><input type="checkbox" name="scanlines" ${prefs.scanlines !== false ? 'checked' : ''}> ${escape(tr('scanlines'))}</label>
+                        <label class="inline-check"><input type="checkbox" name="muted" ${prefs.muted ? 'checked' : ''}> ${escape(tr('muteAudio'))}</label>
+                        <label class="inline-check"><input type="checkbox" name="driveAudio" ${prefs.driveAudio !== false ? 'checked' : ''}> ${escape(tr('driveAudio'))}</label>
                         <div class="media-buttons">
-                            <button type="button" class="button small" data-monitor="clear-states">Clear saved states</button>
-                            <button type="submit" class="button small primary">Close</button>
+                            <button type="button" class="button small" data-monitor="clear-states">${escape(tr('clearStates'))}</button>
+                            <button type="submit" class="button small primary">${escape(tr('close'))}</button>
                         </div>
                     </form>
                 </dialog>
 
                 <dialog class="monitor-settings paste-dialog" data-paste-dialog>
                     <form class="settings-form" data-paste-form>
-                        <h2>Paste Text / BASIC into ${escape(exhibit.name)}</h2>
-                        <p>Types your text directly into the emulator using ${escape(exhibit.keyboard.toUpperCase())} key translation. Works great for pasting BASIC listings from your host clipboard.</p>
+                        <h2>${escape(tr('pasteTitle', { name: exhibit.name }))}</h2>
+                        <p>${escape(tr('pasteDesc', { kb: exhibit.keyboard.toUpperCase() }))}</p>
                         <textarea name="text" rows="8" placeholder="10 PRINT &quot;HELLO INFINITE 8-BIT!&quot;&#10;20 GOTO 10&#10;RUN"></textarea>
                         <div class="paste-row">
-                            <label>Typing speed
+                            <label>${escape(tr('typingSpeed'))}
                                 <select name="speed">
                                     <option value="55">Safe (Slow 8-bit BASIC)</option>
                                     <option value="35" selected>Normal</option>
                                     <option value="20">Fast</option>
                                 </select>
                             </label>
-                            <button type="button" class="button small" data-paste-clipboard>Read Host Clipboard</button>
+                            <button type="button" class="button small" data-paste-clipboard>${escape(tr('readClipboard'))}</button>
                         </div>
                         <p class="paste-progress" data-paste-progress aria-live="polite"></p>
                         <div class="media-buttons">
-                            <button type="submit" class="button small primary" data-paste-go>Type into Machine</button>
-                            <button type="button" class="button small" data-paste-cancel>Cancel / Close</button>
+                            <button type="submit" class="button small primary" data-paste-go>${escape(tr('typeIntoMachine'))}</button>
+                            <button type="button" class="button small" data-paste-cancel>${escape(tr('cancelClose'))}</button>
                         </div>
                     </form>
                 </dialog>
                 <dialog class="monitor-settings internals-lightbox" data-internals-dialog>
                     <div class="lightbox-head">
-                        <h2>${escape(exhibit.name)} — Inside the Hardware</h2>
-                        <button type="button" class="button small primary" data-internals-close>Close</button>
+                        <h2>${escape(tr('insideHardware', { name: exhibit.name }))}</h2>
+                        <button type="button" class="button small primary" data-internals-close>${escape(tr('close'))}</button>
                     </div>
-                    <img src="/assets/internals/${escape(exhibit.id)}.webp" alt="Full-resolution exploded motherboard view of ${escape(exhibit.name)}">
+                    <img src="${escape(internalsSrc)}" alt="Full-resolution exploded motherboard view of ${escape(exhibit.name)}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/assets/internals/${escape(exhibit.id)}.webp'}">
                     <p class="lightbox-caption">${escape(exhibit.machine)} — ${escape(exhibit.description)}</p>
                 </dialog>
-                <dialog class="monitor-settings controls-dialog" data-controls-dialog aria-label="Controls Cheatsheet">
+                <dialog class="monitor-settings controls-dialog" data-controls-dialog aria-label="${escape(controlsLabels.kicker)}">
                     <div class="cs-shell" data-controls-body></div>
                 </dialog>
                 ${quickGuideDialogMarkup(exhibit)}
             </div>
-            <p class="player-status" role="status" aria-live="polite">Ready. Click Power On to boot ${escape(exhibit.name)}.</p>
+            <p class="player-status" role="status" aria-live="polite">${escape(tr('readyStatus', { name: exhibit.name }))}</p>
             <div class="visual-keyboard-panel" data-vk-panel hidden></div>
         </section>
 
         <div class="drawer-dock" role="region" aria-label="Machine drawers">
             <details class="drawer" id="drawer-details">
-                <summary>Machine Details</summary>
-                <div class="drawer-tray">${machineDetailsMarkup(exhibit)}</div>
+                <summary>${escape(tr('drawerDetails'))}</summary>
+                <div class="drawer-tray">${machineDetailsMarkup(exhibit, { internalsSrc, cloneBannerHtml, labels: detailsLabels, portWord: detailsLabels.portWord, keyboardPresets: detailsLabels.keyboardPresets })}</div>
             </details>
 
             <details class="drawer" id="drawer-drives">
-                <summary>Drives &amp; Commands</summary>
+                <summary>${escape(tr('drawerDrives'))}</summary>
                 <div class="drawer-tray">
                     <div class="slot-grid">
                         ${(exhibit.mediaSlots || []).map(slot => `
                             <div class="slot-card" data-slot="${escape(slot.id)}">
                                 <strong>${escape(slot.label)}</strong>
                                 <span class="slot-formats">${slot.formats.map(f => '.' + f).join(' ')}</span>
-                                <p class="slot-mounted" data-slot-name="${escape(slot.id)}">Empty</p>
+                                <p class="slot-mounted" data-slot-name="${escape(slot.id)}">${escape(tr('empty'))}</p>
                                 <div class="media-buttons">
-                                    <label class="button small">Load local file…<input type="file" hidden data-slot-file="${escape(slot.id)}" accept="${slot.formats.map(f => '.' + f).join(',')}"></label>
-                                    <button type="button" class="button small" data-slot-eject="${escape(slot.id)}" disabled>Eject</button>
+                                    <label class="button small">${escape(tr('loadLocalFile'))}<input type="file" hidden data-slot-file="${escape(slot.id)}" accept="${slot.formats.map(f => '.' + f).join(',')}"></label>
+                                    <button type="button" class="button small" data-slot-eject="${escape(slot.id)}" disabled>${escape(tr('eject'))}</button>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
                     ${exhibit.quickCommands?.length ? `
                         <div class="quick-cmds">
-                            <strong>Quick Commands:</strong>
+                            <strong>${escape(tr('quickCommands'))}</strong>
                             ${exhibit.quickCommands.map((cmd, idx) => `<button type="button" class="button small" data-quick-cmd="${idx}">${escape(cmd.label)}</button>`).join('')}
                         </div>
                     ` : ''}
@@ -268,23 +284,23 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
             ${allTitles.length ? `
             <details class="drawer" id="drawer-software">
-                <summary>Software Library (${totalReadyCount} ready)</summary>
+                <summary>${escape(tr('drawerSoftware', { n: totalReadyCount }))}</summary>
                 <div class="drawer-tray">
                     <div class="toolbar shelf-toolbar">
                         ${libMediaFilters.length > 1 ? `
                         <div class="lib-media-tabs" role="group" aria-label="Filter by media format" data-lib-media-tabs>
-                            <button type="button" class="lib-media-pill" aria-pressed="true" data-media="all">All Media <span class="mm-count">${allTitles.length}</span></button>
-                            ${libMediaFilters.map(f => `<button type="button" class="lib-media-pill ${f.cls}" aria-pressed="false" data-media="${f.kind}">${f.label} <span class="mm-count">${f.count}</span></button>`).join('')}
+                            <button type="button" class="lib-media-pill" aria-pressed="true" data-media="all">${escape(tr('allMedia'))} <span class="mm-count">${allTitles.length}</span></button>
+                            ${libMediaFilters.map(f => `<button type="button" class="lib-media-pill ${f.cls}" aria-pressed="false" data-media="${f.kind}">${escape(f.label)} <span class="mm-count">${f.count}</span></button>`).join('')}
                         </div>` : ''}
                         <div class="tabs" data-lib-tabs>
-                            <button type="button" class="button small" aria-pressed="true" data-cat="all">All</button>
-                            <button type="button" class="button small" aria-pressed="false" data-cat="Game">Games</button>
-                            <button type="button" class="button small" aria-pressed="false" data-cat="Productivity">Productivity</button>
-                            <button type="button" class="button small" aria-pressed="false" data-cat="Programming">Programming</button>
-                            <button type="button" class="button small" aria-pressed="false" data-cat="Creativity">Creativity</button>
-                            <button type="button" class="button small" aria-pressed="false" data-cat="Demo">Demos</button>
+                            <button type="button" class="button small" aria-pressed="true" data-cat="all">${escape(tr('allCats'))}</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Game">${escape(tr('catGame'))}</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Productivity">${escape(tr('catProductivity'))}</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Programming">${escape(tr('catProgramming'))}</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Creativity">${escape(tr('catCreativity'))}</button>
+                            <button type="button" class="button small" aria-pressed="false" data-cat="Demo">${escape(tr('catDemo'))}</button>
                         </div>
-                        <input type="search" data-lib-search placeholder="Search ${escape(exhibit.name)} software…">
+                        <input type="search" data-lib-search placeholder="${escape(tr('searchMachineSoftware', { name: exhibit.name }))}">
                     </div>
                     <div class="shelf-carousel" data-lib-carousel>
                         <button type="button" class="shelf-nav prev" data-carousel-prev aria-label="Scroll software left">‹</button>
@@ -296,12 +312,12 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
             ${myMediaTabs.length ? `
             <details class="drawer" id="drawer-my-media">
-                <summary data-my-media-summary>My Media</summary>
+                <summary data-my-media-summary>${escape(tr('drawerMyMedia'))}</summary>
                 <div class="drawer-tray">
                     <div class="my-media-head">
                         <div>
-                            <h3>My Media</h3>
-                            <p>Personal disks, tapes &amp; ROM cartridges saved locally in your browser.</p>
+                            <h3>${escape(tr('drawerMyMedia'))}</h3>
+                            <p>${escape(tr('myMediaDesc'))}</p>
                         </div>
                         ${myMediaTabs.length > 1 ? `
                         <div class="my-media-tabs" role="tablist" aria-label="Personal media types" data-mm-tabs>
@@ -314,16 +330,16 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                         <div class="media-banner is-cart">
                             <img src="/assets/media/${exhibit.family === 'MSX' ? 'cartridge-msx' : 'cartridge-cbm'}.webp" alt="ROM Cartridge" class="media-banner-art">
                             <div>
-                                <h3>Personal ROM Cartridges</h3>
-                                <p>Upload your own ${escape(cartFormatsText)} cartridge dumps for instant plug &amp; boot.</p>
+                                <h3>${escape(tr('personalCartsTitle'))}</h3>
+                                <p>${escape(tr('personalCartsDesc', { fmt: cartFormatsText }))}</p>
                             </div>
                         </div>
                         <form class="floppy-create cart-upload" data-cart-upload>
-                            <label>Add ROM cartridge (${escape(cartFormatsText)})
+                            <label>${escape(tr('addRomCart', { fmt: cartFormatsText }))}
                                 <input type="file" name="file" accept="${escape(cartAcceptAttr)}">
                             </label>
                             <div class="media-buttons">
-                                <button type="submit" class="button small primary">Save &amp; Insert Cartridge</button>
+                                <button type="submit" class="button small primary">${escape(tr('saveInsertCart'))}</button>
                             </div>
                         </form>
                         <div class="cart-grid personal-cart-grid" data-personal-carts></div>` : personalMediaDrawerMarkup(exhibit, tab.kind)}
@@ -332,16 +348,16 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
             </details>` : ''}
             ${hwSlots.length ? `
             <details class="drawer" id="drawer-hardware">
-                <summary data-hw-summary>Expansion Cards</summary>
+                <summary data-hw-summary>${escape(tr('drawerExpansion'))}</summary>
                 <div class="drawer-tray">
                     <div class="hw-head">
                         <div>
-                            <h3>${escape(exhibit.name)} — Expansion Slots &amp; Jumpers</h3>
-                            <p>Safe defaults keep maximum software compatibility. Click any toggle card to install or remove it, then reboot to apply.</p>
+                            <h3>${escape(tr('expansionHeadTitle', { name: exhibit.name }))}</h3>
+                            <p>${escape(tr('expansionHeadDesc'))}</p>
                         </div>
                         <div class="media-buttons">
-                            <button type="button" class="button small primary" data-hw-apply hidden>Apply &amp; Reboot</button>
-                            <button type="button" class="button small" data-hw-reset>Safe Defaults</button>
+                            <button type="button" class="button small primary" data-hw-apply hidden>${escape(tr('applyReboot'))}</button>
+                            <button type="button" class="button small" data-hw-reset>${escape(tr('safeDefaults'))}</button>
                         </div>
                     </div>
                     <div class="shelf-carousel" data-hw-carousel>
@@ -376,7 +392,15 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
     internalsDialog?.addEventListener('click', ev => { if (ev.target === internalsDialog) internalsDialog.close(); });
 
     // Attach 3D room backdrop behind the CRT (await first frame so SPA transitions crossfade seamlessly)
-    const backdropHandle = await attachBackdrop(root.querySelector('#player'), exhibit).catch(() => null);
+    const backdropHandle = await attachBackdrop(root.querySelector('#player'), exhibit, { lang }).catch(() => null);
+
+    for (const btn of root.querySelectorAll('[data-set-lang]')) {
+        btn.addEventListener('click', () => {
+            const next = btn.dataset.setLang;
+            if (!next || next === lang) return;
+            onLangChange?.(next);
+        });
+    }
 
     root.querySelector('.leave-pc')?.addEventListener('click', ev => {
         if (!onLeave || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
@@ -544,7 +568,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
             const badge = root.querySelector('[data-joy-status]');
             if (badge) {
                 const count = st.connected.length;
-                badge.textContent = count ? `🎮 Pad ${count}` : 'No gamepad';
+                badge.textContent = count ? tr('padConnected', { n: count }) : tr('noGamepad');
                 badge.classList.toggle('is-connected', count > 0);
                 badge.classList.toggle('is-active', Boolean(st.active));
                 badge.title = count
@@ -552,7 +576,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                     : "No gamepad detected — turn on your controller and press any button (A/Cross/Start) to wake Chromium's Gamepad API.";
             }
             const swapBtn = root.querySelector('[data-joy-swap]');
-            if (swapBtn) swapBtn.textContent = `Port ${st.port}`;
+            if (swapBtn) swapBtn.textContent = `${tr('port')} ${st.port}`;
         },
     });
     // Start watching for gamepads immediately (even before Power On) so the badge updates live
@@ -633,7 +657,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         const badge = kind ? root.querySelector(`[data-mm-count="${kind}"]`) : null;
         if (badge) badge.textContent = String(count);
         const total = personalCounts.floppy + personalCounts.cassette + personalCounts.cartridge;
-        if (myMediaSummary) myMediaSummary.textContent = total > 0 ? `My Media (${total})` : 'My Media';
+        if (myMediaSummary) myMediaSummary.textContent = total > 0 ? `${tr('drawerMyMedia')} (${total})` : tr('drawerMyMedia');
     }
 
     root.querySelector('[data-mm-tabs]')?.addEventListener('click', ev => {
@@ -765,6 +789,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
             boxartSet,
             boxartVer,
             padCount,
+            labels: controlsLabels,
         });
         if (controlsDialog.open) controlsDialog.close();
         controlsDialog.showModal();
@@ -1190,6 +1215,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
             autostart: true,
             disableCoreAutorun: hasBootCmd,
             mediaUrl: resolvedUrl,
+            model: item.hardware?.model,
         });
         mountedItemsBySlot.set(slot.id, { itemId: item.id, fileIdx });
         currentLoadedItem = item;
@@ -1222,9 +1248,9 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
     function renderHardwareSlots() {
         if (!hwGrid || !hwSlots.length) return;
-        if (hwSummary) hwSummary.textContent = hardwareSummaryLabel(exhibit.id, hwConfig);
+        if (hwSummary) hwSummary.textContent = hardwareSummaryLabel(exhibit.id, hwConfig, tr('drawerExpansion'));
         if (hwApplyBtn) hwApplyBtn.hidden = !(powered && hwDirty);
-        hwGrid.innerHTML = renderHardwareCardsMarkup(hwSlots, hwConfig);
+        hwGrid.innerHTML = renderHardwareCardsMarkup(hwSlots, hwConfig, hwLabels);
         hwCarousel.refresh();
     }
 
@@ -1362,7 +1388,8 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
             boxartVer,
             mounted: findMountedSlotForItem(item.id),
             powered,
-        })).join('') || '<p class="floppy-empty">No matching titles for this filter.</p>';
+            labels: shelfLabels,
+        })).join('') || `<p class="floppy-empty">${escape(tr('noMatchingFilter'))}</p>`;
         if (resetScroll) libGrid.scrollTo({ left: 0, behavior: 'smooth' });
         libCarousel.refresh();
     }
