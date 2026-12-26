@@ -5,6 +5,13 @@
 import { createCrtRenderer } from './crt-shader.js';
 import { createDriveAudio } from './drive-audio.js';
 import { createEmulatorDriver } from './emulators/driver.js';
+import {
+    countActiveOptionalCards,
+    getHardwareSlots,
+    loadHardwareConfig,
+    resetHardwareConfig,
+    saveHardwareConfig,
+} from './hardware-slots.js';
 import { createCustomKeymapStore } from './input/custom-keymap.js';
 import { createGamepadManager } from './input/gamepad.js';
 import { createKeyboardController, normalizePasteText } from './input/keyboard.js';
@@ -46,7 +53,7 @@ function joystickControlsMarkup(exhibit) {
             `<option value="${m}">${m}</option>`).join('')}</select>`);
     }
     parts.push(`<label class="inline-check"><input type="checkbox" data-joy-autofire> Autofire</label>`);
-    parts.push(`<span class="joy-badge" data-joy-status>No gamepad</span>`);
+    parts.push(`<span class="joy-badge" data-joy-status title="Turn on your gamepad and press any button (A/Cross/Start) to wake Chromium's Gamepad API">No gamepad</span>`);
     return parts.join('');
 }
 
@@ -103,6 +110,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     const hasCartridge = (exhibit.mediaSlots || []).some(s => s.kind === 'cartridge');
     const hasFloppy = (exhibit.mediaSlots || []).some(s => s.kind === 'floppy');
     const hasCassette = (exhibit.mediaSlots || []).some(s => s.kind === 'cassette');
+    const hwSlots = getHardwareSlots(exhibit.id);
+    let hwConfig = loadHardwareConfig(exhibit.id);
+    let hwDirty = false;
     const allTitles = softwareFor(exhibit);
     const stagedMedia = mediaIndex?.library || [];
     const stagedBySource = new Map();
@@ -330,6 +340,23 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
 
             ${hasFloppy ? `<details class="drawer" id="drawer-floppies"><summary>My Floppies</summary><div class="drawer-tray">${personalMediaDrawerMarkup(exhibit, 'floppy')}</div></details>` : ''}
             ${hasCassette ? `<details class="drawer" id="drawer-cassettes"><summary>My Cassettes</summary><div class="drawer-tray">${personalMediaDrawerMarkup(exhibit, 'cassette')}</div></details>` : ''}
+            ${hwSlots.length ? `
+            <details class="drawer" id="drawer-hardware">
+                <summary data-hw-summary>Expansion Cards</summary>
+                <div class="drawer-tray">
+                    <div class="hw-head">
+                        <div>
+                            <h3>${escape(exhibit.name)} — Expansion Slots &amp; Jumpers</h3>
+                            <p>Defaults prioritize maximum software compatibility. Toggle optional RAM expansions, sound cards, or co-processors below.</p>
+                        </div>
+                        <div class="media-buttons">
+                            <button type="button" class="button small primary" data-hw-apply hidden>Apply &amp; Reboot</button>
+                            <button type="button" class="button small" data-hw-reset>Safe Defaults</button>
+                        </div>
+                    </div>
+                    <div class="hw-grid" data-hw-grid></div>
+                </div>
+            </details>` : ''}
         </div>
     </div>`;
 
@@ -444,11 +471,21 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         onKey(code, down) { driver?.sendKey(code, down, { gamepad: true }); },
         onStatus(st) {
             const badge = root.querySelector('[data-joy-status]');
-            if (badge) badge.textContent = st.connected.length ? `Pad ${st.connected.length} connected` : 'No gamepad';
+            if (badge) {
+                const count = st.connected.length;
+                badge.textContent = count ? `🎮 Pad ${count}` : 'No gamepad';
+                badge.classList.toggle('is-connected', count > 0);
+                badge.classList.toggle('is-active', Boolean(st.active));
+                badge.title = count
+                    ? st.connected.map(p => p.id).join(' · ')
+                    : "No gamepad detected — turn on your controller and press any button (A/Cross/Start) to wake Chromium's Gamepad API.";
+            }
             const swapBtn = root.querySelector('[data-joy-swap]');
             if (swapBtn) swapBtn.textContent = `Port ${st.port}`;
         },
     });
+    // Start watching for gamepads immediately (even before Power On) so the badge updates live
+    gamepads.watch();
 
     const resizeObserver = new ResizeObserver(() => {
         const rect = screenBox.getBoundingClientRect();
@@ -473,7 +510,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId) || exhibit.mediaSlots?.[0];
         if (!powered && opts.autostart && exhibit.driver === 'libretro') {
             playMediaInsert(slot);
-            await powerOn({ slot: slotId, bytes, filename });
+            await powerOn({ slot: slotId, bytes, filename, disableCoreAutorun: Boolean(opts.disableCoreAutorun) });
             if (!powered) return;
             updateSlotLabel(slotId, filename);
             say(`Mounted & booting ${filename} in ${slot?.label || slotId}…`);
@@ -525,6 +562,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             driver = await createEmulatorDriver(exhibit, {
                 container: coreHost,
                 driveAudio: driveAudioOn,
+                hardwareConfig: hwConfig,
                 onFrame(rgba, w, h) { crt.presentRgba(rgba, w, h); },
                 onStatus: say,
                 onDriveActivity(kindOrSlot, active) {
@@ -862,9 +900,87 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const bytes = new Uint8Array(await resp.arrayBuffer());
         const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
         const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
-        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`, { autostart: true });
+        const hasBootCmd = Boolean(item.bootCommand);
+        await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`, {
+            autostart: true,
+            disableCoreAutorun: hasBootCmd,
+        });
         for (const d of drawers) d.open = false;
+        if (hasBootCmd && powered) {
+            say(`Booting ${item.name} (${item.bootCommand.trim()})…`);
+            await new Promise(r => setTimeout(r, 1700));
+            if (powered && driver) {
+                if (driver.typeText) driver.typeText(normalizePasteText(exhibit.keyboard, item.bootCommand));
+                else await keyboard.paster.paste(item.bootCommand, { charDelayMs: 55, lineDelayMs: 220 });
+                screenBox.focus({ preventScroll: true });
+            }
+        }
     }
+
+    // Hardware Expansion Cards drawer
+    const hwGrid = root.querySelector('[data-hw-grid]');
+    const hwSummary = root.querySelector('[data-hw-summary]');
+    const hwApplyBtn = root.querySelector('[data-hw-apply]');
+    const hwResetBtn = root.querySelector('[data-hw-reset]');
+
+    function renderHardwareSlots() {
+        if (!hwGrid || !hwSlots.length) return;
+        const activeCount = countActiveOptionalCards(exhibit.id, hwConfig);
+        if (hwSummary) hwSummary.textContent = activeCount > 0 ? `Expansion Cards (${activeCount})` : 'Expansion Cards';
+        if (hwApplyBtn) hwApplyBtn.hidden = !(powered && hwDirty);
+        hwGrid.innerHTML = hwSlots.map(slot => {
+            const val = hwConfig[slot.id] ?? slot.defaultValue;
+            const isDefault = val === slot.defaultValue;
+            const tag = slot.optional
+                ? (val ? '<span class="badge hw-badge-on">INSTALLED</span>' : '<span class="badge">OPTIONAL · OFF</span>')
+                : (isDefault ? '<span class="badge hw-badge-safe">SAFE DEFAULT</span>' : '<span class="badge hw-badge-on">CUSTOM</span>');
+            const control = slot.kind === 'toggle'
+                ? `<label class="hw-switch"><input type="checkbox" data-hw-slot="${escape(slot.id)}" ${val ? 'checked' : ''}><span>${val ? 'Installed (ON)' : 'Removed (OFF)'}</span></label>`
+                : `<select data-hw-slot="${escape(slot.id)}">${slot.options.map(o => `<option value="${escape(o.value)}" ${o.value === val ? 'selected' : ''}>${escape(o.label)}</option>`).join('')}</select>`;
+            return `<article class="hw-card${val && slot.kind === 'toggle' ? ' is-installed' : ''}">
+                <div class="hw-card-top">
+                    <span class="hw-slot-label">${escape(slot.slot)}</span>
+                    ${tag}
+                </div>
+                <h4>${escape(slot.name)}</h4>
+                <p>${escape(slot.description)}</p>
+                <div class="hw-control">${control}</div>
+            </article>`;
+        }).join('');
+    }
+
+    hwGrid?.addEventListener('change', ev => {
+        const el = ev.target.closest('[data-hw-slot]');
+        if (!el) return;
+        const slot = hwSlots.find(s => s.id === el.dataset.hwSlot);
+        if (!slot) return;
+        hwConfig = { ...hwConfig, [slot.id]: slot.kind === 'toggle' ? el.checked : el.value };
+        saveHardwareConfig(exhibit.id, hwConfig);
+        hwDirty = true;
+        renderHardwareSlots();
+        say(powered
+            ? `Updated ${slot.name}. Click "Apply & Reboot" in Expansion Cards to power-cycle with the new hardware.`
+            : `Updated ${slot.name} — ready for next Power On.`);
+    });
+    hwApplyBtn?.addEventListener('click', async () => {
+        hwDirty = false;
+        for (const d of drawers) d.open = false;
+        if (powered) {
+            await powerOff();
+            await powerOn();
+            say(`Rebooted ${exhibit.name} with updated expansion hardware.`);
+        }
+        renderHardwareSlots();
+    });
+    hwResetBtn?.addEventListener('click', async () => {
+        hwConfig = resetHardwareConfig(exhibit.id);
+        hwDirty = powered;
+        renderHardwareSlots();
+        say(powered
+            ? 'Restored compatibility-safe hardware defaults. Click "Apply & Reboot" to apply.'
+            : 'Restored compatibility-safe hardware defaults.');
+    });
+    renderHardwareSlots();
 
     if (cartGrid) {
         const sortedCarts = [...cartridgeTitles].sort(
@@ -1031,6 +1147,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     window.addEventListener('beforeunload', () => {
         floppyMgr?.saveMounted();
         cassetteMgr?.saveMounted();
+        gamepads.destroy();
         resizeObserver.disconnect();
         crt.destroy();
         foley.destroy();

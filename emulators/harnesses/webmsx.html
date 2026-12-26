@@ -17,11 +17,15 @@
 <script>
   const params = new URLSearchParams(location.search);
   const isMsx2 = params.get('machine') === 'MSX2PE';
+  const ramParam = Number(params.get('ram'));
+  const extList = params.get('extensions') || (isMsx2
+    ? [params.get('fmpac') === '0' ? '' : 'FMPAC,SCCI', params.get('moonsound') === '1' ? 'MOONSOUND' : '', 'DISK'].filter(Boolean).join(',')
+    : 'SCC,DISK');
   window.WMSX = {
     SCREEN_ELEMENT_ID: 'wmsx-screen',
     MACHINE: isMsx2 ? 'MSX2PE' : 'MSX1E',
-    RAMMAPPER_SIZE: isMsx2 ? 4096 : 512,
-    EXTENSIONS: isMsx2 ? 'FMPAC,SCCI,MOONSOUND,DISK' : 'SCC,DISK',
+    RAMMAPPER_SIZE: ramParam > 0 ? ramParam : 512,
+    EXTENSIONS: extList,
     AUTO_START: true,
     SCREEN_CONTROL_BAR: 1,
     SCREEN_FULLSCREEN_MODE: 0,

@@ -220,7 +220,9 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .power { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #8f3524; box-shadow: inset 0 1px 2px rgb(0 0 0 / .7), 0 0 5px rgb(255 90 50 / .45); }
 .power.lit { background: #5dff4a; box-shadow: 0 0 8px #5dff4a, inset 0 1px 1px #d7ffcf; }
 .power-switch[aria-pressed="false"] { border-color: #a68c55; }
-.joy-badge { font: 15px/1 VT323, monospace; padding: 4px 8px; border-radius: 3px; background: linear-gradient(180deg, #dcd0ae 0%, #c6b58b 100%); border: 1px solid #8c7b56; color: #2b2116; box-shadow: inset 0 1px 2px rgb(0 0 0 / .16); }
+.joy-badge { font: 15px/1 VT323, monospace; padding: 4px 8px; border-radius: 3px; background: linear-gradient(180deg, #dcd0ae 0%, #c6b58b 100%); border: 1px solid #8c7b56; color: #2b2116; box-shadow: inset 0 1px 2px rgb(0 0 0 / .16); transition: background .15s ease, box-shadow .15s ease; }
+.joy-badge.is-connected { background: linear-gradient(180deg, #c9f2a0 0%, #9ad964 100%); border-color: #467824; color: #162b08; font-weight: 700; }
+.joy-badge.is-active { background: linear-gradient(180deg, #e5ff9c 0%, #b9f542 100%); box-shadow: 0 0 10px rgb(160 255 80 / .7); }
 .inline-check { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; white-space: nowrap; }
 
 .crt-menu { position: relative; }
@@ -316,6 +318,23 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .slot-formats { display: block; font: 15px/1.2 VT323, monospace; color: var(--muted); }
 .slot-mounted { font-size: .85rem; margin: 6px 0 10px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-cmds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* Hardware Expansion Cards Drawer */
+.hw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.hw-head h3 { margin: 0 0 3px; font-size: 1.05rem; }
+.hw-head p { margin: 0; font-size: .84rem; color: var(--muted); }
+.hw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.hw-card { display: flex; flex-direction: column; gap: 8px; padding: 13px 14px; border-radius: 8px; background: linear-gradient(180deg, #f7f0dc 0%, #ebe1c6 100%); border: 1px solid #c5b48e; border-top: 4px solid #8e7b5a; box-shadow: 0 2px 6px rgb(0 0 0 / .08); }
+.hw-card.is-installed { border-top-color: #2b8a4b; background: linear-gradient(180deg, #f2f8ec 0%, #e4f0d8 100%); }
+.hw-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hw-slot-label { font: 15px/1 VT323, monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.hw-badge-on { background: #2b8a4b; color: #fff; }
+.hw-badge-safe { background: #dce8cf; color: #264a17; }
+.hw-card h4 { margin: 0; font-size: .95rem; }
+.hw-card p { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.4; flex: 1; }
+.hw-control { padding-top: 4px; }
+.hw-switch { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.hw-switch input { width: 18px; height: 18px; accent-color: #2b8a4b; }
 
 /* Illustrated Skeuomorphic Floppies & Cassettes */
 .media-banner { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; margin-bottom: 14px; border-radius: 8px; overflow: hidden; background: #f3ecdc; border: 1px solid #c5b48e; box-shadow: inset 0 1px 0 rgb(255 255 255 / .8); }

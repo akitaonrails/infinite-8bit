@@ -2,6 +2,7 @@
 // Drives our minimal C/Emscripten host compiled with VICE, Fuse, Caprice32, Atari800, or EightyOne.
 import { CODE_TO_RETROK, createAudioSink } from './driver.js';
 import { extractViceText } from './screen-copy.js';
+import { resolveCoreHardwareOptions } from '../hardware-slots.js';
 import {
     JOY_DOWN,
     JOY_FIRE1,
@@ -55,104 +56,115 @@ function driveAudioOptions(exhibit, enabled) {
     }
 }
 
-function defaultCoreOptions(exhibit, driveAudio = true) {
-    // Maxed era-correct hardware configurations & expansion cards per system
+function defaultCoreOptions(exhibit, driveAudio = true, hardwareConfig = null) {
+    // Safe era-correct baseline hardware configurations; optional/compatibility-sensitive
+    // expansion cards are controlled via the Expansion Cards drawer (hardware-slots.js).
     const mediaAudio = driveAudioOptions(exhibit, driveAudio);
+    const hwOpts = resolveCoreHardwareOptions(exhibit.id, hardwareConfig);
+    let base = {};
     switch (exhibit.id) {
         case 'pet-4032':
-            return {
+            base = {
                 vice_pet_model: '3032B',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
-                ...mediaAudio,
             };
+            break;
         case 'vic20':
-            return {
+            base = {
                 vice_vic20_memory_expansions: '35kB',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
-                ...mediaAudio,
             };
+            break;
         case 'c64':
-            return {
+            base = {
                 vice_c64_model: 'C64 PAL',
-                vice_ram_expansion_unit: '512kB',
+                vice_ram_expansion_unit: 'none',
                 vice_joyport: '2',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
                 vice_sid_engine: 'ReSID',
                 vice_sid_model: '6581',
-                ...mediaAudio,
             };
+            break;
         case 'plus4':
-            return {
+            base = {
                 vice_plus4_model: 'PLUS4 PAL',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
-                ...mediaAudio,
             };
+            break;
         case 'c128':
-            return {
+            base = {
                 vice_c128_model: 'C128 DCR PAL',
-                vice_ram_expansion_unit: '512kB',
+                vice_ram_expansion_unit: 'none',
                 vice_joyport: '2',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
                 vice_sid_engine: 'ReSID',
-                ...mediaAudio,
+                vice_sid_model: '6581',
             };
+            break;
         case 'zx-spectrum-48':
-            return {
+            base = {
                 fuse_machine: 'Spectrum 48K',
                 fuse_fast_load: 'enabled',
                 fuse_ay_stereo_separation: 'abc',
-                ...mediaAudio,
             };
+            break;
         case 'zx-spectrum-128':
-            return {
+            base = {
                 fuse_machine: 'Spectrum +3',
                 fuse_fast_load: 'enabled',
                 fuse_ay_stereo_separation: 'abc',
-                fuse_turbosound: 'enabled',
-                ...mediaAudio,
+                fuse_turbosound: 'disabled',
             };
+            break;
         case 'cpc-464':
-            return {
+            base = {
                 cap32_model: '464DDI',
+                cap32_ram: '64',
+                cap32_autorun: 'enabled',
+                cap32_gfx_colors: '24bit',
+                cap32_retrojoy0: 'enabled',
+                cap32_retrojoy1: 'enabled',
+            };
+            break;
+        case 'cpc-6128':
+            base = {
+                cap32_model: '6128',
                 cap32_ram: '128',
                 cap32_autorun: 'enabled',
                 cap32_gfx_colors: '24bit',
-                ...mediaAudio,
+                cap32_retrojoy0: 'enabled',
+                cap32_retrojoy1: 'enabled',
             };
-        case 'cpc-6128':
-            return {
-                cap32_model: '6128',
-                cap32_ram: '576',
-                cap32_autorun: 'enabled',
-                cap32_gfx_colors: '24bit',
-                ...mediaAudio,
-            };
+            break;
         case 'atari-800xl':
-            return {
-                atari800_system: '130XE (128K)',
+            base = {
+                atari800_system: '800XL (64K)',
                 atari800_internalbasic: 'enabled',
+                atari800_ntscpal: 'NTSC',
+                atari800_pokey_stereo: 'disabled',
                 atari800_sioaccel: 'enabled',
-                atari800_pokey_stereo: 'enabled',
-                atari800_mapram: 'enabled',
             };
+            break;
         case 'zx81':
-            return {
+            base = {
                 '81_fast_load': 'enabled',
                 '81_highres': 'auto',
                 '81_sound': 'ZonX',
                 '81_chroma_81': 'disabled',
             };
+            break;
         default:
-            return {};
+            base = {};
     }
+    return { ...base, ...mediaAudio, ...hwOpts };
 }
 
-export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity, driveAudio = true }) {
+export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDriveActivity, driveAudio = true, hardwareConfig = null }) {
     const coreName = exhibit.core;
     const moduleUrl = runtimeUrl(`/runtime/cores/${coreName}.js`);
     const audio = createAudioSink();
@@ -256,11 +268,14 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         await loadSystemRoms(mod.FS);
 
         const setOpt = mod.cwrap('host_set_option', null, ['string', 'string']);
-        for (const [k, v] of Object.entries(defaultCoreOptions(exhibit, driveAudioEnabled))) {
+        for (const [k, v] of Object.entries(defaultCoreOptions(exhibit, driveAudioEnabled, hardwareConfig))) {
             setOpt(k, v);
         }
         for (const [k, v] of pendingOptions.entries()) {
             setOpt(k, v);
+        }
+        if (initialMedia?.disableCoreAutorun && coreName === 'cap32') {
+            setOpt('cap32_autorun', 'disabled');
         }
 
         const initFn = mod.cwrap('host_init', 'number', ['string', 'string']);
@@ -315,13 +330,13 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
                 mod.ccall('host_set_option', null, ['string', 'string'], [k, String(v)]);
             }
         },
-        async mountMedia(slotId, bytes, filename, { autostart = false } = {}) {
+        async mountMedia(slotId, bytes, filename, { autostart = false, disableCoreAutorun = false } = {}) {
             if (!mod) return;
             if (autostart) {
                 // Boot a fresh WASM instance with the media so VICE/libretro cores reliably
                 // execute cartridge, PRG, disk, and tape autostart (reusing a running VICE
                 // instance ignores subsequent retro_load_game calls).
-                await bootInstance({ slot: slotId, bytes, filename });
+                await bootInstance({ slot: slotId, bytes, filename, disableCoreAutorun });
                 return;
             }
             const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');

@@ -139,8 +139,8 @@ export const software = [
     { id: 'oric-aigle-dor', name: "L'Aigle d'Or", exhibits: ['oric-atmos'], category: 'Game', kind: 'Cassette', year: 1984, source: 'oric/aigle-dor', note: 'Loriciels’ celebrated French isometric castle adventure.' },
 
     // --- Amstrad CPC 464 & 6128 ---
-    { id: 'cpc-cpm', name: 'CP/M Plus (Amstrad 6128)', exhibits: ['cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'cpc/cpm-plus', note: 'Digital Research CP/M 3.0 with 80-column Mode 2 text and Dr. Logo.' },
-    { id: 'cpc-protext', name: 'Arnor Protext', exhibits: ['cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1986, source: 'cpc/protext', note: 'Acclaimed British word processor for the Amstrad CPC.' },
+    { id: 'cpc-cpm', name: 'CP/M Plus (Amstrad 6128)', exhibits: ['cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'cpc/cpm-plus', bootCommand: '|CPM\n', note: 'Digital Research CP/M 3.0 with 80-column Mode 2 text and Dr. Logo.' },
+    { id: 'cpc-protext', name: 'Arnor Protext', exhibits: ['cpc-6128'], category: 'Productivity', kind: 'Floppy', year: 1986, source: 'cpc/protext', bootCommand: 'RUN"PROTEXT\n', note: 'Acclaimed British word processor for the Amstrad CPC.' },
     { id: 'cpc-maxam', name: 'Arnor Maxam Z80 Assembler', exhibits: ['cpc-464', 'cpc-6128'], category: 'Programming', kind: 'Floppy', year: 1986, source: 'cpc/maxam', note: 'Fast resident Z80 assembler and debugger.' },
     { id: 'cpc-abadia', name: 'La Abadía del Crimen', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1987, source: 'cpc/abadia', note: 'Opera Soft’s legendary Spanish isometric abbey mystery—widely hailed as the zenith of Spanish 8-bit gaming.' },
     { id: 'cpc-sorcery', name: 'Sorcery+', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1985, source: 'cpc/sorcery-plus', note: 'Virgin Games’ lush colorful Mode 0 wizard adventure.' },
@@ -148,7 +148,7 @@ export const software = [
     { id: 'cpc-roland-ropes', name: 'Roland on the Ropes', exhibits: ['cpc-464', 'cpc-6128'], category: 'Cassette', kind: 'Cassette', year: 1984, source: 'cpc/roland-ropes', note: 'Amsoft’s iconic launch-era mascot platformer.' },
     { id: 'cpc-harrier-attack', name: 'Harrier Attack', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Cassette', year: 1984, source: 'cpc/harrier-attack', note: 'Durell’s crisp launch classic included with millions of CPC 464s.' },
     { id: 'cpc-fruity-frank', name: 'Fruity Frank', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Cassette', year: 1984, source: 'cpc/fruity-frank', note: 'Kuma’s colorful Mr. Do!-inspired arcade gem.' },
-    { id: 'cpc-barbarian', name: 'Barbarian: The Ultimate Warrior', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1987, source: 'cpc/barbarian', note: 'Palace Software’s famed sword-dueling fighter.' },
+    { id: 'cpc-barbarian', name: 'Barbarian: The Ultimate Warrior', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1987, source: 'cpc/barbarian', bootCommand: 'RUN"MENU\n', note: 'Palace Software’s famed sword-dueling fighter.' },
 
     // --- Commodore 128 ---
     { id: 'c128-cpm3', name: 'Commodore 128 CP/M 3.0 Plus', exhibits: ['c128'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'c128/cpm3', note: 'Boot the C128’s real Z80 CPU into 80-column CP/M 3.0 with WordStar & Turbo Pascal.' },
@@ -204,8 +204,8 @@ export const software = [
     { id: 'bbc-snapper', name: 'Snapper', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Floppy', year: 1982, source: 'bbc/snapper', note: 'Acornsoft’s famously fast Pac-Man inspired classic.' },
     { id: 'bbc-imogen', name: 'Imogen', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Floppy', year: 1986, source: 'bbc/imogen', note: 'Michael St Aubyn’s shapeshifting puzzle-adventure masterpiece.' },
     { id: 'bbc-castle-quest', name: 'Castle Quest', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Floppy', year: 1985, source: 'bbc/castle-quest', note: 'Micro Power’s crisp multi-room wizard platformer.' },
-    { id: 'cpc-bomb-jack', name: 'Bomb Jack (CPC)', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1986, source: 'cpc/bomb-jack', note: 'Elite’s ultra-crisp arcade bomb-defusing hit.' },
-    { id: 'cpc-oh-mummy', name: 'Oh Mummy!', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1984, source: 'cpc/oh-mummy', note: 'Gem Software’s unforgettable CPC launch-pack maze classic.' },
+    { id: 'cpc-bomb-jack', name: 'Bomb Jack (CPC)', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1986, source: 'cpc/bomb-jack', bootCommand: 'RUN"BOMB\n', note: 'Elite’s ultra-crisp arcade bomb-defusing hit.' },
+    { id: 'cpc-oh-mummy', name: 'Oh Mummy!', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1984, source: 'cpc/oh-mummy', bootCommand: 'RUN"MUMMY\n', note: 'Gem Software’s unforgettable CPC launch-pack maze classic.' },
     { id: 'cpc-bubble-bobble', name: 'Bubble Bobble (CPC)', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1987, source: 'cpc/bubble-bobble', note: 'Firebird’s cheerful 2-player bubble-trapping arcade hit.' },
     { id: 'cpc-renegade', name: 'Renegade (CPC)', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1987, source: 'cpc/renegade', note: 'Imagine’s punchy 8-bit beat-’em-up conversion.' },
     { id: 'cpc-cauldron', name: 'Cauldron', exhibits: ['cpc-464', 'cpc-6128'], category: 'Game', kind: 'Floppy', year: 1985, source: 'cpc/cauldron', note: 'Palace Software’s atmospheric Halloween witch adventure.' },

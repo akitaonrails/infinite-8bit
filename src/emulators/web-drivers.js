@@ -1,22 +1,51 @@
 // Unified adapter for native web / Emscripten 8-bit emulators:
-// - jsbeeb (BBC Micro Model B & Master 128 — with 6502/65C02 Tube Co-Processor + Music 5000 + Speech!)
-// - WebMSX (MSX1 SCC + MSX2+ 4MB RAM + FM-PAC + SCC-I + Moonsound OPL4 + WebRTC NetPlay!)
-// - Apple2TS (Enhanced Apple IIe 128KB + Mockingboard Dual-AY + Dual Disk II + SmartPort!)
-// - XRoar WASM (Dragon 64 64KB + DragonDOS!)
-// - Oricutron WASM (Oric Atmos 48KB + Microdisc 3" FDD!)
-// - trs-80-emulator (TRS-80 Model III 48KB + Quad FDD + Cassette!)
+// - jsbeeb (BBC Micro Model B & Master 128 — optional Tube Co-Processor, Music 5000, Speech)
+// - WebMSX (MSX1 SCC + MSX2+ 512KB/4MB RAM + FM-PAC + SCC-I + optional Moonsound OPL4)
+// - Apple2TS (Enhanced Apple IIe 128KB + Mockingboard Dual-AY + Dual Disk II)
+// - XRoar WASM (Dragon 64/32 + optional DragonDOS)
+// - Oricutron WASM (Oric Atmos 48KB + Microdisc 3" FDD)
+// - trs-80-emulator (TRS-80 Model III 48KB + Quad FDD + Cassette)
 
+import { resolveWebHardwareParams } from '../hardware-slots.js';
 import { runtimeUrl } from '../media-url.js';
 
-export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity, driveAudio = true }) {
-    const isMaster = exhibit.id === 'bbc-master';
+export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity, driveAudio = true, hardwareConfig = null }) {
     const isMsx2 = exhibit.id === 'msx2';
+    const hw = resolveWebHardwareParams(exhibit.id, hardwareConfig);
     const jsbeebNoise = driveAudio === false ? '&noseek=1' : '';
+
+    function buildJsbeebUrl() {
+        const qs = new URLSearchParams({ model: exhibit.defaultModel || 'B-DFS1.2', embed: '1' });
+        if (hw.coProcessor === 'true') qs.set('coProcessor', 'true');
+        if (hw.music5000 === 'true') qs.set('music5000', 'true');
+        if (hw.hasSpeech === 'true') qs.set('hasSpeech', 'true');
+        return `/runtime/cores/jsbeeb/index.html?${qs.toString()}${jsbeebNoise}`;
+    }
+
+    function buildWebmsxUrl() {
+        const qs = new URLSearchParams({ machine: isMsx2 ? 'MSX2PE' : 'MSX1E' });
+        if (hw.extensions) qs.set('extensions', hw.extensions);
+        if (hw.fmpac !== undefined) qs.set('fmpac', hw.fmpac);
+        if (hw.moonsound !== undefined) qs.set('moonsound', hw.moonsound);
+        if (hw.ram) qs.set('ram', hw.ram);
+        return `/runtime/cores/webmsx/index.html?${qs.toString()}`;
+    }
+
+    function buildXroarUrl() {
+        const qs = new URLSearchParams({ machine: hw.machine || 'dragon64' });
+        if (hw.cart !== undefined) {
+            if (hw.cart) qs.set('cart', hw.cart);
+        } else {
+            qs.set('cart', 'dragondos');
+        }
+        return `/runtime/cores/xroar/index.html?${qs.toString()}`;
+    }
+
     const corePath = {
-        jsbeeb: `/runtime/cores/jsbeeb/index.html?model=${encodeURIComponent(exhibit.defaultModel || 'B-DFS1.2')}&coProcessor=true&music5000=true${isMaster ? '' : '&hasSpeech=true'}${jsbeebNoise}&embed=1`,
-        webmsx: `/runtime/cores/webmsx/index.html?machine=${isMsx2 ? 'MSX2PE' : 'MSX1E'}`,
-        apple2: '/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=green&boot=1',
-        xroar: '/runtime/cores/xroar/index.html?machine=dragon64&cart=dragondos',
+        jsbeeb: buildJsbeebUrl(),
+        webmsx: buildWebmsxUrl(),
+        apple2: `/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1`,
+        xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: '/runtime/cores/trs80/index.html?model=3',
     }[exhibit.driver];

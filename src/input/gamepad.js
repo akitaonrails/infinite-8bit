@@ -31,14 +31,18 @@ export function mapGamepadSnapshot(pad, config = {}, nowMs = 0) {
     const deadzone = config.deadzone ?? 0.3;
     const autofire = Boolean(config.autofire);
     const autofireHz = config.autofireHz ?? 12;
-    const axX = pad?.axes?.[0] ?? 0;
-    const axY = pad?.axes?.[1] ?? 0;
+    const axes = pad?.axes || [];
+    const axX = axes[0] ?? 0;
+    const axY = axes[1] ?? 0;
+    // Linux evdev non-standard mappings often expose D-pad HAT on axes[6]/axes[7]
+    const hatX = pad?.mapping !== 'standard' ? (axes[6] ?? 0) : 0;
+    const hatY = pad?.mapping !== 'standard' ? (axes[7] ?? 0) : 0;
     const b = pad?.buttons || [];
 
-    const up = pressed(b[12]) || axY < -deadzone;
-    const down = pressed(b[13]) || axY > deadzone;
-    const left = pressed(b[14]) || axX < -deadzone;
-    const right = pressed(b[15]) || axX > deadzone;
+    const up = pressed(b[12]) || axY < -deadzone || hatY < -0.5;
+    const down = pressed(b[13]) || axY > deadzone || hatY > 0.5;
+    const left = pressed(b[14]) || axX < -deadzone || hatX < -0.5;
+    const right = pressed(b[15]) || axX > deadzone || hatX > 0.5;
 
     const rawFire1 = pressed(b[0]) || pressed(b[2]); // A or X
     const rawFire2 = pressed(b[1]) || pressed(b[3]); // B or Y
@@ -75,7 +79,6 @@ export function mapGamepadSnapshot(pad, config = {}, nowMs = 0) {
         if (fire1) keys.add(preset.fire1);
         if (fire2 && preset.fire2) keys.add(preset.fire2);
     }
-    // Universal helper keys on Start/Select for 8-bit menus (unless handled natively)
     if (config.auxKeys !== false) {
         if (start && config.startKey) keys.add(config.startKey);
         if (select && config.selectKey) keys.add(config.selectKey);
@@ -83,6 +86,21 @@ export function mapGamepadSnapshot(pad, config = {}, nowMs = 0) {
     }
 
     return { mask, analogX, analogY, keys };
+}
+
+function readConnectedPads() {
+    try {
+        const list = navigator.getGamepads?.();
+        if (!list) return [];
+        const pads = [];
+        for (let i = 0; i < list.length; i++) {
+            const p = list[i];
+            if (p && p.connected !== false) pads.push(p);
+        }
+        return pads;
+    } catch {
+        return [];
+    }
 }
 
 export function createGamepadManager(exhibit, { onJoystick, onKey, onStatus }) {
@@ -93,30 +111,41 @@ export function createGamepadManager(exhibit, { onJoystick, onKey, onStatus }) {
         autofire: false,
         deadzone: 0.3,
         connected: [],
+        active: false,
     };
     const prevMask = new Map();
     const prevKeys = new Set();
+    let lastConnectedSig = '';
+    let lastActive = false;
     let rafId = 0;
+    let pollTimer = 0;
     let running = false;
+    let watching = false;
 
     const auxDefaults = {
         c64: { startKey: 'F1', selectKey: 'Space', yKey: 'Space' },
-        vic20: { startKey: 'F1', selectKey: 'Space', yKey: 'Return' },
+        vic20: { startKey: 'F1', selectKey: 'Space', yKey: 'Enter' },
         c128: { startKey: 'F1', selectKey: 'Space', yKey: 'Space' },
         plus4: { startKey: 'F1', selectKey: 'Space' },
-        'atari-800xl': { startKey: 'F2', selectKey: 'F3', yKey: 'Space' },
+        'atari-800xl': { startKey: 'F4', selectKey: 'F3', yKey: 'Space' },
     }[exhibit.id] || { startKey: 'Enter', selectKey: 'Space' };
 
-    function reportConnected() {
-        const pads = [...(navigator.getGamepads?.() || [])].filter(Boolean);
+    function syncConnected(pads = readConnectedPads(), force = false) {
+        const sig = pads.map(p => `${p.index}:${p.id}`).join('|');
+        if (!force && sig === lastConnectedSig) return;
+        lastConnectedSig = sig;
         state.connected = pads.map(p => ({ index: p.index, id: p.id }));
         onStatus?.({ ...state });
     }
 
     function tick(now) {
         if (!running) return;
-        const pads = [...(navigator.getGamepads?.() || [])].filter(Boolean);
+        const pads = readConnectedPads();
+        // Always catch pads that woke up in Chromium/Brave via polling without firing gamepadconnected
+        syncConnected(pads);
+
         const nextKeys = new Set();
+        let anyActive = false;
 
         pads.slice(0, 2).forEach((pad, idx) => {
             const targetPort = idx === 0 ? state.port : (state.port === 1 ? 2 : 1);
@@ -127,6 +156,7 @@ export function createGamepadManager(exhibit, { onJoystick, onKey, onStatus }) {
                 ...auxDefaults,
             }, now);
 
+            if (mapped.mask !== 0 || mapped.keys.size > 0) anyActive = true;
             for (const code of mapped.keys) nextKeys.add(code);
 
             if (!KEYBOARD_PRESETS[state.mode]) {
@@ -137,6 +167,12 @@ export function createGamepadManager(exhibit, { onJoystick, onKey, onStatus }) {
                 }
             }
         });
+
+        if (anyActive !== lastActive) {
+            lastActive = anyActive;
+            state.active = anyActive;
+            onStatus?.({ ...state });
+        }
 
         for (const code of prevKeys) {
             if (!nextKeys.has(code)) onKey?.(code, false);
@@ -150,15 +186,65 @@ export function createGamepadManager(exhibit, { onJoystick, onKey, onStatus }) {
         rafId = requestAnimationFrame(tick);
     }
 
-    const onConnect = () => reportConnected();
+    const onConnect = () => syncConnected(readConnectedPads(), true);
+    const onWakeCheck = () => syncConnected(readConnectedPads());
     const onDisconnect = () => {
         for (const code of prevKeys) onKey?.(code, false);
         prevKeys.clear();
         prevMask.clear();
-        onJoystick?.(1, 0, 0, 0, state.mode);
-        onJoystick?.(2, 0, 0, 0, state.mode);
-        reportConnected();
+        lastActive = false;
+        state.active = false;
+        if (running) {
+            onJoystick?.(1, 0, 0, 0, state.mode);
+            onJoystick?.(2, 0, 0, 0, state.mode);
+        }
+        syncConnected(readConnectedPads(), true);
     };
+
+    function watch() {
+        if (watching) return;
+        watching = true;
+        window.addEventListener('gamepadconnected', onConnect);
+        window.addEventListener('gamepaddisconnected', onDisconnect);
+        window.addEventListener('focus', onWakeCheck);
+        window.addEventListener('pointerdown', onWakeCheck, { passive: true });
+        syncConnected(readConnectedPads(), true);
+        // Light 500ms background poll when powered off so turning on a controller updates the badge right away
+        pollTimer = setInterval(() => {
+            if (!running) syncConnected(readConnectedPads());
+        }, 500);
+    }
+
+    function destroy() {
+        stop();
+        if (!watching) return;
+        watching = false;
+        clearInterval(pollTimer);
+        pollTimer = 0;
+        window.removeEventListener('gamepadconnected', onConnect);
+        window.removeEventListener('gamepaddisconnected', onDisconnect);
+        window.removeEventListener('focus', onWakeCheck);
+        window.removeEventListener('pointerdown', onWakeCheck);
+    }
+
+    function start() {
+        watch();
+        if (running) return;
+        running = true;
+        syncConnected(readConnectedPads(), true);
+        rafId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+        running = false;
+        cancelAnimationFrame(rafId);
+        for (const code of prevKeys) onKey?.(code, false);
+        prevKeys.clear();
+        prevMask.clear();
+        lastActive = false;
+        state.active = false;
+        onStatus?.({ ...state });
+    }
 
     return {
         getState: () => ({ ...state }),
@@ -181,20 +267,9 @@ export function createGamepadManager(exhibit, { onJoystick, onKey, onStatus }) {
             state.autofire = Boolean(enabled);
             onStatus?.({ ...state });
         },
-        start() {
-            if (running) return;
-            running = true;
-            window.addEventListener('gamepadconnected', onConnect);
-            window.addEventListener('gamepaddisconnected', onDisconnect);
-            reportConnected();
-            rafId = requestAnimationFrame(tick);
-        },
-        stop() {
-            running = false;
-            cancelAnimationFrame(rafId);
-            window.removeEventListener('gamepadconnected', onConnect);
-            window.removeEventListener('gamepaddisconnected', onDisconnect);
-            onDisconnect();
-        },
+        watch,
+        start,
+        stop,
+        destroy,
     };
 }

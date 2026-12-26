@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import catalog from '../src/catalog.json' with { type: 'json' };
 import { softwareFor } from '../src/software.js';
 import { CODE_TO_RETROK } from '../src/emulators/driver.js';
+import { resolveCoreHardwareOptions, resolveWebHardwareParams } from '../src/hardware-slots.js';
 import { createCustomKeymapStore } from '../src/input/custom-keymap.js';
 import { createKeyDispatcher, createKeyboardController, normalizePasteText, translateCharacter, translateSpecialKey } from '../src/input/keyboard.js';
 import { KEYBOARD_LAYOUTS, getKeyboardLayout } from '../src/input/keymaps/index.js';
@@ -38,10 +39,22 @@ test('Every one of the 19 microcomputers has at least 12 curated software entrie
 test('Apple IIe defaults to green phosphor and boots directly via Apple2TS embed params', () => {
     const apple = catalog.find(e => e.id === 'apple2e');
     assert.equal(apple.phosphor, 'green');
+    assert.equal(resolveWebHardwareParams('apple2e').color, 'green');
     const webDriversSrc = fs.readFileSync(new URL('../src/emulators/web-drivers.js', import.meta.url), 'utf8');
-    assert.match(webDriversSrc, /color=green/);
+    assert.match(webDriversSrc, /color=\$\{encodeURIComponent\(hw\.color \|\| 'green'\)\}/);
     assert.match(webDriversSrc, /boot=1/);
     assert.match(webDriversSrc, /type:\s*'loadDisk'/);
+});
+
+test('Hardware expansion cards default to compatibility-safe profiles and CPC multi-file disks have explicit boot commands', () => {
+    assert.equal(resolveCoreHardwareOptions('c64').vice_ram_expansion_unit, 'none');
+    assert.equal(resolveCoreHardwareOptions('cpc-6128').cap32_ram, '128');
+    assert.equal(resolveCoreHardwareOptions('atari-800xl').atari800_system, '800XL (64K)');
+    assert.equal(resolveCoreHardwareOptions('zx-spectrum-128').fuse_turbosound, 'disabled');
+    assert.equal(resolveWebHardwareParams('bbc-b').coProcessor, undefined);
+    assert.equal(resolveWebHardwareParams('msx2').ram, '512');
+    const bombJack = softwareFor(catalog.find(e => e.id === 'cpc-6128')).find(s => s.id === 'cpc-bomb-jack');
+    assert.equal(bombJack?.bootCommand, 'RUN"BOMB\n');
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {
