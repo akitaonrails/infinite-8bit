@@ -223,6 +223,11 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                         <button type="button" class="power-switch skeuo-btn" data-action="power" aria-pressed="false" data-tip="Power On / Off" title="Power On / Off">
                             <i class="power"></i><span>POWER</span>
                         </button>
+                        ${(hasFloppy || hasCassette) ? `
+                        <div class="drive-leds" aria-label="Drive activity indicators">
+                            ${hasFloppy ? `<span class="drive-led-chip" data-drive-led="floppy" title="Floppy drive activity"><i class="drive-led-dot is-fdd"></i><span>FDD</span></span>` : ''}
+                            ${hasCassette ? `<span class="drive-led-chip" data-drive-led="cassette" title="Cassette deck activity"><i class="drive-led-dot is-tape"></i><span>TAPE</span></span>` : ''}
+                        </div>` : ''}
                         <button type="button" class="button small skeuo-btn icon-btn" data-action="reset" disabled data-tip="Reset computer" title="Reset computer" aria-label="Reset computer">
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 1 2 5"/><path d="M3 4v6h6"/></svg>
                             <span class="btn-label">Reset</span>
@@ -685,10 +690,52 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         if (ej) ej.disabled = !label || !powered;
     }
 
+    const driveLedTimers = { floppy: 0, cassette: 0 };
+    const driveLedHeld = { floppy: false, cassette: false };
+    function renderDriveLed(kind) {
+        const chip = root.querySelector(`[data-drive-led="${kind}"]`);
+        if (!chip) return;
+        const on = Boolean(driveLedHeld[kind] || driveLedTimers[kind]);
+        chip.classList.toggle('is-active', on);
+    }
+    function pulseDriveLed(kind, durationMs = 950) {
+        if (kind !== 'floppy' && kind !== 'cassette') return;
+        clearTimeout(driveLedTimers[kind]);
+        driveLedTimers[kind] = window.setTimeout(() => {
+            driveLedTimers[kind] = 0;
+            renderDriveLed(kind);
+        }, durationMs);
+        renderDriveLed(kind);
+    }
+    function setDriveLedHeld(kind, active) {
+        if (kind !== 'floppy' && kind !== 'cassette') return;
+        driveLedHeld[kind] = Boolean(active);
+        if (active) pulseDriveLed(kind, 900);
+        else renderDriveLed(kind);
+    }
+    function clearDriveLeds() {
+        for (const kind of ['floppy', 'cassette']) {
+            clearTimeout(driveLedTimers[kind]);
+            driveLedTimers[kind] = 0;
+            driveLedHeld[kind] = false;
+            renderDriveLed(kind);
+        }
+    }
+
     async function mountIntoSlot(slotId, bytes, filename, opts = {}) {
         const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId) || exhibit.mediaSlots?.[0];
+        const triggerMountActivity = () => {
+            if (slot?.kind === 'cassette') {
+                pulseDriveLed('cassette', opts.autostart ? 2400 : 900);
+                if (opts.autostart) foley.cassetteLoadBurst();
+            } else if (slot?.kind === 'floppy') {
+                pulseDriveLed('floppy', opts.autostart ? 2200 : 850);
+                if (opts.autostart) setTimeout(() => foley.floppySeek(5), 420);
+            }
+        };
         if (!powered && opts.autostart && exhibit.driver === 'libretro') {
             playMediaInsert(slot);
+            triggerMountActivity();
             await powerOn({ slot: slotId, bytes, filename, disableCoreAutorun: Boolean(opts.disableCoreAutorun) });
             if (!powered) return;
             updateSlotLabel(slotId, filename);
@@ -698,6 +745,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
         if (!powered) await powerOn();
         if (!powered) return;
         playMediaInsert(slot);
+        triggerMountActivity();
         await driver.mountMedia(slotId, bytes, filename, opts);
         updateSlotLabel(slotId, filename);
         say(opts.autostart
@@ -775,12 +823,17 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
                 onFrame(rgba, w, h) { crt.presentRgba(rgba, w, h); },
                 onStatus: say,
                 onDriveActivity(kindOrSlot, active) {
-                    if (!active) return;
-                    if (kindOrSlot === 'cassette') { foley.cassetteIO(); return; }
-                    if (kindOrSlot === 'floppy') { foley.floppyIO(); return; }
-                    const slot = (exhibit.mediaSlots || []).find(s => s.id === kindOrSlot);
-                    if (slot?.kind === 'cassette') foley.cassetteIO();
-                    else if (slot?.kind === 'floppy') foley.floppyIO();
+                    const kind = (kindOrSlot === 'cassette' || kindOrSlot === 'floppy')
+                        ? kindOrSlot
+                        : ((exhibit.mediaSlots || []).find(s => s.id === kindOrSlot)?.kind || null);
+                    if (kind !== 'cassette' && kind !== 'floppy') return;
+                    if (!active) {
+                        setDriveLedHeld(kind, false);
+                        return;
+                    }
+                    pulseDriveLed(kind, 900);
+                    if (kind === 'cassette') foley.cassetteIO();
+                    else foley.floppyIO();
                 },
                 onShortcut(action, payload) {
                     if (action === 'copy') handleClipboardCopy();
@@ -810,6 +863,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { onLeave = null, f
 
     async function powerOff() {
         if (!powered) return;
+        clearDriveLeds();
         foley.powerSwitch(false);
         await floppyMgr?.saveMounted();
         await cassetteMgr?.saveMounted();

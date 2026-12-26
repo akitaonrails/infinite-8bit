@@ -41,14 +41,14 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         } else {
             qs.set('cart', 'dragondos');
         }
-        qs.set('v', '20261226-2');
-        return `/runtime/cores/xroar/index.html?${qs.toString()}`;
+        qs.set('v', '20261226-3');
+        return `/runtime/cores/xroar/embed-v2.html?${qs.toString()}`;
     }
 
     const corePath = {
         jsbeeb: buildJsbeebUrl(),
         webmsx: buildWebmsxUrl(),
-        apple2: `/runtime/cores/apple2/index.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-2#ProDOS%202.4.3.po.zip`,
+        apple2: `/runtime/cores/apple2/embed-v2.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-3#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: '/runtime/cores/trs80/index.html?model=3',
@@ -174,9 +174,9 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                 } catch { /* fall through */ }
             }
             if (exhibit.driver === 'xroar' && iframe && opts.autostart) {
-                const isDisk = /\.(vdk|dsk|jvc|dmk)$/i.test(filename || '');
-                if (isDisk && xroarHadAutostart) {
-                    // Reload XRoar cleanly when switching from a running game to a new DragonDOS floppy
+                const isDiskOrTape = /\.(vdk|dsk|jvc|dmk|cas|wav)$/i.test(filename || '');
+                if (isDiskOrTape && xroarHadAutostart) {
+                    // Reload XRoar cleanly when switching from a running game to a new DragonDOS floppy or cassette
                     await new Promise(resolve => {
                         const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 3000);
                         xroarReadyResolve = () => { clearTimeout(timer); resolve(); };

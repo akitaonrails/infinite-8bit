@@ -201,6 +201,7 @@ PY
         rm -rf "$CORES_OUT/apple2"
         mkdir -p "$CORES_OUT/apple2"
         cp -r dist/* "$CORES_OUT/apple2/"
+        cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v2.html"
     )
     echo "Staged Apple2TS in $CORES_OUT/apple2"
 }
@@ -221,6 +222,7 @@ stage_xroar() {
         [[ -f "$CORES_OUT/xroar/$f" ]] || curl -fsSL "https://www.6809.org.uk/xroar/online/$f" -o "$CORES_OUT/xroar/$f"
     done
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/index.html"
+    cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v2.html"
     echo "Staged XRoar in $CORES_OUT/xroar"
 }
 

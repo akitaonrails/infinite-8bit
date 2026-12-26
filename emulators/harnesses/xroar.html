@@ -53,6 +53,9 @@
 
   var pendingBannerDismiss = Boolean(params.get('cart'));
   var bannerDismissTimer = null;
+  var runtimeReady = false;
+  var pendingMessages = [];
+  var readyAt = 0;
 
   var Module = {
     canvas: document.getElementById('canvas'),
@@ -67,7 +70,13 @@
       wasm_eject_tape = safeWrap('wasm_eject_tape', null, []);
       wasm_js_set_axis = safeWrap('wasm_js_set_axis', null, ['number', 'number']);
       wasm_js_set_button = safeWrap('wasm_js_set_button', null, ['number', 'number']);
+      runtimeReady = true;
+      readyAt = Date.now();
       try { window.parent.postMessage({ type: 'infinite8bit:ready', driver: 'xroar' }, '*'); } catch (e) {}
+      // Drain any mount/type messages that arrived while WASM was initializing
+      while (pendingMessages.length > 0) {
+        handleMessage(pendingMessages.shift());
+      }
       // Dismiss DragonDOS / DOSPLUS "PRESS ANY KEY" banner automatically if user stays in BASIC
       if (pendingBannerDismiss && wasm_queue_basic) {
         bannerDismissTimer = setTimeout(function () {
@@ -81,14 +90,46 @@
     },
   };
 
-  window.addEventListener('message', function (ev) {
-    const msg = ev.data || {};
+  function detectDragonTapeCommand(bytes) {
+    // Dragon .cas namefile block: 0x55 leader, 0x3C sync, 0x00 blockType, length, 8-byte name, filetype (0=BASIC, 2=BIN)
+    for (let i = 0; i < Math.min(bytes.length - 16, 4096); i++) {
+      if (bytes[i] === 0x55 && bytes[i + 1] === 0x3c && bytes[i + 2] === 0x00) {
+        const ftype = bytes[i + 12];
+        return ftype === 0x00 ? 'CLOAD:RUN\r' : 'CLOADM:EXEC\r';
+      }
+    }
+    return 'CLOADM:EXEC\r';
+  }
+
+  function handleMessage(msg) {
     if (msg.type === 'infinite8bit:mount' && msg.bytes && typeof FS !== 'undefined' && wasm_load_file) {
       const safe = (msg.filename || 'media.cas').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const data = new Uint8Array(msg.bytes);
       try {
-        FS.writeFile('/' + safe, new Uint8Array(msg.bytes));
+        FS.writeFile('/' + safe, data);
         const isDisk = /\.(vdk|dsk|jvc|dmk)$/i.test(safe);
-        wasm_load_file('/' + safe, isDisk ? 0 : 1, 0);
+        const isTape = /\.(cas|wav)$/i.test(safe);
+        if (isTape) {
+          if (msg.autostart && wasm_queue_basic) {
+            const tapeCmd = detectDragonTapeCommand(data);
+            const needsDismiss = pendingBannerDismiss;
+            pendingBannerDismiss = false;
+            if (bannerDismissTimer) { clearTimeout(bannerDismissTimer); bannerDismissTimer = null; }
+            const delayMs = Math.max(250, 2200 - (Date.now() - readyAt));
+            setTimeout(function () {
+              try {
+                // Attach rewound cassette right after DOSPLUS boot completes, then run CLOADM:EXEC / CLOAD:RUN
+                wasm_load_file('/' + safe, 0, 0);
+                window.parent.postMessage({ type: 'infinite8bit:io', kind: 'cassette', active: true }, '*');
+                wasm_queue_basic(needsDismiss ? ('   ' + tapeCmd) : tapeCmd);
+              } catch (e) {}
+            }, delayMs);
+          } else {
+            wasm_load_file('/' + safe, 0, 0);
+          }
+        } else {
+          wasm_load_file('/' + safe, isDisk ? 0 : 1, 0);
+        }
       } catch (err) { console.warn('[xroar mount]', err); }
     } else if (msg.type === 'infinite8bit:type' && msg.text && wasm_queue_basic) {
       try {
@@ -111,6 +152,15 @@
       wasm_js_set_axis(1, Math.round((msg.analogY || 0) * 32767));
       wasm_js_set_button(0, (msg.mask & 16) ? 1 : 0);
     }
+  }
+
+  window.addEventListener('message', function (ev) {
+    const msg = ev.data || {};
+    if (!runtimeReady && (msg.type === 'infinite8bit:mount' || msg.type === 'infinite8bit:type')) {
+      pendingMessages.push(msg);
+      return;
+    }
+    handleMessage(msg);
   });
 </script>
 <script async src="xroar.js"></script>

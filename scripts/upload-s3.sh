@@ -114,9 +114,14 @@ if [[ $mode == live ]]; then
         --cache-control "public, max-age=31536000, immutable" \
         "${sync_extra[@]}"
 
-    # 2. Emulator WASM cores & harnesses: cache 1 hour
+    # 2. Emulator WASM cores & harnesses: 60s revalidation for HTML/JS entrypoints, 1h for heavy WASM/data assets
     aws s3 sync "$source_dir/runtime/cores/" "s3://$bucket/site/live/runtime/cores/" \
+        --exclude "*.html" \
         --cache-control "public, max-age=3600" \
+        "${sync_extra[@]}"
+    aws s3 sync "$source_dir/runtime/cores/" "s3://$bucket/site/live/runtime/cores/" \
+        --exclude "*" --include "*.html" \
+        --cache-control "public, max-age=60, must-revalidate" \
         "${sync_extra[@]}"
 
     # 3. Mutable 3D monitor previews, box art & media catalog index

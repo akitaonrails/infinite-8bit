@@ -189,6 +189,8 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
     const pendingOptions = new Map();
     let modifiers = 0;
     let wasFastForward = false;
+    let activeLoadKind = 'cassette';
+    let lastWarpPulseAt = 0;
 
     function updateModifiers(code, down) {
         const bit = {
@@ -250,10 +252,15 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         if (!running) return;
         const fastForward = Boolean(mod?._host_get_fastforward?.());
         if (fastForward) {
+            const nowMs = performance.now();
             if (!wasFastForward) {
                 wasFastForward = true;
-                onStatus?.('Fast-forwarding loader…');
-                onDriveActivity?.('cassette', true);
+                lastWarpPulseAt = nowMs;
+                onStatus?.(activeLoadKind === 'floppy' ? 'Fast-forwarding disk loader…' : 'Fast-forwarding tape loader…');
+                onDriveActivity?.(activeLoadKind, true);
+            } else if (nowMs - lastWarpPulseAt >= 420) {
+                lastWarpPulseAt = nowMs;
+                onDriveActivity?.(activeLoadKind, true);
             }
             const deadline = performance.now() + 12;
             let ran = 0;
@@ -267,7 +274,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             accumMs = 0;
             if (!mod._host_get_fastforward?.()) {
                 wasFastForward = false;
-                onDriveActivity?.('cassette', false);
+                onDriveActivity?.(activeLoadKind, false);
                 onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
             }
             rafId = requestAnimationFrame(loop);
@@ -275,7 +282,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         }
         if (wasFastForward) {
             wasFastForward = false;
-            onDriveActivity?.('cassette', false);
+            onDriveActivity?.(activeLoadKind, false);
             onStatus?.(`${exhibit.name} running (${Math.round(fps)} Hz).`);
         }
         const dt = Math.min(100, now - lastTick);
@@ -330,6 +337,8 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         let startPath = '';
         if (initialMedia?.bytes) {
             const safeName = (initialMedia.filename || 'media.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
+            const ext = safeName.split('.').pop()?.toLowerCase() || '';
+            activeLoadKind = ['d64', 'd71', 'd81', 'g64', 'dsk', 'atr', 'ssd', 'dsd'].includes(ext) ? 'floppy' : 'cassette';
             startPath = `/content/${initialMedia.slot || 'disk0'}_${safeName}`;
             mod.FS.writeFile(startPath, initialMedia.bytes);
             mountedPaths.set(initialMedia.slot || 'disk0', startPath);

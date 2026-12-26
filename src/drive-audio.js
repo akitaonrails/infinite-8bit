@@ -207,16 +207,31 @@ export function createDriveAudio() {
         cassetteIO() {
             if (!enabled.cassette) return;
             const now = Date.now();
-            if (now - lastCassetteIoAt < 420) return;
+            if (now - lastCassetteIoAt < 360) return;
             lastCassetteIoAt = now;
             const audio = ensure();
             if (!audio) return;
-            // Subtle capstan motor hum + quiet vintage FSK data carrier pulse
-            tone(audio, { type: 'sine', startFreq: 118, endFreq: 122, start: 0, duration: 0.34, gain: 0.018 });
-            const freqs = [1200, 2400, 1200, 2400, 2400, 1200];
+            // Audible capstan motor hum + classic band-passed 1200/2400 Hz FSK cassette data tone
+            tone(audio, { type: 'sine', startFreq: 118, endFreq: 124, start: 0, duration: 0.36, gain: 0.042 });
+            noiseBurst(audio, { start: 0, duration: 0.34, startFreq: 2200, endFreq: 1800, q: 2.4, gain: 0.025 });
+            const freqs = [1200, 2400, 1200, 2400, 2400, 1200, 2400];
             freqs.forEach((f, idx) => {
-                tone(audio, { type: 'square', startFreq: f, endFreq: f, start: 0.02 + idx * 0.045, duration: 0.036, gain: 0.014 });
+                tone(audio, { type: 'square', startFreq: f, endFreq: f, start: 0.015 + idx * 0.046, duration: 0.038, gain: 0.048 });
             });
+        },
+
+        cassetteLoadBurst() {
+            if (!enabled.cassette) return;
+            const audio = ensure();
+            if (!audio) return;
+            // Period datasette leader pilot tone -> sync chirp -> alternating FSK data blocks (~1.05s)
+            tone(audio, { type: 'sine', startFreq: 115, endFreq: 122, start: 0.28, duration: 0.95, gain: 0.045 });
+            tone(audio, { type: 'square', startFreq: 1200, endFreq: 1200, start: 0.32, duration: 0.24, gain: 0.042 });
+            const pattern = [2400, 1200, 2400, 2400, 1200, 1200, 2400, 1200, 2400, 2400, 1200, 2400];
+            pattern.forEach((f, idx) => {
+                tone(audio, { type: 'square', startFreq: f, endFreq: f, start: 0.58 + idx * 0.048, duration: 0.04, gain: 0.046 });
+            });
+            noiseBurst(audio, { start: 0.32, duration: 0.85, startFreq: 2100, endFreq: 1650, q: 2.2, gain: 0.022 });
         },
 
         cartridgeInsert() {
