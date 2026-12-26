@@ -436,7 +436,13 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             catch { return null; }
         },
         async ejectMedia(slotId) {
+            const hadPath = mountedPaths.has(slotId);
             mountedPaths.delete(slotId);
+            // Physically unload media from the running Libretro core by rebooting a clean bare instance
+            // when ejecting a cartridge or when no other mounted media remain, so Reset never resurrects it.
+            if (mod && (slotId === 'cart0' || (hadPath && mountedPaths.size === 0))) {
+                await bootInstance(null);
+            }
         },
         sendKey(code, down, meta = {}) {
             if (!mod) return;

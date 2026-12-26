@@ -31,7 +31,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         if (hw.fmpac !== undefined) qs.set('i8b_fmpac', hw.fmpac);
         if (hw.moonsound !== undefined) qs.set('i8b_moonsound', hw.moonsound);
         if (hw.ram) qs.set('i8b_ram', hw.ram);
-        return `/runtime/cores/webmsx/embed-v4.html?${qs.toString()}`;
+        return `/runtime/cores/webmsx/embed-v5.html?${qs.toString()}`;
     }
 
     function buildXroarUrl({ withoutCart = false } = {}) {
@@ -46,19 +46,19 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         } else {
             qs.set('cart', defaultCart);
         }
-        return `/runtime/cores/xroar/embed-v4.html?${qs.toString()}`;
+        return `/runtime/cores/xroar/embed-v5.html?${qs.toString()}`;
     }
 
     function buildTrs80Url(modelOverride = null) {
         const qs = new URLSearchParams({ model: modelOverride || hw.model || '3' });
         if (hw.cg) qs.set('cg', hw.cg);
-        return `/runtime/cores/trs80/embed-v5.html?${qs.toString()}`;
+        return `/runtime/cores/trs80/embed-v6.html?${qs.toString()}`;
     }
 
     const corePath = {
         jsbeeb: buildJsbeebUrl(),
         webmsx: buildWebmsxUrl(),
-        apple2: `/runtime/cores/apple2/embed-v3.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-4#ProDOS%202.4.3.po.zip`,
+        apple2: `/runtime/cores/apple2/embed-v5.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-5#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
         oricutron: '/runtime/cores/oricutron/index.html',
         trs80: buildTrs80Url(),
@@ -183,7 +183,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                         type: 'loadDisk',
                         filename,
                         data: Array.from(bytes),
-                        driveIndex: slotId === 'drive1' ? 1 : 0,
+                        driveIndex: (slotId === 'disk1' || slotId === 'drive1') ? 1 : 0,
                         autostart: opts.autostart !== false,
                     },
                     targetOrigin,
@@ -197,7 +197,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                     const absUrl = new URL(opts.mediaUrl, window.location.origin).href;
                     const extra = isTape
                         ? { tape: absUrl, fasttape: '1', ...(opts.autostart ? { autochain: '1' } : {}) }
-                        : { [slotId === 'drive1' ? 'disc2' : 'disc1']: absUrl, ...(opts.autostart ? { autoboot: '1' } : {}) };
+                        : { [(slotId === 'disk1' || slotId === 'drive1') ? 'disc2' : 'disc1']: absUrl, ...(opts.autostart ? { autoboot: '1' } : {}) };
                     iframe.src = runtimeUrl(buildJsbeebUrl(extra));
                     await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
                     return;
@@ -274,6 +274,37 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         },
         async ejectMedia(slotId) {
             mounted.delete(slotId);
+            if (exhibit.driver === 'apple2') {
+                const targetOrigin = (() => {
+                    try { return new URL(iframe?.src || '', window.location.href).origin; }
+                    catch { return '*'; }
+                })();
+                iframe?.contentWindow?.postMessage(
+                    {
+                        type: 'infinite8bit:eject',
+                        slotId,
+                        driveIndex: (slotId === 'disk1' || slotId === 'drive1') ? 1 : 0,
+                    },
+                    targetOrigin,
+                );
+                return;
+            }
+            if (exhibit.driver === 'jsbeeb' && iframe) {
+                iframe.src = runtimeUrl(buildJsbeebUrl());
+                await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
+                return;
+            }
+            if (exhibit.driver === 'xroar' && iframe && slotId === 'cart0') {
+                xroarHadAutostart = false;
+                xroarCurrentWithoutCart = false;
+                const nextUrl = buildXroarUrl({ withoutCart: false });
+                await new Promise(resolve => {
+                    const timer = setTimeout(() => { xroarReadyResolve = null; resolve(); }, 10000);
+                    xroarReadyResolve = () => { clearTimeout(timer); resolve(); };
+                    iframe.src = runtimeUrl(nextUrl);
+                });
+                return;
+            }
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:eject', slotId }, '*');
         },
         focus() {
@@ -345,6 +376,10 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:driveAudio', enabled: Boolean(enabled) }, '*');
         },
         reset() {
+            if (exhibit.driver === 'jsbeeb' && iframe) {
+                iframe.src = iframe.src;
+                return;
+            }
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:reset' }, '*');
         },
         destroy() {

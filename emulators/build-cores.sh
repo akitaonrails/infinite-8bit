@@ -131,6 +131,7 @@ stage_webmsx() {
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v2.html"
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v3.html"
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v4.html"
+    cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v5.html"
     echo "Staged WebMSX in $CORES_OUT/webmsx"
 }
 
@@ -178,7 +179,7 @@ if ml.exists():
     )
     txt = txt.replace(
         'import { handleSetDiskOrFileFromBuffer, prepWritableFile } from "../devices/disk/driveprops"',
-        'import { handleSetDiskOrFileFromBuffer, prepWritableFile, resetAllDiskDrives } from "../devices/disk/driveprops"'
+        'import { handleSetDiskOrFileFromBuffer, prepWritableFile, resetAllDiskDrives, ejectAllDisks } from "../devices/disk/driveprops"'
     )
     txt = txt.replace(
         'event.origin === "null" // VS Code webview sometimes reports null origin',
@@ -199,7 +200,7 @@ if ml.exists():
     if 'event.data.type === "infinite8bit:reset"' not in txt:
         txt = txt.replace(
             'if (event.data.type === "updateParameters") {',
-            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "infinite8bit:type") {\n    const raw = String(event.data.text || "").replace(/\\r?\\n/g, "\\r")\n    if (raw) passPasteText(raw)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
+            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "infinite8bit:eject") {\n    const driveIndex = Number(event.data.driveIndex) || 0\n    if (typeof ejectAllDisks === "function") { ejectAllDisks(driveIndex) } else { resetAllDiskDrives() }\n    if (driveIndex === 0) { setTimeout(() => passSetRunMode(RUN_MODE.NEED_BOOT), 40) }\n    return\n  }\n\n  if (event.data.type === "infinite8bit:type") {\n    const raw = String(event.data.text || "").replace(/\\r?\\n/g, "\\r")\n    if (raw) passPasteText(raw)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
         )
     ml.write_text(txt)
 PY
@@ -210,6 +211,7 @@ PY
         cp -r dist/* "$CORES_OUT/apple2/"
         cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v2.html"
         cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v3.html"
+        cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v5.html"
     )
     echo "Staged Apple2TS in $CORES_OUT/apple2"
 }
@@ -233,6 +235,7 @@ stage_xroar() {
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v2.html"
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v3.html"
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v4.html"
+    cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v5.html"
     echo "Staged XRoar in $CORES_OUT/xroar"
 }
 
@@ -250,6 +253,7 @@ stage_trs80() {
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v3.html"
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v4.html"
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v5.html"
+        cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v6.html"
     )
     echo "Staged TRS-80 in $CORES_OUT/trs80"
 }

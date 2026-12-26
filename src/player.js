@@ -1236,6 +1236,15 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         const ext = (entry.filename || entry.url).split('.').pop()?.toLowerCase();
         const slot = (exhibit.mediaSlots || []).find(s => s.formats.includes(ext)) || exhibit.mediaSlots?.[0];
         const hasBootCmd = Boolean(item.bootCommand);
+        // Launching a new autostart title replaces any previously mounted boot medium in other slots
+        // (e.g., launching an MSX/C64/CoCo floppy or tape clears an inserted ROM cartridge so the old
+        // cartridge never hijacks reset or leaves a stale "MOUNTED" badge in the UI).
+        for (const oldSlotId of [...mountedItemsBySlot.keys()]) {
+            if (oldSlotId !== slot.id) {
+                mountedItemsBySlot.delete(oldSlotId);
+                updateSlotLabel(oldSlotId, '');
+            }
+        }
         await mountIntoSlot(slot.id, bytes, entry.filename || `${item.id}.${ext}`, {
             autostart: true,
             disableCoreAutorun: hasBootCmd,

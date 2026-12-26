@@ -115,6 +115,8 @@ window.addEventListener("message", ev => {
     } else if (msg.type === "infinite8bit:eject") {
         hasMountedMedia = false;
         trs80.loadFloppyDisk(undefined, 0);
+        trs80.reset();
+        scheduleBareBootAutoReady();
     } else if (msg.type === "infinite8bit:reset") {
         trs80.reset();
         scheduleBareBootAutoReady();

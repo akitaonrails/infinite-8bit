@@ -145,7 +145,15 @@
       } catch (err) { console.warn('[xroar type]', err); }
     } else if (msg.type === 'infinite8bit:eject') {
       if (msg.slotId === 'tape0' && wasm_eject_tape) wasm_eject_tape();
-      else if (wasm_eject_disk) wasm_eject_disk(0);
+      else if (msg.slotId === 'cart0') {
+        if (wasm_set_machine_cart) {
+          wasm_set_machine_cart(machine, params.get('cart') || null, null, null);
+        } else {
+          location.reload();
+        }
+      } else if (wasm_eject_disk) {
+        wasm_eject_disk(0);
+      }
     } else if (msg.type === 'infinite8bit:reset') {
       if (wasm_hard_reset) wasm_hard_reset();
       else location.reload();

@@ -44,6 +44,32 @@
     SCREEN_FILTER_MODE: 0,
   };
 
+  function ejectCartridges(keepPower) {
+    const room = window.WMSX && window.WMSX.room;
+    if (!room) return false;
+    let removed = false;
+    try {
+      const slot = room.cartridgeSlot;
+      if (slot && typeof slot.removeCartridge === 'function') {
+        if (slot.cartridgeInserted && slot.cartridgeInserted(0)) {
+          slot.removeCartridge(0, Boolean(keepPower));
+          removed = true;
+        }
+        if (slot.cartridgeInserted && slot.cartridgeInserted(1)) {
+          slot.removeCartridge(1, Boolean(keepPower));
+          removed = true;
+        }
+      } else if (room.machine && room.machine.getCartridgeSocket) {
+        const sock = room.machine.getCartridgeSocket();
+        if (sock && typeof sock.removeCartridge === 'function') {
+          if (sock.removeCartridge(0, Boolean(keepPower))) removed = true;
+          if (sock.removeCartridge(1, Boolean(keepPower))) removed = true;
+        }
+      }
+    } catch (e) { console.warn('[webmsx eject cart]', e); }
+    return removed;
+  }
+
   var pendingMessages = [];
   function handleMsg(msg) {
     const room = window.WMSX && window.WMSX.room;
@@ -60,16 +86,38 @@
         : 'AUTO';
       const data = new Uint8Array(msg.bytes);
       const autostart = msg.autostart !== false;
+      // On a real MSX, ROM cartridges always take boot priority over floppies and BASIC/tape,
+      // and floppies auto-boot over BASIC/tape. When autostarting a new title, clear other slots
+      // so leftover cartridges/disks/tapes never hijack Reset or subsequent ejects.
+      let removedCart = false;
+      if (autostart) {
+        if (openType === 'DISK' || openType === 'TAPE') {
+          removedCart = ejectCartridges(true);
+        }
+        if (openType === 'ROM' || openType === 'TAPE') {
+          try { if (room.diskDrive && typeof room.diskDrive.removeStack === 'function') room.diskDrive.removeStack(0); } catch (e) {}
+        }
+        if (openType === 'ROM' || openType === 'DISK') {
+          try { if (room.cassetteDeck && typeof room.cassetteDeck.userRemoveTape === 'function') room.cassetteDeck.userRemoveTape(); } catch (e) {}
+        }
+      }
       room.fileLoader.loadFromContent(name, data, openType, 0, autostart);
       if (autostart && openType === 'DISK') {
         setTimeout(function () { room.machine && room.machine.reset && room.machine.reset(); }, 250);
       } else if (autostart && openType === 'TAPE') {
+        if (removedCart && room.machine && room.machine.reset) {
+          room.machine.reset();
+        }
         setTimeout(function () {
           try {
-            const cs = room.machine && room.machine.getCassetteSocket && room.machine.getCassetteSocket();
-            if (cs && cs.typeAutoRunCommand) cs.typeAutoRunCommand();
+            if (room.cassetteDeck && typeof room.cassetteDeck.userTypeCurrentAutoRunCommand === 'function') {
+              room.cassetteDeck.userTypeCurrentAutoRunCommand();
+            } else {
+              const cs = room.machine && room.machine.getCassetteSocket && room.machine.getCassetteSocket();
+              if (cs && cs.typeAutoRunCommand) cs.typeAutoRunCommand();
+            }
           } catch (e) {}
-        }, 1200);
+        }, removedCart ? 3600 : 1200);
       }
     } else if (msg.type === 'infinite8bit:type' && msg.text && room.machine && room.machine.typeString) {
       room.machine.typeString(String(msg.text).replace(/\r?\n/g, '\r'));
@@ -77,15 +125,20 @@
       if (msg.key === 'Enter') room.machine.typeString('\r');
       else if (msg.key.length === 1) room.machine.typeString(msg.key);
     } else if (msg.type === 'infinite8bit:eject') {
-      if (msg.slotId === 'disk0' && room.machine && room.machine.getDiskDriveSocket) {
-        try { room.machine.getDiskDriveSocket().removeStack(0); } catch (e) {}
-      } else if (msg.slotId === 'cart0' && room.machine && room.machine.getCartridgeSocket) {
-        try { room.machine.getCartridgeSocket().insert(null, 0, false); } catch (e) {}
-      } else if (msg.slotId === 'tape0' && room.machine && room.machine.getCassetteSocket) {
+      if (msg.slotId === 'disk0') {
         try {
-          const deck = room.machine.getCassetteSocket().getDeck();
-          if (deck && deck.removeTape) deck.removeTape();
-        } catch (e) {}
+          if (room.diskDrive && typeof room.diskDrive.removeStack === 'function') room.diskDrive.removeStack(0);
+        } catch (e) { console.warn('[webmsx eject disk]', e); }
+      } else if (msg.slotId === 'cart0') {
+        // Remove cartridge from Slot 1/2 and reset so MSX returns cleanly to BASIC instead of rebooting into the old ROM
+        ejectCartridges(false);
+        setTimeout(function () { room.machine && room.machine.reset && room.machine.reset(); }, 120);
+      } else if (msg.slotId === 'tape0') {
+        try {
+          if (room.cassetteDeck && typeof room.cassetteDeck.userRemoveTape === 'function') {
+            room.cassetteDeck.userRemoveTape();
+          }
+        } catch (e) { console.warn('[webmsx eject tape]', e); }
       }
     } else if (msg.type === 'infinite8bit:reset') {
       room.machine && room.machine.reset && room.machine.reset();

@@ -482,3 +482,51 @@ test('Use case: C64 T64 warp loading, Apple IIe cross-origin disk autostart, and
         assert.ok(colors.size >= 4, `${sw} should render multi-color game screen (got ${colors.size} colors)`);
     }
 });
+
+test('Use case: Load & eject routines cleanly unload cartridges, disks, and tapes across all 7 emulator drivers', () => {
+    const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+    const webmsxHtml = fs.readFileSync(path.join(root, 'emulators/harnesses/webmsx.html'), 'utf8');
+    const xroarHtml = fs.readFileSync(path.join(root, 'emulators/harnesses/xroar.html'), 'utf8');
+    const oricHtml = fs.readFileSync(path.join(root, 'emulators/harnesses/oricutron.html'), 'utf8');
+    const trs80Ts = fs.readFileSync(path.join(root, 'emulators/trs80-embed/main.ts'), 'utf8');
+    const buildSh = fs.readFileSync(path.join(root, 'emulators/build-cores.sh'), 'utf8');
+    const webDrivers = fs.readFileSync(path.join(root, 'src/emulators/web-drivers.js'), 'utf8');
+    const libretroDriver = fs.readFileSync(path.join(root, 'src/emulators/libretro-driver.js'), 'utf8');
+    const playerJs = fs.readFileSync(path.join(root, 'src/player.js'), 'utf8');
+
+    // 1. WebMSX: ejects cartridges via real removeCartridge(), clears cartridges before autostarting DISK/TAPE,
+    //    and uses real room.diskDrive.removeStack() & room.cassetteDeck.userRemoveTape().
+    assert.ok(webmsxHtml.includes('removeCartridge('), 'WebMSX must use real removeCartridge() API');
+    assert.ok(!webmsxHtml.includes('.insert(null'), 'WebMSX must not call nonexistent getCartridgeSocket().insert(null)');
+    assert.ok(webmsxHtml.includes('room.diskDrive.removeStack'), 'WebMSX must eject disks via room.diskDrive.removeStack(0)');
+    assert.ok(webmsxHtml.includes('room.cassetteDeck.userRemoveTape'), 'WebMSX must eject tapes via room.cassetteDeck.userRemoveTape()');
+    assert.ok(webmsxHtml.includes("openType === 'DISK' || openType === 'TAPE'") && webmsxHtml.includes('ejectCartridges(true)'),
+        'WebMSX must eject inserted cartridges before booting a floppy or tape');
+
+    // 2. XRoar: handles cart0 eject (both in harness via wasm_set_machine_cart and in web-drivers via clean reload)
+    assert.ok(xroarHtml.includes("msg.slotId === 'cart0'") && xroarHtml.includes('wasm_set_machine_cart'),
+        'XRoar harness must unload cart0 via wasm_set_machine_cart');
+    assert.ok(webDrivers.includes("exhibit.driver === 'xroar' && iframe && slotId === 'cart0'"),
+        'web-drivers must cleanly reload XRoar on cart0 eject');
+
+    // 3. Apple2TS & jsbeeb: map disk1 properly (not only drive1) and handle eject cleanly
+    assert.ok(webDrivers.includes("slotId === 'disk1' || slotId === 'drive1'"), 'Apple2TS/jsbeeb must recognize catalog disk1 slotId');
+    assert.ok(buildSh.includes('event.data.type === "infinite8bit:eject"') && buildSh.includes('ejectAllDisks'),
+        'Apple2TS embed must handle infinite8bit:eject');
+    assert.ok(webDrivers.includes("exhibit.driver === 'jsbeeb' && iframe") && webDrivers.includes('buildJsbeebUrl()'),
+        'jsbeeb ejectMedia must reload a clean BBC Micro instance');
+
+    // 4. TRS-80 & Oricutron: reset cleanly on eject
+    assert.ok(trs80Ts.includes('msg.type === "infinite8bit:eject"') && trs80Ts.includes('scheduleBareBootAutoReady()'),
+        'TRS-80 eject must unload floppy, reset, and return to READY');
+    assert.ok(oricHtml.includes("msg.type === 'infinite8bit:eject'") && oricHtml.includes('__infinite8bitOricMedia'),
+        'Oricutron eject must clear staged media and reload');
+
+    // 5. Libretro WASM: ejectMedia reboots clean bare instance when ejecting cart0 or last mounted media
+    assert.ok(libretroDriver.includes("slotId === 'cart0'") && libretroDriver.includes('await bootInstance(null)'),
+        'libretro-driver ejectMedia must physically unload ejected cartridge/media via clean bootInstance(null)');
+
+    // 6. Player UI clears stale mounted badges in other slots when launching a new autostart title
+    assert.ok(playerJs.includes('for (const oldSlotId of [...mountedItemsBySlot.keys()])'),
+        'launchLibraryItem must clear conflicting slot mount state when switching media formats');
+});
