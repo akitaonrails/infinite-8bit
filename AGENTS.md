@@ -8,7 +8,7 @@ Whenever deploying changes:
    - Confirm zero personal/private infrastructure details are tracked in Git.
 2. **Deploy to Netlify first (faster)**:
    - Push to `origin main` (Git-connected Netlify auto-builds from `netlify.toml`).
-   - If runtime/media assets changed under `~/.local/share/infinite-8bit/{media,runtime}`, upload a new immutable release to S3 (`scripts/upload-s3.sh release ...`) and update `INFINITE_8BIT_ASSET_BASE_URL` on Netlify.
+   - If runtime/media assets changed under `~/.local/share/infinite-8bit/{media,runtime}`, sync in-place to S3 via `scripts/upload-s3.sh live` (updates `s3://<bucket>/site/live/` with zero Netlify env-var edits; SHA-256 media objects are cached `immutable` while `index.json` & previews use `max-age=60, must-revalidate`).
    - Verify the live Netlify deployment before moving on.
 3. **Deploy to Homelab second**:
    - Run `scripts/deploy-homelab.sh` (reads private target host, bind address, and remote data path strictly from `~/.config/infinite-8bit/config.env`).

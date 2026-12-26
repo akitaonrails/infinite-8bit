@@ -7,8 +7,8 @@ When `INFINITE_8BIT_ASSET_BASE_URL` is unset, `python3 scripts/build-netlify.py`
 ## Architecture
 
 - **Netlify**: Serves the Vite frontend (`/`), SPA routes (`/* -> /index.html`), `/assets/*` (exploded hardware diagrams & skeuomorphic media artwork), and `/site-config.json`, with `COOP: same-origin` and `COEP: require-corp` (`netlify.toml`).
-- **Netlify `/runtime/*` Proxy**: Generated `_redirects` proxies `/runtime/*` on the same origin to CloudFront `/site/<release>/runtime/:splat` (`200`) so embedded emulator iframes (`WebMSX`, `jsbeeb`, `Apple2TS`, `XRoar`, `Oricutron`, `TRS-80`) stay same-origin and cross-origin isolated.
-- **CloudFront + Private S3**: Serves `/site/<release>/media/*` directly to the browser over CORS and caches immutable release assets at the edge. The `/nas/*` backup prefix stays completely private (`403`).
+- **Netlify `/runtime/*` Proxy**: Generated `_redirects` proxies `/runtime/*` on the same origin to CloudFront `/site/live/runtime/:splat` (`200`) so embedded emulator iframes (`WebMSX`, `jsbeeb`, `Apple2TS`, `XRoar`, `Oricutron`, `TRS-80`) stay same-origin and cross-origin isolated.
+- **CloudFront + Private S3**: Serves `/site/live/media/*` directly to the browser over CORS and caches SHA-256 content-addressed objects forever (`immutable`) while revalidating `media/index.json` and `runtime/previews/*` via `Cache-Control: public, max-age=60, must-revalidate`. The `/nas/*` backup prefix stays completely private (`403`).
 
 ## 1. Create a Private S3 Bucket & Scoped IAM Policy
 
@@ -27,7 +27,22 @@ INFINITE_8BIT_REGION=us-east-2
 
 Requires `aws`, `rclone`, and `flock`.
 
-## 3. Back Up the Archive & Upload an Immutable Website Release
+## 3. Sync Live Website Assets (`site/live/`) & Back Up Archive
+
+### Recommended: Fixed Live Prefix (`s3://<bucket>/site/live/`)
+Upload only changed `media/` and `runtime/` files in-place — **zero S3 duplication and zero Netlify env-var edits on updates**:
+
+```sh
+scripts/upload-s3.sh live --dry-run
+scripts/upload-s3.sh live
+```
+
+Cache-Control headers are applied automatically per path:
+- `media/objects/*` (SHA-256 content-addressed): `public, max-age=31536000, immutable`
+- `runtime/cores/*`: `public, max-age=3600`
+- `media/index.json` & `runtime/previews/*`: `public, max-age=60, must-revalidate`
+
+*(Optional)* Set `INFINITE_8BIT_CLOUDFRONT_ID` in `~/.config/infinite-8bit/config.env` if your IAM user has `cloudfront:CreateInvalidation` for instant edge purges.
 
 ### Full NAS Backup (`s3://<bucket>/nas/`)
 ```sh
@@ -36,20 +51,8 @@ scripts/upload-s3.sh archive
 scripts/upload-s3.sh verify
 ```
 
-### Immutable Website Release (`s3://<bucket>/site/<release-id>/`)
-Stage a clean, symlink-free directory containing **only** `media/` and `runtime/`, then upload and MD5-verify it:
-
-```sh
-RELEASE_ID=2026-12-25
-STAGE_DIR="/tmp/infinite8bit-release-${RELEASE_ID}"
-rm -rf "$STAGE_DIR" && mkdir -p "$STAGE_DIR"
-cp -r ~/.local/share/infinite-8bit/media ~/.local/share/infinite-8bit/runtime "$STAGE_DIR/"
-
-scripts/upload-s3.sh release "$STAGE_DIR" "$RELEASE_ID"
-rm -rf "$STAGE_DIR"
-```
-
-Every release uses a unique `RELEASE_ID` with `rclone copy --immutable` so existing objects are never overwritten.
+### Optional: Immutable Versioned Snapshots (`s3://<bucket>/site/<release-id>/`)
+If you prefer frozen point-in-time releases instead of `site/live/`, stage a directory with only `media/` and `runtime/` and run `scripts/upload-s3.sh release "$STAGE_DIR" "$RELEASE_ID"`.
 
 ## 4. Configure CloudFront (OAC, CORS, Cache & COEP/CORP)
 
@@ -79,7 +82,7 @@ Every release uses a unique `RELEASE_ID` with `rclone copy --immutable` so exist
    ```
    > Use the CloudFront **Distribution ID** (e.g. `E1A2B3C4D5E6F7`), not the `.cloudfront.net` domain name.
 3. **S3 CORS**: Apply [`deploy/s3-cors.example.json`](../deploy/s3-cors.example.json) with your Netlify subdomain and custom domain in `AllowedOrigins`.
-4. **CloudFront Cache Policy**: Create a cache policy (e.g. `Infinite8Bit-CORS-Cache`) that includes **`Origin`**, `Access-Control-Request-Method`, and `Access-Control-Request-Headers` in the **Cache Key** (long TTL, e.g. `86400`+ seconds), and pair it with Origin Request Policy **`CORS-S3Origin`**.
+4. **CloudFront Cache Policy**: Create a cache policy (e.g. `Infinite8Bit-CORS-Cache`) with **Minimum TTL = `0`** (so CloudFront honors S3's `Cache-Control` headers for `immutable` objects vs 60-second `index.json`/`previews`), **Default TTL = `86400`**, and include **`Origin`**, `Access-Control-Request-Method`, and `Access-Control-Request-Headers` in the **Cache Key**. Pair it with Origin Request Policy **`CORS-S3Origin`**.
    > Including `Origin` in the cache key prevents CloudFront from serving a cached `Access-Control-Allow-Origin` header from one hostname to another.
 5. **CloudFront Response Headers Policy**: Create a custom policy (e.g. `Infinite8Bit-COEP-CORP`) with two custom headers (**Origin override** checked):
    - `Cross-Origin-Embedder-Policy: require-corp`
@@ -90,8 +93,8 @@ Attach both policies to your CloudFront behavior.
 ## 5. Connect Netlify
 
 1. Import your repository in Netlify (**Branch**: `main`). [`netlify.toml`](../netlify.toml) sets `command = "python3 scripts/build-netlify.py"` and `publish = "dist"`.
-2. In **Project configuration → Environment variables**, set:
-   - `INFINITE_8BIT_ASSET_BASE_URL` = `https://<YOUR-DIST>.cloudfront.net/site/2026-12-25/`
+2. In **Project configuration → Environment variables**, set once and never edit again:
+   - `INFINITE_8BIT_ASSET_BASE_URL` = `https://<YOUR-DIST>.cloudfront.net/site/live/`
    - *(Optional)* `GOOGLE_ANALYTICS_ID` = `G-XXXXXXXXXX` (GA4) **or** `GTM-XXXXXXXX` (Google Tag Manager)
 3. Deploy!
 
@@ -117,7 +120,7 @@ curl -fsSI https://your-domain.example/runtime/cores/vice_x64sc.wasm
 
 # 3. Confirm direct CloudFront media returns per-origin CORS + COEP/CORP
 curl -fsSI -H 'Origin: https://your-domain.example' \
-  https://<YOUR-DIST>.cloudfront.net/site/2026-12-25/media/index.json
+  https://<YOUR-DIST>.cloudfront.net/site/live/media/index.json
 
 # 4. Confirm private /nas/ prefix is blocked (403)
 curl -sSI https://<YOUR-DIST>.cloudfront.net/nas/media/index.json | head -n 1
