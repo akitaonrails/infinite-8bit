@@ -3,13 +3,10 @@ import { mediaUrl } from './media-url.js';
 import { periods } from './periods.js';
 import { mountPlayer } from './player.js';
 import { normalizeSoftwareCategory, software } from './software.js';
+import { escapeHtml as escape } from './utils/html.js';
 import './style.css';
 
 const app = document.querySelector('#app');
-
-const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[ch]);
 
 const exhibitPath = exhibit => `/${exhibit.year}/${exhibit.id}`;
 const mark = '<span class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>';
