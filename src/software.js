@@ -327,6 +327,36 @@ export const software = [
     { id: 'bbc-art-studio', name: 'The Art Studio (BBC)', exhibits: ['bbc-b', 'bbc-master'], category: 'Creativity', kind: 'Floppy', year: 1989, source: 'bbc/art-studio', note: 'Mode 1/2 pixel art paint suite for BBC Micro & Master.' },
     { id: 'bbc-fleet-street', name: 'Fleet Street Editor', exhibits: ['bbc-b', 'bbc-master'], category: 'Productivity', kind: 'Floppy', year: 1985, source: 'bbc/fleet-street', note: 'Mirrorsoft’s famous 8-bit desktop publishing & newsletter layout suite.' },
     { id: 'msx-zen-asm', name: 'Kuma Zen Z80 Assembler', exhibits: ['msx1', 'msx2'], category: 'Programming', kind: 'Cartridge', year: 1986, source: 'msx/zen-asm', note: 'Instant-boot ROM cartridge Z80 editor, assembler, and machine-code monitor for MSX.' },
+
+    // --- Non-Cartridge Floppy & Cassette Classics (VIC-20, MSX1/2, C64, BBC Micro, Dragon 32) ---
+    { id: 'vic20-lunar-rescue', name: 'Lunar Rescue (VIC-20)', exhibits: ['vic20'], category: 'Game', kind: 'Floppy', year: 1983, source: 'vic20/lunar-rescue', note: 'Rabbit Software’s tense VIC-20 arcade rescue lander & shooter on 1541 floppy.' },
+    { id: 'vic20-space-storm', name: 'Space Storm (VIC-20)', exhibits: ['vic20'], category: 'Game', kind: 'Floppy', year: 1982, source: 'vic20/space-storm', note: 'Fast-paced 1541 disk shoot-’em-up classic for the Commodore VIC-20.' },
+    { id: 'vic20-asteroids', name: 'Asteroids (VIC-20 Disk)', exhibits: ['vic20'], category: 'Game', kind: 'Floppy', year: 1982, source: 'vic20/asteroids', note: 'Arcadia’s classic space-rock blaster preserved on Commodore 1541 floppy.' },
+    { id: 'vic20-jetpac', name: 'Jetpac (VIC-20)', exhibits: ['vic20'], category: 'Game', kind: 'Cassette', year: 1983, source: 'vic20/jetpac', note: 'Rare cassette-only VIC-20 port of Ultimate Play the Game’s iconic jetpack shooter.' },
+    { id: 'vic20-blitz', name: 'Blitz (VIC-20)', exhibits: ['vic20'], category: 'Game', kind: 'Cassette', year: 1982, source: 'vic20/blitz', note: 'Commodore’s beloved cassette-only city-bomber arcade classic for the VIC-20.' },
+    { id: 'vic20-arcadia', name: 'Arcadia (VIC-20)', exhibits: ['vic20'], category: 'Game', kind: 'Cassette', year: 1982, source: 'vic20/arcadia', note: 'Imagine Software’s blistering cassette-only UK space shooter.' },
+    { id: 'vic20-metagalactic-llamas', name: 'Metagalactic Llamas', exhibits: ['vic20'], category: 'Game', kind: 'Cassette', year: 1983, source: 'vic20/metagalactic-llamas', note: 'Jeff Minter’s cult psychedelic Llamasoft shooter — cassette-only VIC-20 classic.' },
+
+    { id: 'msx-zork1', name: 'Zork I (MSX-DOS)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Floppy', year: 1982, source: 'msx/zork1', note: 'Infocom’s landmark interactive fiction adventure on MSX-DOS 3.5" floppy.' },
+    { id: 'msx-hobbit', name: 'The Hobbit (MSX)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Floppy', year: 1985, source: 'msx/hobbit', note: 'Melbourne House’s illustrated Tolkien adventure with real-time NPCs on MSX disk.' },
+    { id: 'msx-head-over-heels', name: 'Head Over Heels (MSX)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Floppy', year: 1987, source: 'msx/head-over-heels', note: 'Jon Ritman’s isometric two-character puzzle-adventure masterpiece on MSX floppy.' },
+    { id: 'msx-knight-lore', name: 'Knight Lore (MSX)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Floppy', year: 1985, source: 'msx/knight-lore', note: 'Ultimate’s pioneering Filmation isometric 3D adventure on MSX floppy.' },
+    { id: 'msx-manic-miner', name: 'Manic Miner (MSX Tape)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Cassette', year: 1984, source: 'msx/manic-miner', note: 'Matthew Smith’s iconic 20-cavern platformer preserved on MSX data cassette.' },
+    { id: 'msx-chuckie-egg', name: 'Chuckie Egg (MSX Tape)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Cassette', year: 1984, source: 'msx/chuckie-egg', note: 'A&F Software’s frantic hen-house ladder platformer on MSX cassette.' },
+    { id: 'msx-auf-wiedersehen-monty', name: 'Auf Wiedersehen Monty (MSX)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Cassette', year: 1987, source: 'msx/auf-wiedersehen-monty', note: 'Gremlin Graphics’ European Monty Mole platform-adventure on MSX tape.' },
+    { id: 'msx-la-abadia', name: 'La Abadía del Crimen (MSX)', exhibits: ['msx1', 'msx2'], category: 'Game', kind: 'Cassette', year: 1988, source: 'msx/la-abadia', note: 'Opera Soft’s acclaimed Spanish isometric mystery inspired by The Name of the Rose.' },
+    { id: 'msx2-dragon-slayer-4', name: 'Dragon Slayer IV: Drasle Family', exhibits: ['msx2'], category: 'Game', kind: 'Floppy', year: 1987, source: 'msx/dragon-slayer-4', note: 'Falcom’s sprawling side-scrolling action-RPG classic on MSX2 3.5" floppy.' },
+    { id: 'msx2-laydock', name: 'Laydock (MSX2)', exhibits: ['msx2'], category: 'Game', kind: 'Floppy', year: 1986, source: 'msx/laydock', note: 'T&E Soft’s acclaimed MSX2 vertical-scrolling sci-fi shoot-’em-up on floppy.' },
+
+    { id: 'c64-exploding-fist', name: 'The Way of the Exploding Fist', exhibits: ['c64'], category: 'Game', kind: 'Cassette', year: 1985, source: 'c64/exploding-fist', note: 'Melbourne House’s landmark 1-on-1 karate classic preserved on C64 Datassette tape.', joystick: { port: 2 } },
+    { id: 'c64-cauldron', name: 'Cauldron (C64 Tape)', exhibits: ['c64'], category: 'Game', kind: 'Cassette', year: 1985, source: 'c64/cauldron', note: 'Palace Software’s cult Halloween witch broomstick & cavern platform-shooter on tape.', joystick: { port: 2 } },
+    { id: 'c64-saboteur', name: 'Saboteur! (C64 Tape)', exhibits: ['c64'], category: 'Game', kind: 'Cassette', year: 1986, source: 'c64/saboteur', note: 'Durell’s iconic ninja stealth-infiltration adventure on C64 Datassette.', joystick: { port: 2 } },
+
+    { id: 'bbc-codename-droid', name: 'Codename: Droid', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Cassette', year: 1987, source: 'bbc/codename-droid', note: 'Superior Software’s acclaimed BBC Micro run-and-gun sequel to Stryker’s Run on UEF tape.' },
+    { id: 'bbc-crazee-rider', name: 'Crazee Rider', exhibits: ['bbc-b', 'bbc-master'], category: 'Game', kind: 'Cassette', year: 1987, source: 'bbc/crazee-rider', note: 'Kevin Edwards’ ultra-smooth BBC Micro motorcycle racer preserved on UEF cassette.' },
+
+    { id: 'dragon-dungeon-raid', name: 'Dungeon Raid (DragonDOS)', exhibits: ['dragon32'], category: 'Game', kind: 'Floppy', year: 1984, source: 'dragon/dungeon-raid', note: 'Microdeal’s DragonDOS 5.25" floppy dungeon action-adventure.' },
+    { id: 'dragon-graphics-studio', name: 'Dragon Graphics Studio', exhibits: ['dragon32'], category: 'Creativity', kind: 'Floppy', year: 1989, source: 'dragon/graphics-studio', note: 'Knight Software’s disk-based pixel-art & bitmap graphics suite for DragonDOS.' },
 ];
 
 export function softwareFor(exhibit, titles = software) {

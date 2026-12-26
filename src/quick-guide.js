@@ -7,7 +7,7 @@ const MACHINE_TIPS = {
     'pet-4032': {
         mount: 'Open Software Library for 1-click Mount & Boot, or drop a .d64/.prg/.tap file onto the CRT.',
         load: 'Type LOAD "$",8 then LIST to inspect a disk, or LOAD "*",8 then RUN. Use Quick Commands in Drives & Commands.',
-        extra: 'Arrow keys & Space map to PETSCII games. Copy/Paste BASIC works right from the toolbar!',
+        extra: 'Arrow keys & Space map to PETSCII games. Copy/Paste BASIC with Super+C/V or Ctrl+Shift+C/V!',
     },
     'trs80-m3': {
         mount: 'Open Software Library or drop a .dsk / .jv1 / .cmd / .cas image onto the monochrome CRT.',
@@ -30,9 +30,9 @@ const MACHINE_TIPS = {
         extra: 'Maxed out with 6502 Tube Co-Processor, Music 5000 synth, and TMS5220 Speech!',
     },
     c64: {
-        mount: 'Click Mount & Boot in Software Library — games auto-boot! Use Drives & Commands or My Floppies to swap Disk B.',
+        mount: 'Click Mount & Boot in Software Library — games auto-boot! Use Drives & Commands or My Media to swap Disk B.',
         load: 'Manual disk load: LOAD "*",8,1 then RUN. Directory: LOAD "$",8 then LIST. Or use Quick Commands.',
-        extra: 'Most C64 games use Joystick Port 2 (pre-selected; click Port 2 to swap). Copy BASIC extracts your program back to clipboard!',
+        extra: 'Most C64 games use Joystick Port 2 (pre-selected; click Port 2 to swap). Super+C / Ctrl+Shift+C copies BASIC to clipboard!',
     },
     'zx-spectrum-48': {
         mount: 'Click Mount & Boot in Software Library to fast-load .tzx / .tap / .z80 games.',
@@ -82,7 +82,7 @@ const MACHINE_TIPS = {
     'cpc-6128': {
         mount: 'Click Mount & Boot in Software Library to auto-run 3" .dsk games and CP/M Plus (576 KB max RAM active!).',
         load: 'Manual floppy: type CAT, then RUN"PROGRAM. For Digital Research CP/M Plus, type |CPM.',
-        extra: 'Create your own 3" Extended DSK floppies in My Floppies to save Locomotive BASIC programs.',
+        extra: 'Create your own 3" Extended DSK floppies in My Media to save Locomotive BASIC programs.',
     },
     msx2: {
         mount: 'Click Mount & Boot in Software Library to launch MSX2 & MSX1 cartridges/disks (4 MB + FM-PAC + OPL4 active!).',
@@ -130,7 +130,7 @@ export function quickGuideDialogMarkup(exhibit) {
     const tip = MACHINE_TIPS[exhibit.id] || {
         mount: 'Open Software Library for 1-click Mount & Boot, or drop a disk/tape/cartridge onto the CRT.',
         load: 'Use Drives & Commands → Quick Commands to type the native load command automatically.',
-        extra: 'Use Paste BASIC (Ctrl+Shift+V), Keyboard Map, and My Floppies/Cassettes from the toolbar and bottom dock.',
+        extra: 'Use Super+C/V or Ctrl+Shift+C/V to Copy/Paste BASIC, and My Media to manage your own disks, tapes & cartridges.',
     };
     const hasFloppy = (exhibit.mediaSlots || []).some(s => s.kind === 'floppy');
     const hasTape = (exhibit.mediaSlots || []).some(s => s.kind === 'cassette');
@@ -159,7 +159,7 @@ export function quickGuideDialogMarkup(exhibit) {
             <div class="guide-step">
                 <div class="guide-step-icon" aria-hidden="true">⌨🎮</div>
                 <h3>3. Play, Paste &amp; Copy</h3>
-                <p>${escape(tip.extra)}${hasTape && hasFloppy ? ' Create your own disks & tapes in My Floppies / My Cassettes.' : ''}</p>
+                <p>${escape(tip.extra)}${hasTape && hasFloppy ? ' Create your own disks & tapes in My Media.' : ''}</p>
             </div>
         </div>
         <div class="guide-footer">

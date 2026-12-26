@@ -34,7 +34,7 @@ export function personalMediaDrawerMarkup(exhibit, kind) {
     <div class="media-rack" data-personal-list="${kind}"></div>`;
 }
 
-export function attachPersonalMedia(root, exhibit, kind, { mountSlot, readSlot, ejectSlot, isRunning }) {
+export function attachPersonalMedia(root, exhibit, kind, { mountSlot, readSlot, ejectSlot, isRunning, onCountChange }) {
     const form = root.querySelector(`[data-personal-create="${kind}"]`);
     const list = root.querySelector(`[data-personal-list="${kind}"]`);
     const status = root.querySelector(`[data-personal-status="${kind}"]`);
@@ -64,6 +64,7 @@ export function attachPersonalMedia(root, exhibit, kind, { mountSlot, readSlot, 
     async function render() {
         const all = (await mediaStore()).filter(item => item.kind === kind);
         all.sort((a, b) => a.name.localeCompare(b.name));
+        onCountChange?.(kind, all.length);
         if (!all.length) {
             list.innerHTML = `<p class="floppy-empty">No saved ${kind === 'cassette' ? 'cassettes' : 'floppies'} yet. Create one above to save your own programs or games.</p>`;
             return;

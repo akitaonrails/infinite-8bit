@@ -9,16 +9,19 @@
 import { resolveWebHardwareParams } from '../hardware-slots.js';
 import { runtimeUrl } from '../media-url.js';
 
-export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity, driveAudio = true, hardwareConfig = null }) {
+export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity, onShortcut, driveAudio = true, hardwareConfig = null }) {
     const isMsx2 = exhibit.id === 'msx2';
     const hw = resolveWebHardwareParams(exhibit.id, hardwareConfig);
     const jsbeebNoise = driveAudio === false ? '&noseek=1' : '';
 
-    function buildJsbeebUrl() {
+    function buildJsbeebUrl(extra = {}) {
         const qs = new URLSearchParams({ model: exhibit.defaultModel || 'B-DFS1.2', embed: '1' });
         if (hw.coProcessor === 'true') qs.set('coProcessor', 'true');
         if (hw.music5000 === 'true') qs.set('music5000', 'true');
         if (hw.hasSpeech === 'true') qs.set('hasSpeech', 'true');
+        for (const [k, v] of Object.entries(extra)) {
+            if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+        }
         return `/runtime/cores/jsbeeb/index.html?${qs.toString()}${jsbeebNoise}`;
     }
 
@@ -80,6 +83,32 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
             iframe.title = exhibit.name;
             container.replaceChildren(iframe);
             await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
+            // Forward Super+C/V and Ctrl+Shift+C/V from same-origin emulator iframes to host clipboard handlers
+            if (onShortcut) {
+                const bindIframeShortcuts = () => {
+                    try {
+                        const win = iframe?.contentWindow;
+                        if (!win || win.__i8bShortcutBound) return;
+                        win.__i8bShortcutBound = true;
+                        win.addEventListener('keydown', ev => {
+                            const isSuper = ev.metaKey && !ev.ctrlKey && !ev.altKey;
+                            const isCtrlShift = ev.ctrlKey && ev.shiftKey && !ev.altKey && !ev.metaKey;
+                            if (!isSuper && !isCtrlShift) return;
+                            if (ev.code === 'KeyV') {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                onShortcut('paste');
+                            } else if (ev.code === 'KeyC') {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                onShortcut('copy');
+                            }
+                        }, true);
+                    } catch { /* cross-origin safeguard */ }
+                };
+                bindIframeShortcuts();
+                iframe.addEventListener('load', bindIframeShortcuts);
+            }
             if (exhibit.driver === 'apple2') {
                 await new Promise(resolve => setTimeout(resolve, 600));
             }
@@ -93,6 +122,29 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
                     window.location.origin,
                 );
                 return;
+            }
+            if (exhibit.driver === 'jsbeeb' && iframe) {
+                const ext = (filename || '').split('.').pop()?.toLowerCase() || '';
+                const isTape = ext === 'uef' || ext === 'csw' || slotId === 'tape0';
+                if (opts.mediaUrl) {
+                    const absUrl = new URL(opts.mediaUrl, window.location.origin).href;
+                    const extra = isTape
+                        ? { tape: absUrl, ...(opts.autostart ? { autochain: '1' } : {}) }
+                        : { [slotId === 'drive1' ? 'disc2' : 'disc1']: absUrl, ...(opts.autostart ? { autoboot: '1' } : {}) };
+                    iframe.src = runtimeUrl(buildJsbeebUrl(extra));
+                    await new Promise(resolve => { iframe.addEventListener('load', resolve, { once: true }); });
+                    return;
+                }
+                try {
+                    const input = iframe.contentDocument?.getElementById('media-open');
+                    if (input) {
+                        const dt = new DataTransfer();
+                        dt.items.add(new File([bytes], filename || (isTape ? 'tape.uef' : 'disk.ssd')));
+                        input.files = dt.files;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                        return;
+                    }
+                } catch { /* fall through */ }
             }
             iframe?.contentWindow?.postMessage(
                 { type: 'infinite8bit:mount', slotId, filename, bytes, autostart: Boolean(opts.autostart) },

@@ -1797,6 +1797,150 @@
       "exhibit": "zx81",
       "url": "https://archive.org/download/VU-Calc_1981_Psion_Software_Sinclair_Research_16K/VU-Calc_1981_Psion_Software_Sinclair_Research_16K.p",
       "filename": "VU-Calc_1981_Psion_Software_Sinclair_Research_16K.p"
+    },
+    {
+      "software": "vic20/lunar-rescue",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BD64%5D%20%28TOSEC-v2011-11-29_CM%29%2FLunar%20Rescue%20%281983%29%28Rabbit%29%5B8k%5D.zip",
+      "filename": "Lunar Rescue (1983)(Rabbit)[8k].zip"
+    },
+    {
+      "software": "vic20/space-storm",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BD64%5D%20%28TOSEC-v2011-11-29_CM%29%2FSpace%20Storm%20%281982%29%28Rabbit%29.zip",
+      "filename": "Space Storm (1982)(Rabbit).zip"
+    },
+    {
+      "software": "vic20/asteroids",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BD64%5D%20%28TOSEC-v2011-11-29_CM%29%2FAsteroids%20%281982%29%28Arcadia%29.zip",
+      "filename": "Asteroids (1982)(Arcadia).zip"
+    },
+    {
+      "software": "vic20/jetpac",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BTAP%5D%20%28TOSEC-v2011-11-12_CM%29%2FJetpac%20%281983%29%28Ultimate%29%5B8k%5D.zip",
+      "filename": "Jetpac (1983)(Ultimate)[8k].zip"
+    },
+    {
+      "software": "vic20/blitz",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BTAP%5D%20%28TOSEC-v2011-11-12_CM%29%2FBlitz%20%281982%29%28Commodore%29.zip",
+      "filename": "Blitz (1982)(Commodore).zip"
+    },
+    {
+      "software": "vic20/arcadia",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BTAP%5D%20%28TOSEC-v2011-11-12_CM%29%2FArcadia%20%281982%29%28Imagine%29.zip",
+      "filename": "Arcadia (1982)(Imagine).zip"
+    },
+    {
+      "software": "vic20/metagalactic-llamas",
+      "exhibit": "vic20",
+      "url": "https://archive.org/download/Commodore_VIC20_TOSEC_2012_04_23/Commodore_VIC20_TOSEC_2012_04_23.zip/Commodore%20VIC20%20%5BTOSEC%5D%2FCommodore%20VIC20%20-%20Games%20-%20%5BTAP%5D%20%28TOSEC-v2011-11-12_CM%29%2FMetagalactic%20Llamas%20Battle%20at%20the%20Edge%20of%20Time%20%281983%29%28Llamasoft%29.zip",
+      "filename": "Metagalactic Llamas Battle at the Edge of Time (1983)(Llamasoft).zip"
+    },
+    {
+      "software": "msx/zork1",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FZork%20I%20-%20The%20Great%20Underground%20Empire%20%281982%29%28Infocom%29%28US%29.zip",
+      "filename": "Zork I - The Great Underground Empire (1982)(Infocom)(US).zip"
+    },
+    {
+      "software": "msx/hobbit",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FHobbit%2C%20The%20%281985%29%28Melbourne%20House%29%28GB%29.zip",
+      "filename": "Hobbit, The (1985)(Melbourne House)(GB).zip"
+    },
+    {
+      "software": "msx/head-over-heels",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FHead%20over%20Heels%20%281987%29%28Ocean%20Software%29%28GB%29.zip",
+      "filename": "Head over Heels (1987)(Ocean Software)(GB).zip"
+    },
+    {
+      "software": "msx/knight-lore",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FKnight%20Lore%20%281985%29%28Ultimate%20Play%20The%20Game%29%28GB%29.zip",
+      "filename": "Knight Lore (1985)(Ultimate Play The Game)(GB).zip"
+    },
+    {
+      "software": "msx/manic-miner",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2012-04-15_CM%29%2FManic%20Miner%20%281984%29%28Software%20Projects%29%5BRUN%27CAS-%27%5D.zip",
+      "filename": "Manic Miner (1984)(Software Projects)[RUN'CAS-'].zip"
+    },
+    {
+      "software": "msx/chuckie-egg",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2012-04-15_CM%29%2FChuckie%20Egg%20%281984%29%28A%20%26%20F%20Software%29%5BBLOAD%27CAS-%27%2CR%5D.zip",
+      "filename": "Chuckie Egg (1984)(A & F Software)[BLOAD'CAS-',R].zip"
+    },
+    {
+      "software": "msx/auf-wiedersehen-monty",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2012-04-15_CM%29%2FAuf%20Wiedersehen%20Monty%20%281987%29%28Gremlin%20Graphics%20Software%29%28GB%29%5BBLOAD%27CAS-%27%2CR%5D.zip",
+      "filename": "Auf Wiedersehen Monty (1987)(Gremlin Graphics Software)(GB)[BLOAD'CAS-',R].zip"
+    },
+    {
+      "software": "msx/la-abadia",
+      "exhibit": "msx1",
+      "url": "https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D%2FMSX%20MSX%20-%20Games%20-%20%5BCAS%5D%20%28TOSEC-v2012-04-15_CM%29%2FAbadia%20del%20Crimen%2C%20La%20%281988%29%28Opera%20Soft%29%28ES%29%5BBLOAD%27CAS-%27%2CR%5D.zip",
+      "filename": "Abadia del Crimen, La (1988)(Opera Soft)(ES)[BLOAD'CAS-',R].zip"
+    },
+    {
+      "software": "msx/dragon-slayer-4",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FDragon%20Slayer%204%20-%20Drasle%20Family%20%281987%29%28Falcom%29%28JP%29.zip",
+      "filename": "Dragon Slayer 4 - Drasle Family (1987)(Falcom)(JP).zip"
+    },
+    {
+      "software": "msx/laydock",
+      "exhibit": "msx2",
+      "url": "https://archive.org/download/MSX_MSX2_TOSEC_2012_04_23/MSX_MSX2_TOSEC_2012_04_23.zip/MSX%20MSX2%20%5BTOSEC%5D%2FMSX%20MSX2%20-%20Games%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29%2FLaydock%20%281986%29%28T%26E%20Soft%29%28JP%29.zip",
+      "filename": "Laydock (1986)(T&E Soft)(JP).zip"
+    },
+    {
+      "software": "c64/exploding-fist",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/uta_Way_of_the_Exploding_Fist_The_1985_Melbourne_House_2484/Way_of_the_Exploding_Fist%2C_The.tap",
+      "filename": "Way_of_the_Exploding_Fist,_The.tap"
+    },
+    {
+      "software": "c64/cauldron",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/uta_Cauldron_1985_Palace_Software_1610/Cauldron.tap",
+      "filename": "Cauldron.tap"
+    },
+    {
+      "software": "c64/saboteur",
+      "exhibit": "c64",
+      "url": "https://archive.org/download/uta_Saboteur_1986_Durell_8544/Saboteur%21.tap",
+      "filename": "Saboteur!.tap"
+    },
+    {
+      "software": "bbc/codename-droid",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BUEF%5D%20%28TOSEC-v2009-10-24_CM%29%2FCodename%20Droid%20-%20Stryker%27s%20Run%20Part%202%20%281987%29%28Superior%29.zip",
+      "filename": "Codename Droid - Stryker's Run Part 2 (1987)(Superior).zip"
+    },
+    {
+      "software": "bbc/crazee-rider",
+      "exhibit": "bbc-b",
+      "url": "https://archive.org/download/Acorn_BBC_TOSEC_2012_04_23/Acorn_BBC_TOSEC_2012_04_23.zip/Acorn%20BBC%20%5BTOSEC%5D%2FAcorn%20BBC%20-%20Games%20-%20%5BUEF%5D%20%28TOSEC-v2009-10-24_CM%29%2FCrazee%20Rider%20%2819xx%29%28Superior%29.zip",
+      "filename": "Crazee Rider (19xx)(Superior).zip"
+    },
+    {
+      "software": "dragon/dungeon-raid",
+      "exhibit": "dragon32",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Games%20-%20%5BVDK%5D%20%28TOSEC-v2009-11-05_CM%29%2FDungeon%20Raid%20%281984%29%28Microdeal%29.zip",
+      "filename": "Dungeon Raid (1984)(Microdeal).zip"
+    },
+    {
+      "software": "dragon/graphics-studio",
+      "exhibit": "dragon32",
+      "url": "https://archive.org/download/Dragon_Data_Dragon_TOSEC_2012_04_23/Dragon_Data_Dragon_TOSEC_2012_04_23.zip/Dragon%20Data%20Dragon%20%5BTOSEC%5D%2FDragon%20Data%20Dragon%20-%20Applications%20-%20%5BVDK%5D%20%28TOSEC-v2009-11-05_CM%29%2FDragon%20Graphics%20Studio%20%281989%29%28Knight%20Software%29.zip",
+      "filename": "Dragon Graphics Studio (1989)(Knight Software).zip"
     }
   ]
 }

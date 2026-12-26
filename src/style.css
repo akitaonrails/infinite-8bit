@@ -139,7 +139,7 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .leave-pc { position: fixed; z-index: 6; top: 14px; left: 16px; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 4px; background: var(--panel); color: var(--cream); font-weight: 600; text-decoration: none; border: 1px solid var(--edge); }
 .leave-pc:hover { background: var(--cream); color: var(--dark-ink); }
 
-#player { width: min(880px, calc((100dvh - 196px) * 4 / 3), calc(100vw - 32px)); margin: 56px auto 10px; position: relative; z-index: 2; }
+#player { width: min(1160px, calc((100dvh - 172px) * 4 / 3), calc(100vw - 32px)); margin: 18px auto 4px; position: relative; z-index: 2; }
 .crt { padding: clamp(10px, 1.5vw, 18px); padding-bottom: 10px; border: 1px solid #a89268; border-radius: 14px; background: #dccba0; box-shadow: inset 0 3px #efe2bf, inset 0 -5px #b8a276, 0 18px 40px rgb(0 0 0 / .45); color: var(--dark-ink); }
 .bezel { padding: 8px; border-radius: 10px; background: #26231e; box-shadow: inset 0 4px 12px rgb(0 0 0 / .7); }
 .guest-screen { position: relative; aspect-ratio: 4 / 3; width: 100%; background: #0a0f0c; border-radius: 6px; overflow: hidden; outline: none; }
@@ -226,9 +226,10 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .inline-check { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; white-space: nowrap; }
 
 .crt-menu { position: relative; }
-.crt-menu-pop { position: absolute; right: 0; bottom: 38px; z-index: 10; min-width: 180px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 6px; background: var(--paper); border: 1px solid #a89268; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
-.crt-menu-pop button { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 4px; font-size: .86rem; color: var(--dark-ink); }
+.crt-menu-pop { position: absolute; right: 0; bottom: 38px; z-index: 10; min-width: 225px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 6px; background: var(--paper); border: 1px solid #a89268; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+.crt-menu-pop button { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 4px; font-size: .85rem; color: var(--dark-ink); white-space: nowrap; }
 .crt-menu-pop button:hover { background: var(--surface); }
+.menu-kbd { font: 700 .68rem/1 Archivo, monospace; padding: 2px 5px; border-radius: 3px; background: #e8dcc0; border: 1px solid #c5b48e; color: #5b4933; }
 
 .player-status { margin: 10px 4px 0; font: 18px/1.2 VT323, monospace; color: var(--cream); text-shadow: 0 1px 2px rgb(0 0 0 / .7); }
 
@@ -353,6 +354,20 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .shelf-head h3 { margin: 0 0 2px; font-size: 1.04rem; }
 .shelf-head p { margin: 0; font-size: .83rem; color: var(--muted); }
 .shelf-toolbar { margin-bottom: 10px; }
+.lib-cat-cart[aria-pressed="false"] { background: #f8ecd0; border-color: #c9a559; color: #664209; }
+.lib-cat-cart[aria-pressed="true"] { background: #b46910; border-color: #8f5008; color: #fffaf0; }
+
+/* Unified My Media Segmented Drawer */
+.my-media-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.my-media-head h3 { margin: 0 0 2px; font-size: 1.06rem; }
+.my-media-head p { margin: 0; font-size: .82rem; color: var(--muted); }
+.my-media-tabs { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: #e6dac0; border: 1px solid #c5b48e; }
+.my-media-tab { border: 0; border-radius: 6px; padding: 6px 13px; background: transparent; color: #4a3b29; font: 700 .83rem/1.1 Archivo, sans-serif; cursor: pointer; transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+.my-media-tab:hover { background: rgb(255 255 255 / .5); }
+.my-media-tab[aria-selected="true"] { background: #262019; color: #fbf6e6; box-shadow: 0 2px 6px rgb(0 0 0 / .24); }
+.mm-count { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: rgb(0 0 0 / .1); }
+.my-media-tab[aria-selected="true"] .mm-count { background: rgb(255 255 255 / .18); }
+.media-banner.is-cart { border-left: 4px solid #c87b16; }
 .shelf-carousel { position: relative; display: flex; align-items: center; margin: 4px -4px 8px; }
 .shelf-track {
     display: flex;

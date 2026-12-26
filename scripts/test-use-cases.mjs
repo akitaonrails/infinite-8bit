@@ -82,6 +82,26 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
             assert.ok(sheet.rows.length >= 1 && sheet.gamepadNote, `${item.id} missing controls cheatsheet`);
         }
     }
+
+    // Decluttered bezel (keyboard shortcuts instead of Copy/Paste buttons) & unified Software Library / My Media drawers
+    const playerSrc = fs.readFileSync(new URL('../src/player.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(playerSrc, /data-action="open-paste"/);
+    assert.doesNotMatch(playerSrc, /data-action="copy-screen"/);
+    assert.doesNotMatch(playerSrc, /id="drawer-cartridges"/);
+    assert.doesNotMatch(playerSrc, /id="drawer-floppies"/);
+    assert.doesNotMatch(playerSrc, /id="drawer-cassettes"/);
+    assert.match(playerSrc, /id="drawer-my-media"/);
+    assert.match(playerSrc, /data-cat="Cartridge"/);
+    assert.match(playerSrc, /document\.addEventListener\('paste',\s*onGlobalPaste\)/);
+    assert.match(webDriversSrc, /onShortcut\('paste'\)/);
+    assert.match(webDriversSrc, /autochain:\s*'1'/);
+
+    // Cartridge-heavy machines also include genuine non-cartridge floppy/cassette titles
+    const byId = id => softwareFor(catalog.find(e => e.id === id));
+    assert.ok(byId('vic20').some(s => s.kind === 'Floppy') && byId('vic20').some(s => s.kind === 'Cassette'));
+    assert.ok(byId('msx1').some(s => s.kind === 'Floppy') && byId('msx1').some(s => s.kind === 'Cassette'));
+    assert.ok(byId('c64').some(s => s.kind === 'Cassette'));
+    assert.ok(byId('bbc-b').some(s => s.kind === 'Cassette'));
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {

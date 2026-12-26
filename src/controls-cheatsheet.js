@@ -952,6 +952,162 @@ const TITLE_CONTROLS = {
             [['dir', 'procs'], 'List files / Show multitasking 6809 processes'],
         ],
     },
+
+    // --- Non-Cartridge Floppy & Cassette Classics ---
+    'vic20-jetpac': {
+        rows: [
+            [['↑', '↓', '←', '→'], 'Fly & Steer Jetpack (Port 1) · or Z / X / Q / A'],
+            [['Space'], 'Fire Laser'],
+            [['1', '2'], '1-Player / 2-Player start'],
+        ],
+        tip: 'Assemble the three rocket stages first, then drop pink fuel pods onto the ship to blast off!',
+    },
+    'vic20-blitz': {
+        rows: [
+            [['Space'], 'Drop Bomb'],
+            [['Enter'], 'Start / Play Again'],
+        ],
+        tip: 'Flatten every skyscraper before your plane descends to street level — one-button arcade perfection!',
+    },
+    'vic20-arcadia': {
+        rows: [
+            [['←', '→'], 'Move Starfighter Left / Right (Joystick Port 1)'],
+            [['Space'], 'Fire Laser'],
+            [['F1'], 'Start Game'],
+        ],
+    },
+    'vic20-metagalactic-llamas': {
+        rows: [
+            [['←', '→'], 'Slide Battle Llama Left / Right (Joystick Port 1)'],
+            [['Space'], 'Fire Spit-Laser upward'],
+            [['F1'], 'Start Game'],
+        ],
+        tip: 'Shoot the descending spiders before they spin webs down to the floor — classic Jeff Minter chaos!',
+    },
+    'msx-zork1': {
+        rows: [
+            [['N', 'S', 'E', 'W'], 'Move North / South / East / West (type & press Enter)'],
+            [['LOOK', 'INV'], 'Inspect room · Check inventory'],
+            [['GET', 'OPEN', 'LIGHT'], 'Interact with objects (e.g. OPEN MAILBOX, LIGHT LAMP)'],
+        ],
+        tip: 'Always keep your brass lantern lit underground — it is pitch black and you are likely to be eaten by a grue!',
+    },
+    'msx-hobbit': {
+        rows: [
+            [['N', 'S', 'E', 'W'], 'Travel Middle-earth (type commands + Enter)'],
+            [['SAY', 'THORIN', '"..."'], 'Give orders to Thorin, Gandalf & other autonomous NPCs'],
+            [['LOOK', 'WAIT', 'GET'], 'Inspect scenes, pass time, and collect items'],
+        ],
+        tip: 'The Hobbit runs in real time — NPCs like Gandalf and Elrond act on their own if you pause too long!',
+    },
+    'msx-head-over-heels': {
+        rows: [
+            [['↑', '↓', '←', '→'], 'Move Head or Heels (isometric diagonals)'],
+            [['Space'], 'Jump (Head jumps higher & steers mid-air)'],
+            [['M', 'N'], 'Pick up / Carry (Heels) · Fire Doughnuts (Head)'],
+            [['F1', 'Swap'], 'Switch between Head, Heels, or carry Head atop Heels'],
+        ],
+        tip: 'Reunite Head and Heels — together you combine Head’s high jump with Heels’ speed and carrying ability!',
+    },
+    'msx-knight-lore': {
+        rows: [
+            [['←', '→'], 'Rotate Sabreman Left / Right'],
+            [['↑'], 'Walk Forward'],
+            [['Space'], 'Jump · Pick up / Drop objects (M / Shift)'],
+        ],
+        tip: 'Find the cauldron ingredients before 40 days pass — watch the sun/moon icon because you transform into a werewolf at night!',
+    },
+    'msx-manic-miner': {
+        rows: [
+            [['←', '→'], 'Run Left / Right'],
+            [['Space'], 'Jump'],
+            [['F1'], 'Pause'],
+        ],
+        tip: 'Collect every flashing key in each cavern before your oxygen runs out, then dive into the blinking portal!',
+    },
+    'msx-chuckie-egg': {
+        rows: [
+            [['←', '→'], 'Run Left / Right'],
+            [['↑', '↓'], 'Climb Up / Down Ladders'],
+            [['Space'], 'Jump over hens & gaps'],
+        ],
+    },
+    'msx-auf-wiedersehen-monty': {
+        rows: [
+            [['←', '→'], 'Run Left / Right'],
+            [['↑', '↓'], 'Climb ropes / ladders · Jump (Space / Up)'],
+        ],
+        tip: 'Grab coins & airline tickets across Europe to buy Montos Island — avoid drinking too much wine (reverses controls)!',
+    },
+    'msx-la-abadia': {
+        rows: [
+            [['↑'], 'Walk Fray Guillermo forward'],
+            [['←', '→'], 'Turn Left / Right'],
+            [['↓'], 'Move novice Adso / Interact'],
+            [['Space', 'S', 'N'], 'Pick up / Drop item · Answer Yes (S) / No (N)'],
+        ],
+        tip: 'Follow the Abbot’s strict monastery schedule (Mass, meals, curfew) while secretly investigating the forbidden library!',
+    },
+    'msx2-dragon-slayer-4': {
+        rows: [
+            [['↑', '↓', '←', '→'], 'Move / Climb Ladders'],
+            [['Space'], 'Jump'],
+            [['M', 'Shift'], 'Attack / Use Magic or Equipped Item'],
+            [['F1'], 'Inventory / Switch family members at the house'],
+        ],
+        tip: 'Each Drasle family member (father, mother, son, daughter, pet) has unique abilities needed for different dungeon wings!',
+    },
+    'msx2-laydock': {
+        rows: [
+            [['↑', '↓', '←', '→'], 'Pilot Starfighter'],
+            [['Space'], 'Primary Weapon Fire'],
+            [['M', 'N'], 'Switch Weapon · Special Attack'],
+        ],
+    },
+    'c64-exploding-fist': {
+        rows: [
+            [['←', '→'], 'Walk / Retreat (Joystick Port 2)'],
+            [['↑', '↓'], 'Jump / Duck & Sweep'],
+            [['Space', '+', 'Dir'], '16 Martial Arts Kicks, Punches & Flying Attacks'],
+        ],
+        tip: 'Score two full Yin-Yang points to win each round — time your sweeping low kicks and flying side kicks!',
+    },
+    'c64-cauldron': {
+        rows: [
+            [['↑', '↓', '←', '→'], 'Fly Broomstick (overworld) / Walk & Jump (caverns)'],
+            [['Space'], 'Fire Magic Bolt (Joystick Port 2)'],
+        ],
+        tip: 'Collect the colored keys in the night sky to unlock the hidden caverns and gather all 6 magic ingredients!',
+    },
+    'c64-saboteur': {
+        rows: [
+            [['←', '→'], 'Run Left / Right (Joystick Port 2)'],
+            [['↑', '↓'], 'Climb / Jump · Duck & Pick Up Weapons'],
+            [['Space', '+', 'Dir'], 'High Kick / Punch / Throw Shuriken'],
+        ],
+        tip: 'Watch your energy & countdown timer — grab the floppy disk from the warehouse and escape via the rooftop helicopter!',
+    },
+    'bbc-codename-droid': {
+        rows: [
+            [['Z', 'X'], 'Run Left / Right'],
+            [[':', '/'], 'Climb / Jet-Jump · Duck / Pick up'],
+            [['Enter', 'Space'], 'Fire Laser · Switch Weapon'],
+        ],
+    },
+    'bbc-crazee-rider': {
+        rows: [
+            [['Z', 'X'], 'Steer Superbike Left / Right'],
+            [[':', '/'], 'Accelerate / Brake'],
+            [['Space'], 'Shift Gear (Low / High)'],
+        ],
+        tip: 'Ease off the throttle slightly on hairpin bends to avoid wiping out into roadside signs!',
+    },
+    'dragon-dungeon-raid': {
+        rows: [
+            [['↑', '↓', '←', '→'], 'Explore Dungeon (Joystick / Arrows)'],
+            [['Space'], 'Attack / Fire'],
+        ],
+    },
 };
 
 function defaultControlsForMachine(exhibit, item) {
@@ -963,7 +1119,8 @@ function defaultControlsForMachine(exhibit, item) {
         return {
             rows: [
                 [['Keys'], 'Open the clickable Vintage Keyboard Map on the monitor bezel'],
-                [['Paste'], 'Paste BASIC code or text directly from your host clipboard (Ctrl+Shift+V)'],
+                [['Ctrl', '+', 'Shift', '+', 'V'], 'Paste BASIC code or text from host clipboard (also Super+V)'],
+                [['Ctrl', '+', 'Shift', '+', 'C'], 'Copy BASIC listing / CRT screen to clipboard (also Super+C)'],
                 [['Enter', 'Esc'], 'Confirm commands · Break / Return to menu'],
             ],
             tip: 'Use Drives & Commands → Quick Commands for 1-click DIR / LOAD / BOOT helpers.',

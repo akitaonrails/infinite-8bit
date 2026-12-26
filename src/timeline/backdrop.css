@@ -12,12 +12,12 @@
 .on-desk #player {
     --crt-padding: 0px;
     --bezel-padding: 0px;
-    --dock-height: 60px;
+    --dock-height: 54px;
     --guest-aspect: 4 / 3;
     position: relative;
     z-index: auto;
-    margin: 56px auto 8px;
-    width: min(820px, calc(100% - 36px), max(280px, calc((100dvh - var(--dock-height) - 216px) * var(--guest-aspect))));
+    margin: 18px auto 4px;
+    width: min(1160px, calc(100% - 32px), max(320px, calc((100dvh - var(--dock-height) - 118px) * var(--guest-aspect))));
 }
 .on-desk .crt { padding: 0; }
 .on-desk .bezel { position: relative; z-index: 1; padding: 0; }
@@ -33,8 +33,8 @@
 .on-desk .crt-bottom {
     position: relative;
     z-index: 5;
-    margin-top: 10px;
-    padding: 6px 10px;
+    margin-top: 8px;
+    padding: 5px 10px;
     border-radius: 6px;
     background: rgb(28 14 9 / .9);
     color: var(--cream);
@@ -45,8 +45,8 @@
     position: relative;
     z-index: 5;
     width: fit-content;
-    margin: 6px auto 0;
-    padding: 3px 12px;
+    margin: 4px auto 0;
+    padding: 2px 12px;
     border-radius: 4px;
     background: var(--panel);
     color: var(--cream);
