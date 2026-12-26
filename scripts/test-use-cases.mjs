@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import catalog from '../src/catalog.json' with { type: 'json' };
+import { getControlsCheatsheet } from '../src/controls-cheatsheet.js';
 import { softwareFor } from '../src/software.js';
 import { CODE_TO_RETROK } from '../src/emulators/driver.js';
 import { resolveCoreHardwareOptions, resolveWebHardwareParams } from '../src/hardware-slots.js';
@@ -71,6 +72,16 @@ test('Hardware expansion cards default to compatibility-safe profiles and CPC mu
     assert.match(webDriversSrc, /'webmsx',\s*'xroar',\s*'oricutron',\s*'trs80'/);
     assert.match(webDriversSrc, /focus\(\)\s*\{/);
     assert.doesNotMatch(webDriversSrc, /if\s*\(target\s*!==\s*win\)\s*win\?\.dispatchEvent/);
+
+    // Every single title across all 19 machines resolves a crisp controls cheatsheet with gamepad info
+    for (const ex of catalog) {
+        const machineSheet = getControlsCheatsheet(ex, null);
+        assert.ok(machineSheet.rows.length >= 2 && machineSheet.gamepadNote, `${ex.id} missing machine cheatsheet`);
+        for (const item of softwareFor(ex)) {
+            const sheet = getControlsCheatsheet(ex, item);
+            assert.ok(sheet.rows.length >= 1 && sheet.gamepadNote, `${item.id} missing controls cheatsheet`);
+        }
+    }
 });
 
 test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CRT aspect ratio', () => {

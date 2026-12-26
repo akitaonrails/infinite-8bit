@@ -241,6 +241,35 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
 .paste-row label { flex: 1; }
 .paste-progress { font: 17px/1.2 VT323, monospace; color: #127991; min-height: 20px; margin: 0; }
 
+/* Game & Machine Controls Cheatsheet Modal */
+.controls-dialog { width: min(560px, calc(100vw - 28px)); padding: 0; overflow: hidden; box-shadow: 0 22px 60px rgb(0 0 0 / .62); }
+.cs-shell { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 16px; color: var(--dark-ink); }
+.cs-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.cs-thumb { width: 50px; height: 66px; object-fit: cover; border-radius: 5px; border: 1px solid #b5a37e; background: #1e1914; flex-shrink: 0; box-shadow: 0 3px 8px rgb(0 0 0 / .22); }
+.cs-title-wrap { flex: 1; min-width: 0; }
+.cs-kicker { display: inline-block; font: 700 .7rem/1 Archivo, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #8c4a1c; margin-bottom: 2px; }
+.cs-title-wrap h2 { margin: 0; font-size: 1.18rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-sub { margin: 3px 0 0; font-size: .8rem; color: var(--muted); }
+.cs-x { align-self: flex-start; border: 1px solid #c5b48e; background: #f2e8ce; color: var(--dark-ink); width: 28px; height: 28px; border-radius: 6px; font-size: 1.15rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.cs-x:hover { background: #d94136; color: #fff; border-color: #c2352b; }
+.cs-rows { display: flex; flex-direction: column; gap: 7px; }
+.cs-row { display: grid; grid-template-columns: minmax(128px, 168px) 1fr; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 6px; background: #f3ead3; border: 1px solid #dfd2b2; }
+.cs-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.cs-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; padding: 3px 7px; border-radius: 5px; background: linear-gradient(180deg, #3c352d 0%, #241f1a 100%); border: 1px solid #16130f; border-bottom-width: 3px; color: #fbf6e6; font: 700 .76rem/1.1 Archivo, monospace; box-shadow: 0 1px 2px rgb(0 0 0 / .28); }
+.cs-sep { font-size: .78rem; font-weight: 700; color: var(--muted); }
+.cs-desc { font-size: .86rem; font-weight: 600; color: #261e15; line-height: 1.3; }
+.cs-tip { margin: 0; padding: 8px 11px; border-radius: 6px; background: #fff5d6; border: 1px solid #e0c170; color: #4d3507; font-size: .82rem; line-height: 1.35; }
+.cs-gamepad { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 7px; background: linear-gradient(180deg, #e7f6e9 0%, #d4edd9 100%); border: 1px solid #7ab986; color: #153c1e; font-size: .81rem; line-height: 1.3; }
+.cs-gamepad.is-connected { background: linear-gradient(180deg, #d7f7c9 0%, #b7eb9e 100%); border-color: #3f8a2c; }
+.cs-gp-badge { flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #1c5c2b; color: #f2fff4; font: 700 .72rem/1.1 Archivo, sans-serif; white-space: nowrap; }
+.cs-gp-note { flex: 1; }
+.cs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cs-check { color: var(--muted); font-size: .8rem; cursor: pointer; }
+@media (max-width: 520px) {
+    .cs-row { grid-template-columns: 1fr; gap: 5px; }
+    .cs-gamepad { flex-direction: column; align-items: flex-start; gap: 5px; }
+}
+
 /* Interactive 3D-Flipping Graphical Visual Keyboard */
 .visual-keyboard-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: 60px; z-index: 8; width: min(1040px, calc(100vw - 24px)); max-height: 54dvh; overflow-y: auto; overflow-x: hidden; }
 .vk-scene { perspective: 1600px; }

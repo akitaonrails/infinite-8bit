@@ -3,6 +3,11 @@
 // Clipboard BASIC Paste modal, My Floppies & My Cassettes, Software Library, and Save States.
 
 import { attachShelfCarousel } from './carousel.js';
+import {
+    getControlsCheatsheet,
+    setAutoShowControls,
+    shouldAutoShowControls,
+} from './controls-cheatsheet.js';
 import { createCrtRenderer } from './crt-shader.js';
 import { createDriveAudio } from './drive-audio.js';
 import { createEmulatorDriver } from './emulators/driver.js';
@@ -219,6 +224,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                             <option value="symbolic">Symbolic</option>
                             <option value="positional">Positional</option>
                         </select>
+                        <button type="button" class="button small skeuo-btn icon-btn" data-action="open-controls" data-tip="Game &amp; Machine Controls Cheatsheet" title="Game Controls Cheatsheet" aria-label="Game Controls Cheatsheet">
+                            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="16" height="9" rx="4"/><path d="M6 10.5h3M7.5 9v3"/><circle cx="13.2" cy="9.7" r=".8" fill="currentColor"/><circle cx="15.1" cy="11.2" r=".8" fill="currentColor"/></svg>
+                        </button>
                         <button type="button" class="button small skeuo-btn icon-btn" data-action="open-guide" data-tip="Quick Start Guide: how to mount &amp; load software" title="Quick Start Guide" aria-label="Quick Start Guide">
                             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.8 7.5a2.3 2.3 0 0 1 4.4.8c0 1.4-2.2 1.8-2.2 3.2"/><circle cx="10" cy="14.5" r=".6" fill="currentColor"/></svg>
                         </button>
@@ -231,6 +239,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                                 <span>CRT ▾</span>
                             </summary>
                             <div class="crt-menu-pop">
+                                <button type="button" data-monitor="controls">Game Controls…</button>
                                 <button type="button" data-monitor="settings">Display &amp; Audio…</button>
                                 <button type="button" data-monitor="save-state">Save State</button>
                                 <button type="button" data-monitor="load-state">Restore State</button>
@@ -299,6 +308,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
                     </div>
                     <img src="/assets/internals/${escape(exhibit.id)}.webp" alt="Full-resolution exploded motherboard view of ${escape(exhibit.name)}">
                     <p class="lightbox-caption">${escape(exhibit.machine)} — ${escape(exhibit.description)}</p>
+                </dialog>
+                <dialog class="monitor-settings controls-dialog" data-controls-dialog aria-label="Controls Cheatsheet">
+                    <div class="cs-shell" data-controls-body></div>
                 </dialog>
                 ${quickGuideDialogMarkup(exhibit)}
             </div>
@@ -449,6 +461,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     const copyBtn = root.querySelector('[data-action=copy-screen]');
     const guideBtn = root.querySelector('[data-action=open-guide]');
     const guideDialog = root.querySelector('[data-guide-dialog]');
+    const controlsBtn = root.querySelector('[data-action=open-controls]');
+    const controlsDialog = root.querySelector('[data-controls-dialog]');
+    const controlsBody = root.querySelector('[data-controls-body]');
     const kbToggleBtn = root.querySelector('[data-action=toggle-kb]');
     const kbModeSelect = root.querySelector('[data-kb-mode]');
     const vkPanel = root.querySelector('[data-vk-panel]');
@@ -489,6 +504,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
     let driver = null;
     let powered = false;
     let guideTimer = 0;
+    let currentLoadedItem = null;
 
     const say = msg => { statusEl.textContent = msg; };
 
@@ -588,6 +604,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const slot = (exhibit.mediaSlots || []).find(s => s.id === slotId);
         playMediaEject(slot);
         await driver?.ejectMedia(slotId);
+        const ejected = mountedItemsBySlot.get(slotId);
+        if (ejected && currentLoadedItem?.id === ejected.itemId) currentLoadedItem = null;
         mountedItemsBySlot.delete(slotId);
         updateSlotLabel(slotId, '');
         renderCartridges?.();
@@ -669,6 +687,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         driver?.destroy();
         driver = null;
         powered = false;
+        currentLoadedItem = null;
         mountedItemsBySlot.clear();
         renderCartridges?.();
         renderLibrary?.();
@@ -690,6 +709,82 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         btn.addEventListener('click', () => (powered ? powerOff() : powerOn()));
     }
     resetBtn.addEventListener('click', () => { driver?.reset(); say('Machine reset.'); });
+
+    // Controls Cheatsheet popup (auto-opens on game load + reopenable from monitor bezel / CRT menu)
+    function formatKeycapRow(keys) {
+        return keys.map(k => (k === '+' || k === '–'
+            ? `<span class="cs-sep">${escape(k)}</span>`
+            : `<kbd class="cs-kbd">${escape(k)}</kbd>`)).join(' ');
+    }
+
+    function openControlsCheatsheet(item = currentLoadedItem) {
+        if (!controlsDialog || !controlsBody) return;
+        const sheet = getControlsCheatsheet(exhibit, item);
+        const padState = gamepads.getState();
+        const padCount = padState.connected.length;
+        const files = item ? (stagedBySource.get(item.source) || []) : [];
+        const art = item ? resolveArtwork(item, files) : null;
+        const autoHideChecked = !shouldAutoShowControls();
+
+        controlsBody.innerHTML = `
+            <header class="cs-head">
+                ${art ? `<img class="cs-thumb${art.isCover ? ' is-cover' : ''}" src="${escape(art.src)}" alt="">` : ''}
+                <div class="cs-title-wrap">
+                    <span class="cs-kicker">Controls Cheatsheet</span>
+                    <h2>${escape(sheet.title)}</h2>
+                    <p class="cs-sub">${escape(sheet.subtitle)}</p>
+                </div>
+                <button type="button" class="cs-x" data-controls-close aria-label="Close cheatsheet">×</button>
+            </header>
+            <div class="cs-rows" role="list">
+                ${sheet.rows.map(([keys, desc]) => `
+                    <div class="cs-row" role="listitem">
+                        <div class="cs-keys">${formatKeycapRow(keys)}</div>
+                        <div class="cs-desc">${escape(desc)}</div>
+                    </div>
+                `).join('')}
+            </div>
+            ${sheet.tip ? `<p class="cs-tip"><strong>Tip:</strong> ${escape(sheet.tip)}</p>` : ''}
+            <div class="cs-gamepad${padCount > 0 ? ' is-connected' : ''}">
+                <span class="cs-gp-badge">${padCount > 0 ? `🎮 Pad ${padCount} Ready` : '🎮 Gamepad Supported'}</span>
+                <span class="cs-gp-note">${escape(sheet.gamepadNote)}</span>
+            </div>
+            <footer class="cs-foot">
+                <label class="inline-check cs-check">
+                    <input type="checkbox" data-controls-noauto ${autoHideChecked ? 'checked' : ''}>
+                    Don’t auto-show on game load
+                </label>
+                <button type="button" class="button small primary" data-controls-close>Got it — Play!</button>
+            </footer>
+        `;
+
+        if (controlsDialog.open) controlsDialog.close();
+        controlsDialog.showModal();
+        controlsBody.querySelector('.cs-foot [data-controls-close]')?.focus({ preventScroll: true });
+    }
+
+    function closeControlsCheatsheet() {
+        const chk = controlsBody?.querySelector('[data-controls-noauto]');
+        if (chk) setAutoShowControls(!chk.checked);
+        if (controlsDialog?.open) controlsDialog.close();
+        focusMachine();
+    }
+
+    controlsBtn?.addEventListener('click', () => openControlsCheatsheet(currentLoadedItem));
+    controlsBody?.addEventListener('click', ev => {
+        if (ev.target.closest('[data-controls-close]')) closeControlsCheatsheet();
+    });
+    controlsBody?.addEventListener('change', ev => {
+        const chk = ev.target.closest('[data-controls-noauto]');
+        if (chk) setAutoShowControls(!chk.checked);
+    });
+    controlsDialog?.addEventListener('click', ev => {
+        if (ev.target === controlsDialog) closeControlsCheatsheet();
+    });
+    controlsDialog?.addEventListener('cancel', ev => {
+        ev.preventDefault();
+        closeControlsCheatsheet();
+    });
 
     // Quick Start tutorial popup (with "Don't show again" persistence)
     const guideNoShow = root.querySelector('[data-guide-noshow]');
@@ -892,7 +987,9 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         if (!btn) return;
         const cmd = btn.dataset.monitor;
         menu.open = false;
-        if (cmd === 'settings') {
+        if (cmd === 'controls') {
+            openControlsCheatsheet(currentLoadedItem);
+        } else if (cmd === 'settings') {
             settingsDialog.showModal();
         } else if (cmd === 'fullscreen') {
             await crtEl.requestFullscreen?.();
@@ -990,10 +1087,16 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
             disableCoreAutorun: hasBootCmd,
         });
         mountedItemsBySlot.set(slot.id, { itemId: item.id, fileIdx });
+        currentLoadedItem = item;
         renderCartridges();
         renderLibrary();
         for (const d of drawers) d.open = false;
-        focusMachine();
+        const isGame = normalizeSoftwareCategory(item) === 'Game';
+        if (isGame && shouldAutoShowControls() && !navigator.webdriver) {
+            openControlsCheatsheet(item);
+        } else {
+            focusMachine();
+        }
         if (hasBootCmd && powered) {
             say(`Booting ${item.name} (${item.bootCommand.trim()})…`);
             await new Promise(r => setTimeout(r, 1700));
