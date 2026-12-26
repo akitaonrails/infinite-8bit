@@ -25,14 +25,22 @@ async function loadMediaIndex() {
     return fetch(url).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 }
 
-async function loadPreviewIds() {
-    return fetch('/runtime/previews/index.json')
+async function loadPreviewManifest() {
+    return fetch('/runtime/previews/index.json', { cache: 'no-store' })
         .then(r => (r.ok ? r.json() : []))
-        .catch(() => []);
+        .then(data => {
+            if (Array.isArray(data)) return { version: '', ids: data };
+            return { version: String(data?.version || ''), ids: Array.isArray(data?.ids) ? data.ids : [] };
+        })
+        .catch(() => ({ version: '', ids: [] }));
 }
 
 const mediaIndex = await loadMediaIndex();
-const previewSet = new Set(await loadPreviewIds());
+const previewManifest = await loadPreviewManifest();
+const previewSet = new Set(previewManifest.ids);
+const previewUrl = id => (previewSet.has(id)
+    ? `/runtime/previews/${id}.webp${previewManifest.version ? `?v=${encodeURIComponent(previewManifest.version)}` : ''}`
+    : '');
 
 function layout(content, current = '') {
     const nav = ([href, name]) => `<a href="${href}" ${current === name ? 'aria-current="page"' : ''}>${name}</a>`;
@@ -87,7 +95,7 @@ function renderTimelinePage() {
         ...ex,
         href: exhibitPath(ex),
         available: true,
-        preview: previewSet.has(ex.id) ? `/runtime/previews/${ex.id}.webp` : '',
+        preview: previewUrl(ex.id),
     }));
 
     import('./timeline/timeline.js').then(({ attachTimeline }) => {
@@ -144,7 +152,7 @@ function renderCatalogPage() {
                         <a href="${exhibitPath(ex)}" class="crt catalog-crt" aria-label="Open ${escape(ex.name)}">
                             <div class="bezel"><div class="catalog-screen">
                                 ${previewSet.has(ex.id)
-                                    ? `<img src="/runtime/previews/${escape(ex.id)}.webp" alt="" width="480" height="360" loading="lazy">`
+                                    ? `<img src="${escape(previewUrl(ex.id))}" alt="" width="480" height="360" loading="lazy">`
                                     : `<span>${escape(ex.family)}<br><small>${ex.year}</small></span>`}
                             </div></div>
                             <div class="catalog-bezel"><span>${escape(ex.family)} · ${escape(ex.region)}</span><i class="power lit"></i></div>
