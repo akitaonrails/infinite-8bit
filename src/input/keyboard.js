@@ -70,6 +70,8 @@ const PET_4032B_OVERRIDES = {
     '@': { code: 'Quote', shift: false },
     '[': { code: 'BracketLeft', shift: false },
     ']': { code: 'BracketRight', shift: false },
+    '^': { code: 'Delete', shift: false },
+    '£': { code: 'Insert', shift: false },
 };
 
 // Commodore shifted-number & punctuation layout (C64, VIC-20, C128, Plus/4)
@@ -91,6 +93,8 @@ const COMMODORE_OVERRIDES = {
     ';': { code: 'Quote', shift: false },
     ']': { code: 'Quote', shift: true },
     '=': { code: 'Backslash', shift: false },
+    '^': { code: 'Delete', shift: false },
+    '£': { code: 'Insert', shift: false },
     '\\': null,
     '_': null,
 };
@@ -183,16 +187,40 @@ const ATARI800_OVERRIDES = {
     '<': { code: 'SymLess', shift: false },
     '>': { code: 'SymGreater', shift: false },
     '_': { code: 'SymUnderscore', shift: false },
+    '\\': { code: 'SymPlus', shift: true },
     '|': { code: 'Backslash', shift: true },
+};
+
+// Commodore Plus/4 uses Shift+0 for '^' (up-arrow) instead of Delete
+const PLUS4_OVERRIDES = {
+    ...COMMODORE_OVERRIDES,
+    '^': { code: 'Digit0', shift: true },
 };
 
 const TABLES = {
     pet: asciiTable(PET_4032B_OVERRIDES, true),
     c64: asciiTable(COMMODORE_OVERRIDES, true),
     c128: asciiTable(COMMODORE_OVERRIDES, true),
-    plus4: asciiTable(COMMODORE_OVERRIDES, true),
+    plus4: asciiTable(PLUS4_OVERRIDES, true),
     spectrum: asciiTable(SPECTRUM_OVERRIDES, false),
-    zx81: asciiTable({ '"': { code: 'KeyP', shift: true }, '=': { code: 'KeyL', shift: true }, '+': { code: 'KeyK', shift: true }, '-': { code: 'KeyJ', shift: true }, '*': { code: 'KeyB', shift: true }, '/': { code: 'KeyV', shift: true }, '(': { code: 'KeyI', shift: true }, ')': { code: 'KeyO', shift: true }, ',': { code: 'Period', shift: true }, '.': { code: 'Period', shift: false }, ':': { code: 'KeyZ', shift: true }, ';': { code: 'KeyX', shift: true }, '?': { code: 'KeyC', shift: true } }, true),
+    zx81: asciiTable({
+        '"': { code: 'KeyP', shift: true },
+        '$': { code: 'KeyU', shift: true },
+        '=': { code: 'KeyL', shift: true },
+        '+': { code: 'KeyK', shift: true },
+        '-': { code: 'KeyJ', shift: true },
+        '*': { code: 'KeyB', shift: true },
+        '/': { code: 'KeyV', shift: true },
+        '(': { code: 'KeyI', shift: true },
+        ')': { code: 'KeyO', shift: true },
+        '<': { code: 'KeyN', shift: true },
+        '>': { code: 'KeyM', shift: true },
+        ',': { code: 'Comma', shift: false },
+        '.': { code: 'Period', shift: false },
+        ':': { code: 'KeyZ', shift: true },
+        ';': { code: 'KeyX', shift: true },
+        '?': { code: 'KeyC', shift: true },
+    }, true),
     bbc: asciiTable(BBC_OVERRIDES, false),
     cpc: asciiTable(CPC_OVERRIDES, false),
     atari800xl: asciiTable(ATARI800_OVERRIDES, true),
@@ -273,6 +301,8 @@ const MACHINE_CHARSET_RULES = {
     c64: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
     c128: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
     plus4: [[/\{/g, '('], [/\}/g, ')'], [/_/g, '-'], [/~/g, '-'], [/\|/g, '/'], [/\\/g, '/']],
+    // Sinclair ZX Spectrum 40-key keyboard (no direct [ ] { } \ ~ keys in normal BASIC mode)
+    spectrum: [[/[\[{]/g, '('], [/[\]}]/g, ')'], [/\\/g, '/'], [/~/g, '-']],
     // Sinclair ZX81 64-character set (A-Z, 0-9, space, " $ : ? ( ) > < = + - * / ; , .)
     zx81: [
         [/[\[{]/g, '('], [/[\]}]/g, ')'], [/'/g, '"'], [/[_~]/g, '-'], [/[|\\]/g, '/'],

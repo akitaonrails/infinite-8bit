@@ -120,6 +120,18 @@ window.addEventListener("message", ev => {
     } else if (msg.type === "infinite8bit:reset") {
         trs80.reset();
         scheduleBareBootAutoReady();
+    } else if (msg.type === "infinite8bit:extract") {
+        try {
+            const ram = trs80.getMemory();
+            window.parent.postMessage(
+                { type: "infinite8bit:extracted", requestId: msg.requestId, ram },
+                "*",
+                [ram.buffer],
+            );
+        } catch (err) {
+            console.warn("[trs80 extract]", err);
+            window.parent.postMessage({ type: "infinite8bit:extracted", requestId: msg.requestId, ram: null }, "*");
+        }
     } else if (msg.type === "infinite8bit:mute") {
         if (msg.muted) soundPlayer.mute();
         else soundPlayer.unmute();

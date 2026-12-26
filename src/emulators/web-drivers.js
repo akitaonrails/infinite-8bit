@@ -8,6 +8,13 @@
 
 import { resolveWebHardwareParams } from '../hardware-slots.js';
 import { runtimeUrl } from '../media-url.js';
+import {
+    extractApplesoftMemory,
+    extractBbcMemory,
+    extractMsxMemory,
+    extractTrs80Memory,
+    extractXroarSnapshot,
+} from './screen-copy.js';
 
 export async function createWebDriver(exhibit, { container, onStatus, onDriveActivity, onShortcut, driveAudio = true, hardwareConfig = null }) {
     const isMsx2 = exhibit.id === 'msx2';
@@ -22,7 +29,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         for (const [k, v] of Object.entries(extra)) {
             if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
         }
-        return `/runtime/cores/jsbeeb/index.html?${qs.toString()}${jsbeebNoise}`;
+        return `/runtime/cores/jsbeeb/embed-v5.html?${qs.toString()}${jsbeebNoise}`;
     }
 
     function buildWebmsxUrl() {
@@ -31,7 +38,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         if (hw.fmpac !== undefined) qs.set('i8b_fmpac', hw.fmpac);
         if (hw.moonsound !== undefined) qs.set('i8b_moonsound', hw.moonsound);
         if (hw.ram) qs.set('i8b_ram', hw.ram);
-        return `/runtime/cores/webmsx/embed-v5.html?${qs.toString()}`;
+        return `/runtime/cores/webmsx/embed-v7.html?${qs.toString()}`;
     }
 
     function buildXroarUrl({ withoutCart = false } = {}) {
@@ -46,21 +53,21 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         } else {
             qs.set('cart', defaultCart);
         }
-        return `/runtime/cores/xroar/embed-v5.html?${qs.toString()}`;
+        return `/runtime/cores/xroar/embed-v6.html?${qs.toString()}`;
     }
 
     function buildTrs80Url(modelOverride = null) {
         const qs = new URLSearchParams({ model: modelOverride || hw.model || '3' });
         if (hw.cg) qs.set('cg', hw.cg);
-        return `/runtime/cores/trs80/embed-v6.html?${qs.toString()}`;
+        return `/runtime/cores/trs80/embed-v7.html?${qs.toString()}`;
     }
 
     const corePath = {
         jsbeeb: buildJsbeebUrl(),
         webmsx: buildWebmsxUrl(),
-        apple2: `/runtime/cores/apple2/embed-v5.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-5#ProDOS%202.4.3.po.zip`,
+        apple2: `/runtime/cores/apple2/embed-v7.html?appmode=embed&theme=dark&color=${encodeURIComponent(hw.color || 'green')}&boot=1&v=20261226-7#ProDOS%202.4.3.po.zip`,
         xroar: buildXroarUrl(),
-        oricutron: '/runtime/cores/oricutron/index.html',
+        oricutron: '/runtime/cores/oricutron/embed-v2.html',
         trs80: buildTrs80Url(),
     }[exhibit.driver];
 
@@ -71,12 +78,18 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
     let xroarReadyResolve = null;
     let trs80ReadyResolve = null;
     let trs80CurrentModel = hw.model || '3';
+    const pendingExtracts = new Map();
+    let extractSeq = 1;
 
     function onWindowMessage(ev) {
         if (!iframe || ev.source !== iframe.contentWindow) return;
         const msg = ev.data || {};
         if (msg.type === 'infinite8bit:io' && msg.kind) {
             onDriveActivity?.(msg.kind, Boolean(msg.active));
+        } else if (msg.type === 'infinite8bit:extracted' && msg.requestId && pendingExtracts.has(msg.requestId)) {
+            const resolve = pendingExtracts.get(msg.requestId);
+            pendingExtracts.delete(msg.requestId);
+            resolve(msg);
         } else if (msg.type === 'infinite8bit:ready' && msg.driver === 'xroar' && xroarReadyResolve) {
             const fn = xroarReadyResolve;
             xroarReadyResolve = null;
@@ -249,7 +262,7 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         typeText(text) {
             const str = String(text || '');
             if (!str) return;
-            if (['webmsx', 'xroar', 'oricutron', 'trs80', 'apple2'].includes(exhibit.driver)) {
+            if (['webmsx', 'xroar', 'oricutron', 'trs80', 'apple2', 'jsbeeb'].includes(exhibit.driver)) {
                 iframe?.contentWindow?.postMessage({ type: 'infinite8bit:type', text: str }, '*');
                 return;
             }
@@ -374,6 +387,43 @@ export async function createWebDriver(exhibit, { container, onStatus, onDriveAct
         },
         setDriveAudioEnabled(enabled) {
             iframe?.contentWindow?.postMessage({ type: 'infinite8bit:driveAudio', enabled: Boolean(enabled) }, '*');
+        },
+        async extractText() {
+            if (!iframe?.contentWindow) return null;
+            if (!['trs80', 'webmsx', 'apple2', 'jsbeeb', 'xroar'].includes(exhibit.driver)) return null;
+            const requestId = `ext-${extractSeq++}`;
+            const targetOrigin = (() => {
+                try { return new URL(iframe.src || '', window.location.href).origin; }
+                catch { return '*'; }
+            })();
+            const reply = await new Promise(resolve => {
+                const timer = setTimeout(() => {
+                    pendingExtracts.delete(requestId);
+                    resolve(null);
+                }, 1800);
+                pendingExtracts.set(requestId, msg => {
+                    clearTimeout(timer);
+                    resolve(msg);
+                });
+                try {
+                    iframe.contentWindow.postMessage(
+                        { type: 'infinite8bit:extract', requestId },
+                        exhibit.driver === 'apple2' ? targetOrigin : '*',
+                    );
+                } catch {
+                    clearTimeout(timer);
+                    pendingExtracts.delete(requestId);
+                    resolve(null);
+                }
+            });
+            if (!reply) return null;
+            const ram = reply.ram ? new Uint8Array(reply.ram) : null;
+            if (exhibit.driver === 'trs80') return extractTrs80Memory(ram);
+            if (exhibit.driver === 'webmsx') return extractMsxMemory(ram);
+            if (exhibit.driver === 'apple2') return extractApplesoftMemory(ram, reply.textPage || '');
+            if (exhibit.driver === 'jsbeeb') return extractBbcMemory(ram);
+            if (exhibit.driver === 'xroar') return extractXroarSnapshot(reply.snapshot ? new Uint8Array(reply.snapshot) : null);
+            return null;
         },
         reset() {
             if (exhibit.driver === 'jsbeeb' && iframe) {

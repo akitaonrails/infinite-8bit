@@ -877,7 +877,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
                 say('Copied CRT screen image to host clipboard.');
                 return;
             }
-            say('Direct RAM text extraction is supported on Commodore BASIC systems; use CRT → Save Screenshot for bitmap screens.');
+            say('No BASIC program or text buffer found in RAM yet; use CRT → Save Screenshot for bitmap screens.');
         } catch (err) {
             say(`Clipboard copy blocked: ${err.message || err}`);
         }

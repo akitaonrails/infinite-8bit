@@ -1,7 +1,7 @@
 // Standalone Libretro-WASM driver (zero RetroArch dependency).
 // Drives our minimal C/Emscripten host compiled with VICE, Fuse, Caprice32, Atari800, or EightyOne.
 import { CODE_TO_RETROK, createAudioSink } from './driver.js';
-import { extractViceText } from './screen-copy.js';
+import { extractMachineText } from './screen-copy.js';
 import { resolveCoreHardwareOptions } from '../hardware-slots.js';
 import {
     JOY_DOWN,
@@ -423,7 +423,7 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
             try {
                 if (!mod._host_serialize(ptr, size)) return null;
                 const snap = new Uint8Array(mod.HEAPU8.subarray(ptr, ptr + size));
-                return extractViceText(exhibit.id, snap);
+                return extractMachineText(exhibit.id, snap);
             } finally {
                 mod._free(ptr);
             }
@@ -446,8 +446,8 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         },
         sendKey(code, down, meta = {}) {
             if (!mod) return;
-            // Commodore Plus/4 had a single shared Shift matrix bit that vice_xplus4 maps to RETROK_RSHIFT
-            const effectiveCode = (exhibit.id === 'plus4' && code === 'ShiftLeft') ? 'ShiftRight' : code;
+            // Commodore Plus/4 and Atari 800XL libretro cores toggle Shift via RETROK_RSHIFT
+            const effectiveCode = ((exhibit.id === 'plus4' || exhibit.id === 'atari-800xl') && code === 'ShiftLeft') ? 'ShiftRight' : code;
             const retrok = CODE_TO_RETROK[effectiveCode] || 0;
             const ch = meta.key && meta.key.length === 1 ? meta.key.charCodeAt(0) : 0;
             if (!retrok) return;

@@ -119,11 +119,21 @@
           } catch (e) {}
         }, removedCart ? 3600 : 1200);
       }
-    } else if (msg.type === 'infinite8bit:type' && msg.text && room.machine && room.machine.typeString) {
-      room.machine.typeString(String(msg.text).replace(/\r?\n/g, '\r'));
-    } else if (msg.type === 'infinite8bit:key' && msg.down && msg.key && room.machine && room.machine.typeString) {
-      if (msg.key === 'Enter') room.machine.typeString('\r');
-      else if (msg.key.length === 1) room.machine.typeString(msg.key);
+    } else if (msg.type === 'infinite8bit:type' && msg.text) {
+      var str = String(msg.text).replace(/\r?\n/g, '\r');
+      if (room.keyboard && typeof room.keyboard.typeString === 'function') {
+        room.keyboard.typeString(str);
+      } else if (room.machine && room.machine.getBIOSSocket && room.machine.getBIOSSocket().keyboardExtensionTypeString) {
+        room.machine.getBIOSSocket().keyboardExtensionTypeString(str);
+      }
+    } else if (msg.type === 'infinite8bit:key' && msg.down && msg.key) {
+      var k = msg.key === 'Enter' ? '\r' : (msg.key.length === 1 ? msg.key : '');
+      if (k) {
+        if (room.keyboard && typeof room.keyboard.typeString === 'function') room.keyboard.typeString(k);
+        else if (room.machine && room.machine.getBIOSSocket && room.machine.getBIOSSocket().keyboardExtensionTypeString) {
+          room.machine.getBIOSSocket().keyboardExtensionTypeString(k);
+        }
+      }
     } else if (msg.type === 'infinite8bit:eject') {
       if (msg.slotId === 'disk0') {
         try {
@@ -142,6 +152,34 @@
       }
     } else if (msg.type === 'infinite8bit:reset') {
       room.machine && room.machine.reset && room.machine.reset();
+    } else if (msg.type === 'infinite8bit:extract') {
+      try {
+        var slotSock = room.machine && room.machine.getSlotSocket && room.machine.getSlotSocket();
+        var ramSlot = null;
+        if (slotSock && typeof slotSock.slotInserted === 'function') {
+          for (var p = 0; p < 4 && !ramSlot; p++) {
+            for (var s = -1; s < 4 && !ramSlot; s++) {
+              var cand = s < 0 ? slotSock.slotInserted(p) : slotSock.slotInserted([p, s]);
+              if (cand && cand.format && /RAM/i.test(String(cand.format.name || '')) && typeof cand.read === 'function') {
+                ramSlot = cand;
+              }
+            }
+          }
+        }
+        var ram = null;
+        if (ramSlot) {
+          ram = new Uint8Array(65536);
+          for (var a = 0; a < 65536; a++) ram[a] = ramSlot.read(a) & 0xFF;
+        }
+        if (ram) {
+          window.parent.postMessage({ type: 'infinite8bit:extracted', requestId: msg.requestId, ram: ram }, '*', [ram.buffer]);
+        } else {
+          window.parent.postMessage({ type: 'infinite8bit:extracted', requestId: msg.requestId, ram: null }, '*');
+        }
+      } catch (e) {
+        console.warn('[webmsx extract]', e);
+        window.parent.postMessage({ type: 'infinite8bit:extracted', requestId: msg.requestId, ram: null }, '*');
+      }
     } else if (msg.type === 'infinite8bit:mute') {
       room.speaker && room.speaker.setMuted && room.speaker.setMuted(Boolean(msg.muted));
     }

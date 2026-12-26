@@ -51,6 +51,7 @@
   var wasm_js_set_axis = null;
   var wasm_js_set_button = null;
   var wasm_set_machine_cart = null;
+  var wasm_write_snapshot = null;
 
   function safeWrap(name, ret, argTypes) {
     return typeof Module['_' + name] === 'function' ? Module.cwrap(name, ret, argTypes) : null;
@@ -76,6 +77,7 @@
       wasm_js_set_axis = safeWrap('wasm_js_set_axis', null, ['number', 'number']);
       wasm_js_set_button = safeWrap('wasm_js_set_button', null, ['number', 'number']);
       wasm_set_machine_cart = safeWrap('wasm_set_machine_cart', null, ['string', 'string', 'string', 'string']);
+      wasm_write_snapshot = safeWrap('write_snapshot', 'number', ['string']);
       runtimeReady = true;
       readyAt = Date.now();
       try { window.parent.postMessage({ type: 'infinite8bit:ready', driver: 'xroar' }, '*'); } catch (e) {}
@@ -154,6 +156,19 @@
       } else if (wasm_eject_disk) {
         wasm_eject_disk(0);
       }
+    } else if (msg.type === 'infinite8bit:extract') {
+      try {
+        if (wasm_write_snapshot && typeof FS !== 'undefined') {
+          var path = '/_i8b_extract.sna';
+          try { FS.unlink(path); } catch (e) {}
+          wasm_write_snapshot(path);
+          var snap = new Uint8Array(FS.readFile(path));
+          try { FS.unlink(path); } catch (e) {}
+          window.parent.postMessage({ type: 'infinite8bit:extracted', requestId: msg.requestId, snapshot: snap }, '*', [snap.buffer]);
+          return;
+        }
+      } catch (err) { console.warn('[xroar extract]', err); }
+      window.parent.postMessage({ type: 'infinite8bit:extracted', requestId: msg.requestId, snapshot: null }, '*');
     } else if (msg.type === 'infinite8bit:reset') {
       if (wasm_hard_reset) wasm_hard_reset();
       else location.reload();

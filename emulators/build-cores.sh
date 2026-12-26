@@ -132,6 +132,8 @@ stage_webmsx() {
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v3.html"
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v4.html"
     cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v5.html"
+    cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v6.html"
+    cp "$ROOT/emulators/harnesses/webmsx.html" "$CORES_OUT/webmsx/embed-v7.html"
     echo "Staged WebMSX in $CORES_OUT/webmsx"
 }
 
@@ -140,11 +142,42 @@ stage_jsbeeb() {
     clone_or_update "jsbeeb" "https://github.com/mattgodbolt/jsbeeb.git"
     (
         cd "$SRC_CACHE/jsbeeb"
+        python3 - <<'PY'
+import pathlib, subprocess
+p = pathlib.Path("src/main.js")
+if p.exists():
+    subprocess.run(["git", "checkout", "--", str(p)], check=False)
+    txt = p.read_text()
+    hook = r'''
+window.addEventListener("message", (ev) => {
+    const msg = ev.data || {};
+    if (msg.type === "infinite8bit:type" && msg.text) {
+        try {
+            beeb.keyboard.type(String(msg.text).replace(/\r\n?/g, "\n")).catch(() => {});
+        } catch (err) {}
+    } else if (msg.type === "infinite8bit:extract") {
+        try {
+            const ram = new Uint8Array(processor.ramRomOs.subarray(0, 0x8000));
+            window.parent.postMessage({ type: "infinite8bit:extracted", requestId: msg.requestId, ram }, "*", [ram.buffer]);
+        } catch (err) {
+            window.parent.postMessage({ type: "infinite8bit:extracted", requestId: msg.requestId, ram: null }, "*");
+        }
+    }
+});
+'''
+    if 'infinite8bit:extract' not in txt:
+        txt = txt.replace('window.jsbeebStartupFinished?.();', hook + '\nwindow.jsbeebStartupFinished?.();')
+        p.write_text(txt)
+PY
         npm ci --no-audit --no-fund
         npm run build
         rm -rf "$CORES_OUT/jsbeeb"
         mkdir -p "$CORES_OUT/jsbeeb"
         if [[ -d dist ]]; then cp -r dist/* "$CORES_OUT/jsbeeb/"; else cp -r out/dist/* "$CORES_OUT/jsbeeb/"; fi
+        cp "$CORES_OUT/jsbeeb/index.html" "$CORES_OUT/jsbeeb/embed-v2.html"
+        cp "$CORES_OUT/jsbeeb/index.html" "$CORES_OUT/jsbeeb/embed-v3.html"
+        cp "$CORES_OUT/jsbeeb/index.html" "$CORES_OUT/jsbeeb/embed-v4.html"
+        cp "$CORES_OUT/jsbeeb/index.html" "$CORES_OUT/jsbeeb/embed-v5.html"
     )
     echo "Staged jsbeeb in $CORES_OUT/jsbeeb"
 }
@@ -175,7 +208,7 @@ if ml.exists():
     txt = ml.read_text()
     txt = txt.replace(
         'import { passSetRunMode, handleGetState6502, passSetBinaryBlock, handleGetRunMode } from "../main2worker"',
-        'import { passSetRunMode, handleGetState6502, passSetBinaryBlock, handleGetRunMode, passPasteText } from "../main2worker"'
+        'import { passSetRunMode, handleGetState6502, passSetBinaryBlock, handleGetRunMode, passPasteText, requestMemoryView, handleGetTextPageAsString } from "../main2worker"'
     )
     txt = txt.replace(
         'import { handleSetDiskOrFileFromBuffer, prepWritableFile } from "../devices/disk/driveprops"',
@@ -200,7 +233,7 @@ if ml.exists():
     if 'event.data.type === "infinite8bit:reset"' not in txt:
         txt = txt.replace(
             'if (event.data.type === "updateParameters") {',
-            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "infinite8bit:eject") {\n    const driveIndex = Number(event.data.driveIndex) || 0\n    if (typeof ejectAllDisks === "function") { ejectAllDisks(driveIndex) } else { resetAllDiskDrives() }\n    if (driveIndex === 0) { setTimeout(() => passSetRunMode(RUN_MODE.NEED_BOOT), 40) }\n    return\n  }\n\n  if (event.data.type === "infinite8bit:type") {\n    const raw = String(event.data.text || "").replace(/\\r?\\n/g, "\\r")\n    if (raw) passPasteText(raw)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
+            'if (event.data.type === "infinite8bit:reset") {\n    passSetRunMode(RUN_MODE.NEED_BOOT)\n    return\n  }\n\n  if (event.data.type === "infinite8bit:eject") {\n    const driveIndex = Number(event.data.driveIndex) || 0\n    if (typeof ejectAllDisks === "function") { ejectAllDisks(driveIndex) } else { resetAllDiskDrives() }\n    if (driveIndex === 0) { setTimeout(() => passSetRunMode(RUN_MODE.NEED_BOOT), 40) }\n    return\n  }\n\n  if (event.data.type === "infinite8bit:type") {\n    const raw = String(event.data.text || "").replace(/\\r?\\n/g, "\\r")\n    if (raw) passPasteText(raw)\n    return\n  }\n\n  if (event.data.type === "infinite8bit:extract") {\n    const requestId = event.data.requestId\n    const textPage = (() => { try { return handleGetTextPageAsString() || "" } catch { return "" } })()\n    const prevMode = handleGetRunMode()\n    if (prevMode === RUN_MODE.RUNNING) passSetRunMode(RUN_MODE.PAUSED)\n    setTimeout(() => {\n      requestMemoryView({ address: 0x0000, length: 0xC000, space: "main" }, 1200)\n        .then((view) => {\n          if (prevMode === RUN_MODE.RUNNING) passSetRunMode(RUN_MODE.RUNNING)\n          const ram = view && view.bytes ? new Uint8Array(view.bytes) : null\n          if (ram) {\n            window.parent.postMessage({ type: "infinite8bit:extracted", requestId, ram, textPage }, "*", [ram.buffer])\n          } else {\n            window.parent.postMessage({ type: "infinite8bit:extracted", requestId, ram: null, textPage }, "*")\n          }\n        })\n        .catch(() => {\n          if (prevMode === RUN_MODE.RUNNING) passSetRunMode(RUN_MODE.RUNNING)\n          window.parent.postMessage({ type: "infinite8bit:extracted", requestId, ram: null, textPage }, "*")\n        })\n    }, 30)\n    return\n  }\n\n  if (event.data.type === "updateParameters") {'
         )
     ml.write_text(txt)
 PY
@@ -212,6 +245,8 @@ PY
         cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v2.html"
         cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v3.html"
         cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v5.html"
+        cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v6.html"
+        cp "$CORES_OUT/apple2/index.html" "$CORES_OUT/apple2/embed-v7.html"
     )
     echo "Staged Apple2TS in $CORES_OUT/apple2"
 }
@@ -222,6 +257,7 @@ stage_oricutron() {
     mkdir -p "$CORES_OUT/oricutron"
     cp "$SRC_CACHE/oricutron/www/"{Oricutron.js,Oricutron.wasm,Oricutron.data} "$CORES_OUT/oricutron/"
     cp "$ROOT/emulators/harnesses/oricutron.html" "$CORES_OUT/oricutron/index.html"
+    cp "$ROOT/emulators/harnesses/oricutron.html" "$CORES_OUT/oricutron/embed-v2.html"
     echo "Staged Oricutron in $CORES_OUT/oricutron"
 }
 
@@ -236,6 +272,7 @@ stage_xroar() {
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v3.html"
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v4.html"
     cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v5.html"
+    cp "$ROOT/emulators/harnesses/xroar.html" "$CORES_OUT/xroar/embed-v6.html"
     echo "Staged XRoar in $CORES_OUT/xroar"
 }
 
@@ -254,6 +291,7 @@ stage_trs80() {
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v4.html"
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v5.html"
         cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v6.html"
+        cp "$CORES_OUT/trs80/index.html" "$CORES_OUT/trs80/embed-v7.html"
     )
     echo "Staged TRS-80 in $CORES_OUT/trs80"
 }
