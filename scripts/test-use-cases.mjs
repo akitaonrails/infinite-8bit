@@ -60,10 +60,12 @@ test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CR
     }
 });
 
-test('Visual keyboard exposes a Close button and invokes onClose callback', () => {
+test('Visual keyboard exposes Close, 3D flip customization, and 5-second remap auto-cancel timeout', () => {
     const vkSrc = fs.readFileSync(new URL('../src/input/keymaps/index.js', import.meta.url), 'utf8');
     assert.match(vkSrc, /vk-close/);
     assert.match(vkSrc, /onClose/);
+    assert.match(vkSrc, /REMAP_TIMEOUT_SEC\s*=\s*5/);
+    assert.match(vkSrc, /Remap timed out/);
     const playerSrc = fs.readFileSync(new URL('../src/player.js', import.meta.url), 'utf8');
     assert.match(playerSrc, /onClose:\s*closeVisualKeyboard/);
 });

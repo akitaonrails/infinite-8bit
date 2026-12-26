@@ -190,6 +190,7 @@ export function getKeyboardLayout(keyboardType) {
 const MIN_DWELL_MS = 70;
 const MOD_LEAD_MS = 36;
 const MOD_TRAIL_MS = 38;
+const REMAP_TIMEOUT_SEC = 5;
 
 export function renderVisualKeyboard(container, keyboardType, { exhibitId = keyboardType, customKeymap = null, onVirtualKey, onClose }) {
     const layout = getKeyboardLayout(keyboardType);
@@ -203,6 +204,8 @@ export function renderVisualKeyboard(container, keyboardType, { exhibitId = keyb
 
     let flipped = false;
     let listeningKeyId = null;
+    let listeningSecondsLeft = 0;
+    let listeningTimer = 0;
     let lastModClick = { id: null, time: 0 };
 
     container.innerHTML = '';
@@ -564,7 +567,7 @@ export function renderVisualKeyboard(container, keyboardType, { exhibitId = keyb
                 bBtn.classList.toggle('is-listening', listening);
                 bBtn.querySelector('[data-back-host]').textContent = listening ? 'Press key…' : shortHost;
                 bBtn.querySelector('[data-back-tag]').textContent = listening
-                    ? 'LISTENING'
+                    ? `CANCEL IN ${listeningSecondsLeft}s`
                     : custom ? 'CUSTOM' : (key.sticky ? 'MOD' : '');
                 bBtn.title = `Click to remap ${key.label.replace(/\n/g, ' ')} (currently ${shortHost}, default ${formatHostCode(key.hostCode)})`;
             }
@@ -585,21 +588,48 @@ export function renderVisualKeyboard(container, keyboardType, { exhibitId = keyb
         cancelListening(msg);
     }
 
+    function updateListeningStatus() {
+        const key = store.getKey(listeningKeyId);
+        const name = key?.label.replace(/\n/g, ' ') || listeningKeyId;
+        backStatus.textContent = `Listening for [${name}] (${listeningSecondsLeft}s) — press any PC key (Esc, Shift, Alt, F1–F12…), or wait to cancel.`;
+    }
+
     function startListening(keyId) {
         if (listeningKeyId === keyId) {
             cancelListening('Remap cancelled.');
             return;
         }
+        clearInterval(listeningTimer);
+        listeningTimer = 0;
+        if (!listeningKeyId) {
+            window.addEventListener('keydown', onRemapKeyDown, { capture: true });
+        }
         listeningKeyId = keyId;
-        const key = store.getKey(keyId);
-        backStatus.textContent = `Listening for [${key?.label.replace(/\n/g, ' ')}] — press any physical PC key (including Esc, Shift, Alt, Ctrl, F1–F12)…`;
+        listeningSecondsLeft = REMAP_TIMEOUT_SEC;
+        updateListeningStatus();
         cancelKeyBtn.hidden = false;
         resetKeyBtn.hidden = !store.isCustomized(keyId);
-        window.addEventListener('keydown', onRemapKeyDown, { capture: true });
+        listeningTimer = setInterval(() => {
+            if (!listeningKeyId) {
+                clearInterval(listeningTimer);
+                listeningTimer = 0;
+                return;
+            }
+            listeningSecondsLeft -= 1;
+            if (listeningSecondsLeft <= 0) {
+                cancelListening('Remap timed out — cancelled.');
+                return;
+            }
+            updateListeningStatus();
+            syncLabels();
+        }, 1000);
         syncLabels();
     }
 
     function cancelListening(statusMsg = null) {
+        clearInterval(listeningTimer);
+        listeningTimer = 0;
+        listeningSecondsLeft = 0;
         if (listeningKeyId) {
             listeningKeyId = null;
             window.removeEventListener('keydown', onRemapKeyDown, { capture: true });
