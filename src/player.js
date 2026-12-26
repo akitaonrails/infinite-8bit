@@ -5,9 +5,10 @@
 import { createCrtRenderer } from './crt-shader.js';
 import { createDriveAudio } from './drive-audio.js';
 import { createEmulatorDriver } from './emulators/driver.js';
+import { createCustomKeymapStore } from './input/custom-keymap.js';
 import { createGamepadManager } from './input/gamepad.js';
 import { createKeyboardController, normalizePasteText } from './input/keyboard.js';
-import { renderVisualKeyboard } from './input/keymaps/index.js';
+import { getKeyboardLayout, renderVisualKeyboard } from './input/keymaps/index.js';
 import { mediaUrl } from './media-url.js';
 import { attachPersonalMedia, personalMediaDrawerMarkup } from './my-media.js';
 import { quickGuideDialogMarkup, setGuideDismissed, shouldShowGuide } from './quick-guide.js';
@@ -411,21 +412,28 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
 
     const say = msg => { statusEl.textContent = msg; };
 
+    const customKeymap = createCustomKeymapStore(exhibit.id, getKeyboardLayout(exhibit.keyboard));
+
     const keyboard = createKeyboardController(exhibit, {
+        customKeymap,
         onKey(code, down, meta) { driver?.sendKey(code, down, meta); },
-        onHighlight(code, down) { visualKeyboard.highlight(code, down); },
+        onHighlight(code, down) { visualKeyboard?.highlight(code, down); },
     });
 
     function closeVisualKeyboard() {
         if (vkPanel.hidden) return;
+        visualKeyboard?.setFlipped(false);
         vkPanel.hidden = true;
         kbToggleBtn.setAttribute('aria-pressed', 'false');
         screenBox.focus({ preventScroll: true });
     }
 
     const visualKeyboard = renderVisualKeyboard(vkPanel, exhibit.keyboard, {
+        exhibitId: exhibit.id,
+        customKeymap,
         onVirtualKey(code, down) {
-            driver?.sendKey(code, down, { virtual: true });
+            if (down) keyboard.dispatcher.press(code, { virtual: true });
+            else keyboard.dispatcher.release(code, { virtual: true });
             screenBox.focus({ preventScroll: true });
         },
         onClose: closeVisualKeyboard,
@@ -622,6 +630,8 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         const opening = vkPanel.hidden;
         if (opening) {
             for (const d of drawers) d.open = false;
+        } else {
+            visualKeyboard.setFlipped(false);
         }
         vkPanel.hidden = !vkPanel.hidden;
         kbToggleBtn.setAttribute('aria-pressed', String(!vkPanel.hidden));
@@ -654,7 +664,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
 
     // Keyboard capture on CRT screen + Ctrl+Shift+V shortcut for Paste BASIC
     screenBox.addEventListener('keydown', event => {
-        if (!powered) return;
+        if (!powered || visualKeyboard.isCapturingRemap()) return;
         if (event.ctrlKey && event.shiftKey && event.code === 'KeyV') {
             event.preventDefault();
             pasteDialog.showModal();
@@ -663,7 +673,7 @@ export async function mountPlayer(root, exhibit, mediaIndex) {
         if (keyboard.handleKeyDown(event)) event.preventDefault();
     });
     screenBox.addEventListener('keyup', event => {
-        if (!powered) return;
+        if (!powered || visualKeyboard.isCapturingRemap()) return;
         if (keyboard.handleKeyUp(event)) event.preventDefault();
     });
     screenBox.addEventListener('blur', () => keyboard.releaseAll());

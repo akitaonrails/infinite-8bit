@@ -1,7 +1,5 @@
-// Symbolic vs Positional keyboard translation + Clipboard Paste BASIC injector.
-
-// Maps printable ASCII characters to vintage keyboard matrix events { code, shift, sym, ctrl }.
-// "symbolic" mode lets users type " : ( ) = * naturally on modern keyboards without hunting.
+// Symbolic vs Positional keyboard translation, reference-counted combo dispatching,
+// custom per-machine host remapping, and Clipboard Paste BASIC injector.
 
 const COMMON_BASE = {
     ' ': { code: 'Space' },
@@ -53,7 +51,28 @@ function asciiTable(overrides = {}, uppercaseOnly = false) {
     return { ...map, ...defaultSymbols, ...overrides };
 }
 
-// Commodore shifted-number & punctuation layout (C64, VIC-20, PET, C128, Plus/4)
+// Commodore PET 3032B/4032B Business Keyboard (empirically verified against vice_xpet)
+const PET_4032B_OVERRIDES = {
+    '"': { code: 'Digit2', shift: true },
+    '#': { code: 'Digit3', shift: true },
+    '$': { code: 'Digit4', shift: true },
+    '%': { code: 'Digit5', shift: true },
+    '&': { code: 'Digit6', shift: true },
+    "'": { code: 'Digit7', shift: true },
+    '(': { code: 'Digit8', shift: true },
+    ')': { code: 'Digit9', shift: true },
+    ':': { code: 'Minus', shift: false },
+    '*': { code: 'Minus', shift: true },
+    '-': { code: 'Equal', shift: false },
+    '=': { code: 'Equal', shift: true },
+    ';': { code: 'Semicolon', shift: false },
+    '+': { code: 'Semicolon', shift: true },
+    '@': { code: 'Quote', shift: false },
+    '[': { code: 'BracketLeft', shift: false },
+    ']': { code: 'BracketRight', shift: false },
+};
+
+// Commodore shifted-number & punctuation layout (C64, VIC-20, C128, Plus/4)
 const COMMODORE_OVERRIDES = {
     '"': { code: 'Digit2', shift: true },
     '#': { code: 'Digit3', shift: true },
@@ -74,7 +93,7 @@ const COMMODORE_OVERRIDES = {
     '=': { code: 'Backslash', shift: false },
 };
 
-// ZX Spectrum uses Symbol Shift (mapped to ControlRight / AltRight in Fuse) for punctuation
+// ZX Spectrum uses Symbol Shift (mapped to ControlRight in Fuse) for punctuation
 const SPECTRUM_OVERRIDES = {
     '!': { code: 'Digit1', sym: true },
     '@': { code: 'Digit2', sym: true },
@@ -140,7 +159,7 @@ const CPC_OVERRIDES = {
 };
 
 const TABLES = {
-    pet: asciiTable(COMMODORE_OVERRIDES, true),
+    pet: asciiTable(PET_4032B_OVERRIDES, true),
     c64: asciiTable(COMMODORE_OVERRIDES, true),
     c128: asciiTable(COMMODORE_OVERRIDES, false),
     plus4: asciiTable(COMMODORE_OVERRIDES, true),
@@ -155,6 +174,40 @@ const TABLES = {
     msx: asciiTable({}, false),
     trs80: asciiTable({ '"': { code: 'Digit2', shift: true }, '&': { code: 'Digit6', shift: true }, "'": { code: 'Digit7', shift: true }, '(': { code: 'Digit8', shift: true }, ')': { code: 'Digit9', shift: true }, ':': { code: 'Semicolon', shift: false }, '*': { code: 'Semicolon', shift: true }, ';': { code: 'Quote', shift: false }, '+': { code: 'Quote', shift: true } }, true),
 };
+
+// Smart non-printable key defaults so real PC arrows & Backspace/Delete work intuitively
+// even on vintage computers that lacked dedicated arrow/delete keys (e.g. ZX Spectrum, ZX81, PET/C64).
+export const SPECIAL_KEY_DEFAULTS = {
+    pet: { Delete: { code: 'Backspace' } },
+    c64: { Delete: { code: 'Backspace' } },
+    c128: { Delete: { code: 'Backspace' } },
+    plus4: { Delete: { code: 'Backspace' } },
+    spectrum: {
+        ArrowLeft: { code: 'Digit5', shift: true },
+        ArrowDown: { code: 'Digit6', shift: true },
+        ArrowUp: { code: 'Digit7', shift: true },
+        ArrowRight: { code: 'Digit8', shift: true },
+        Backspace: { code: 'Digit0', shift: true },
+        Delete: { code: 'Digit0', shift: true },
+    },
+    zx81: {
+        ArrowLeft: { code: 'Digit5', shift: true },
+        ArrowDown: { code: 'Digit6', shift: true },
+        ArrowUp: { code: 'Digit7', shift: true },
+        ArrowRight: { code: 'Digit8', shift: true },
+        Backspace: { code: 'Digit0', shift: true },
+        Delete: { code: 'Digit0', shift: true },
+    },
+    bbc: { Delete: { code: 'Backspace' } },
+    dragon32: { Delete: { code: 'Backspace' } },
+    oric: { Delete: { code: 'Backspace' } },
+    apple2e: { Delete: { code: 'Backspace' } },
+    trs80: { Delete: { code: 'Backspace' } },
+};
+
+export function translateSpecialKey(keyboardType, code) {
+    return SPECIAL_KEY_DEFAULTS[keyboardType]?.[code] || null;
+}
 
 export function translateCharacter(keyboardType, char) {
     const table = TABLES[keyboardType] || TABLES.c64;
@@ -184,15 +237,82 @@ export function normalizePasteText(keyboardType, rawText) {
     for (const [pattern, replacement] of UTF_REPLACEMENTS) {
         text = text.replace(pattern, replacement);
     }
-    // Strip diacritics from accented Latin letters (e.g. áàâãçéêíóôõúñü -> aaaaceeiooounu)
     text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    // Keep only printable ASCII + newline so unsupported Unicode never jams vintage key scanners
     text = text.replace(/[^\x20-\x7E\n]/g, '');
-    // Machines whose BASIC prompt is uppercase-primary
     if (['pet', 'c64', 'plus4', 'zx81', 'dragon32', 'trs80'].includes(keyboardType)) {
         return text.toUpperCase();
     }
     return text;
+}
+
+// Reference-counted key dispatcher so physical keys, virtual sticky modifiers,
+// virtual macro keys, and Paste BASIC never prematurely release each other's held modifiers.
+export function createKeyDispatcher(sendRaw) {
+    const counts = new Map();
+    const suppressed = new Map();
+
+    function press(code, meta = {}) {
+        if (!code) return;
+        const prev = counts.get(code) || 0;
+        counts.set(code, prev + 1);
+        if (prev === 0 && !(suppressed.get(code) > 0)) {
+            sendRaw?.(code, true, meta);
+        }
+    }
+
+    function release(code, meta = {}) {
+        if (!code) return;
+        const prev = counts.get(code) || 0;
+        if (prev <= 0) return;
+        const next = prev - 1;
+        if (next === 0) {
+            counts.delete(code);
+            if (!(suppressed.get(code) > 0)) {
+                sendRaw?.(code, false, meta);
+            }
+        } else {
+            counts.set(code, next);
+        }
+    }
+
+    function suppress(code, active, meta = {}) {
+        if (!code) return;
+        const prev = suppressed.get(code) || 0;
+        if (active) {
+            suppressed.set(code, prev + 1);
+            if (prev === 0 && (counts.get(code) || 0) > 0) {
+                sendRaw?.(code, false, meta);
+            }
+        } else if (prev > 0) {
+            const next = prev - 1;
+            if (next === 0) {
+                suppressed.delete(code);
+                if ((counts.get(code) || 0) > 0) {
+                    sendRaw?.(code, true, meta);
+                }
+            } else {
+                suppressed.set(code, next);
+            }
+        }
+    }
+
+    function releaseAll() {
+        for (const [code, count] of counts.entries()) {
+            if (count > 0 && !(suppressed.get(code) > 0)) {
+                sendRaw?.(code, false, { reset: true });
+            }
+        }
+        counts.clear();
+        suppressed.clear();
+    }
+
+    return {
+        press,
+        release,
+        suppress,
+        releaseAll,
+        isHeld: code => (counts.get(code) || 0) > 0 && !(suppressed.get(code) > 0),
+    };
 }
 
 export function createPasteInjector(keyboardType, sendKey) {
@@ -202,7 +322,6 @@ export function createPasteInjector(keyboardType, sendKey) {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     async function tapStep(step, charDelayMs) {
-        // 50 Hz PAL / 60 Hz NTSC 8-bit matrix scanners poll every 16-20ms; hold >= 2.5 frames so no key is dropped
         const hasMod = Boolean(step.shift || step.sym || step.ctrl);
         const modLead = Math.max(45, Math.floor(charDelayMs * 0.85));
         const holdMs = Math.max(55, Math.floor(charDelayMs * 1.1));
@@ -257,61 +376,112 @@ export function createPasteInjector(keyboardType, sendKey) {
     };
 }
 
-export function createKeyboardController(exhibit, { onKey, onHighlight }) {
+export function createKeyboardController(exhibit, { onKey, onHighlight, customKeymap = null }) {
     let mode = 'symbolic'; // 'symbolic' | 'positional'
-    const pressedPhysical = new Map(); // event.code -> { code, shift, sym, ctrl }
-
-    function emit(code, down, meta = {}) {
+    const dispatcher = createKeyDispatcher((code, down, meta) => {
         onKey?.(code, down, meta);
         onHighlight?.(code, down);
+    });
+    const pressedPhysical = new Map(); // event.code -> { codes, suppressCodes, highlightCode, isCustomMod }
+    const activeCustomModifiers = new Set();
+
+    function pressStep(step, meta, { suppressShift = false, highlightCode = null, isCustomMod = false } = {}) {
+        const suppressCodes = [];
+        if (suppressShift) {
+            for (const sh of ['ShiftLeft', 'ShiftRight']) {
+                dispatcher.suppress(sh, true, meta);
+                suppressCodes.push(sh);
+            }
+        }
+        const codes = [];
+        if (step.shift) { dispatcher.press('ShiftLeft', meta); codes.push('ShiftLeft'); }
+        if (step.sym) { dispatcher.press('ControlRight', meta); codes.push('ControlRight'); }
+        if (step.ctrl) { dispatcher.press('ControlLeft', meta); codes.push('ControlLeft'); }
+        if (step.code) { dispatcher.press(step.code, meta); codes.push(step.code); }
+        if (highlightCode && highlightCode !== step.code) onHighlight?.(highlightCode, true);
+        return { codes, suppressCodes, highlightCode, isCustomMod };
     }
 
-    function releaseEntry(entry) {
+    function releaseEntry(entry, meta = {}) {
         if (!entry) return;
-        emit(entry.code, false, { mode });
-        if (entry.sym) emit('ControlRight', false, { mode });
-        if (entry.shift) emit('ShiftLeft', false, { mode });
-        if (entry.ctrl) emit('ControlLeft', false, { mode });
+        for (let i = entry.codes.length - 1; i >= 0; i--) {
+            dispatcher.release(entry.codes[i], meta);
+        }
+        for (const sc of entry.suppressCodes || []) {
+            dispatcher.suppress(sc, false, meta);
+        }
+        if (entry.highlightCode && !entry.codes.includes(entry.highlightCode)) {
+            onHighlight?.(entry.highlightCode, false);
+        }
     }
 
     function handleKeyDown(event) {
         if (event.metaKey || (event.ctrlKey && event.shiftKey && event.code === 'KeyV')) return false;
         if (event.repeat) return true;
-        if (mode === 'positional' || event.key.length > 1) {
-            emit(event.code, true, { mode, key: event.key });
-            pressedPhysical.set(event.code, { code: event.code });
+
+        const meta = { mode, key: event.key };
+
+        // 1. User's custom host remapping ALWAYS takes top priority in both modes
+        const custom = customKeymap?.resolveHostKey(event.code);
+        if (custom) {
+            if (custom.unbound) {
+                pressedPhysical.set(event.code, { codes: [], suppressCodes: [], highlightCode: null });
+                return true;
+            }
+            const entry = pressStep(custom.emits, meta, {
+                highlightCode: custom.key.code,
+                isCustomMod: custom.isModifier,
+            });
+            if (custom.isModifier) activeCustomModifiers.add(event.code);
+            pressedPhysical.set(event.code, entry);
             return true;
         }
+
+        // 2. Positional mode passes raw physical keys straight through
+        if (mode === 'positional') {
+            pressedPhysical.set(event.code, pressStep({ code: event.code }, meta));
+            return true;
+        }
+
+        // 3. When holding CTRL, ALT (FUNCT/GRAPH/Open-Apple), or a custom vintage modifier,
+        // send the vintage key code directly so combinations (Ctrl+C, Alt+P, SYM+P, Shift+BREAK) work cleanly!
+        const altGraph = typeof event.getModifierState === 'function' && event.getModifierState('AltGraph');
+        const comboActive = activeCustomModifiers.size > 0 || ((event.ctrlKey || event.altKey) && !altGraph);
+
+        if (event.key.length > 1 || comboActive) {
+            const special = translateSpecialKey(exhibit.keyboard, event.code);
+            const step = special || { code: event.code };
+            pressedPhysical.set(event.code, pressStep(step, meta, { highlightCode: event.code }));
+            return true;
+        }
+
+        // 4. Symbolic printable character translation
         const mapped = translateCharacter(exhibit.keyboard, event.key);
         if (!mapped) {
-            emit(event.code, true, { mode, key: event.key });
-            pressedPhysical.set(event.code, { code: event.code });
+            pressedPhysical.set(event.code, pressStep({ code: event.code }, meta));
             return true;
         }
-        // Release host Shift temporarily if target key must be unshifted on vintage machine
-        if (event.shiftKey && !mapped.shift) emit('ShiftLeft', false, { mode });
-        if (mapped.shift) emit('ShiftLeft', true, { mode });
-        if (mapped.sym) emit('ControlRight', true, { mode });
-        if (mapped.ctrl) emit('ControlLeft', true, { mode });
-        emit(mapped.code, true, { mode, key: event.key });
-        pressedPhysical.set(event.code, mapped);
+        const suppressShift = Boolean(event.shiftKey && !mapped.shift);
+        pressedPhysical.set(event.code, pressStep(mapped, meta, { suppressShift }));
         return true;
     }
 
     function handleKeyUp(event) {
+        activeCustomModifiers.delete(event.code);
         const entry = pressedPhysical.get(event.code);
         if (entry) {
-            releaseEntry(entry);
+            releaseEntry(entry, { mode, key: event.key });
             pressedPhysical.delete(event.code);
             return true;
         }
-        emit(event.code, false, { mode, key: event.key });
+        dispatcher.release(event.code, { mode, key: event.key });
         return true;
     }
 
     function releaseAll() {
-        for (const entry of pressedPhysical.values()) releaseEntry(entry);
         pressedPhysical.clear();
+        activeCustomModifiers.clear();
+        dispatcher.releaseAll();
     }
 
     return {
@@ -320,9 +490,13 @@ export function createKeyboardController(exhibit, { onKey, onHighlight }) {
             releaseAll();
             mode = next === 'positional' ? 'positional' : 'symbolic';
         },
+        dispatcher,
         handleKeyDown,
         handleKeyUp,
         releaseAll,
-        paster: createPasteInjector(exhibit.keyboard, (code, down, meta) => emit(code, down, meta)),
+        paster: createPasteInjector(exhibit.keyboard, (code, down, meta) => {
+            if (down) dispatcher.press(code, meta);
+            else dispatcher.release(code, meta);
+        }),
     };
 }

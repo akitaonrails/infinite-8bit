@@ -61,7 +61,7 @@ function defaultCoreOptions(exhibit, driveAudio = true) {
     switch (exhibit.id) {
         case 'pet-4032':
             return {
-                vice_pet_model: '4032',
+                vice_pet_model: '3032B',
                 vice_autostart: 'enabled',
                 vice_drive_true_emulation: 'enabled',
                 ...mediaAudio,
@@ -356,8 +356,10 @@ export async function createLibretroDriver(exhibit, { onFrame, onStatus, onDrive
         },
         sendKey(code, down, meta = {}) {
             if (!mod) return;
-            updateModifiers(code, down);
-            const retrok = CODE_TO_RETROK[code] || 0;
+            // Commodore Plus/4 had a single shared Shift matrix bit that vice_xplus4 maps to RETROK_RSHIFT
+            const effectiveCode = (exhibit.id === 'plus4' && code === 'ShiftLeft') ? 'ShiftRight' : code;
+            updateModifiers(effectiveCode, down);
+            const retrok = CODE_TO_RETROK[effectiveCode] || 0;
             const ch = meta.key && meta.key.length === 1 ? meta.key.charCodeAt(0) : 0;
             if (retrok) mod._host_key_event(down ? 1 : 0, retrok, ch, modifiers);
         },

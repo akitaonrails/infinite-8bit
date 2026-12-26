@@ -85,9 +85,11 @@ export function addMonitor(
         return box;
     });
     addMesh(monitor, tube, darkShell, 0, centerY, -0.33 - 1.1 * scale);
-    addScreen(monitor, station, screenWidth + 0.08, screenHeight + 0.08, 0, centerY + screenY, 0.08, 0.08, {
+    // Extend screenMesh slightly beyond the inner bezel bevel (screenWidth + 0.12) so the 3D bezel lip cleanly frames it
+    addScreen(monitor, station, screenWidth + 0.18, screenHeight + 0.18, 0, centerY + screenY, 0.08, 0.08, {
         width: screenWidth,
         height: screenHeight,
+        dz: 0.27,
     });
     addLed(monitor, station, width / 2 - 0.36, bottom + 0.24, 0.36, LED_RED);
 

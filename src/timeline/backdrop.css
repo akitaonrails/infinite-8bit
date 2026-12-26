@@ -1,19 +1,49 @@
-.exhibit-backdrop { position: fixed; inset: 0; width: 100%; height: 100%; animation: backdrop-enter .25s ease-out; }
+/* 3D room & monitor bezel layer sits ABOVE .guest-screen (z-index 1) with pointer-events: none
+   and punches a depth-tested alpha cutout through the CRT opening, while controls/drawers sit above (z-index 5+). */
+.exhibit-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    animation: backdrop-enter .25s ease-out;
+}
 .on-desk #player {
     --crt-padding: 0px;
     --bezel-padding: 0px;
     --dock-height: 60px;
     --guest-aspect: 4 / 3;
     position: relative;
+    z-index: auto;
     margin: 56px auto 8px;
     width: min(820px, calc(100% - 36px), max(280px, calc((100dvh - var(--dock-height) - 216px) * var(--guest-aspect))));
 }
-.on-desk .guest-screen { border-radius: 14px; }
 .on-desk .crt { padding: 0; }
-.on-desk .bezel { padding: 0; }
+.on-desk .bezel { position: relative; z-index: 1; padding: 0; }
+.on-desk .guest-screen { position: relative; z-index: 1; border-radius: 4px; background: #0a0f0c; }
+.on-desk .crt-canvas, .on-desk .core-host { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
 .on-desk .crt:not(:fullscreen), .on-desk .crt:not(:fullscreen) .bezel { border-color: transparent; background: none; box-shadow: none; }
 @keyframes backdrop-enter { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .exhibit-backdrop { animation: none; } }
-.on-desk .crt-bottom { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: rgb(28 14 9 / .88); color: var(--cream); border: 1px solid var(--edge); }
+.on-desk .crt-bottom {
+    position: relative;
+    z-index: 5;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgb(28 14 9 / .9);
+    color: var(--cream);
+    border: 1px solid var(--edge);
+}
 .on-desk .crt-bottom .inline-check { color: var(--cream); }
-.on-desk .player-status { width: fit-content; margin: 6px auto 0; padding: 3px 12px; border-radius: 4px; background: var(--panel); color: var(--cream); }
+.on-desk .player-status {
+    position: relative;
+    z-index: 5;
+    width: fit-content;
+    margin: 6px auto 0;
+    padding: 3px 12px;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--cream);
+}

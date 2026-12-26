@@ -77,6 +77,7 @@ export async function attachTimeline(root, catalog, { start, details }) {
     let desk;
 
     function toggleDetails(open) {
+        if (!card || !more) return;
         card.hidden = !open;
         more.setAttribute('aria-expanded', String(open));
     }
@@ -84,10 +85,14 @@ export async function attachTimeline(root, catalog, { start, details }) {
     function describe(index) {
         const exhibit = exhibits[index];
         name.textContent = exhibit.name;
-        hint.textContent = desk?.onShelf() ? `${exhibit.machine}. Click to take a closer look.` : `${exhibit.machine}.`;
-        link.href = exhibit.href;
-        link.textContent = 'Click the computer to power it on.';
-        card.innerHTML = details(exhibit);
+        hint.textContent = desk?.onShelf()
+            ? `${exhibit.machine} · Click a machine to take a closer look.`
+            : `${exhibit.machine} · Click the computer to power it on.`;
+        if (link) {
+            link.href = exhibit.href;
+            link.textContent = 'Click the computer to power it on.';
+        }
+        if (card && details) card.innerHTML = details(exhibit);
         root.style.setProperty('--era', rooms[exhibit.era].accent);
     }
 
@@ -122,20 +127,20 @@ export async function attachTimeline(root, catalog, { start, details }) {
     attachDeskControls(root, desk, open);
     root.querySelector('.timeline-message')?.remove();
 
-    link.addEventListener('click', event => {
+    link?.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         open();
     });
-    more.addEventListener('click', () => toggleDetails(card.hidden));
+    more?.addEventListener('click', () => toggleDetails(card?.hidden));
     for (const button of views) button.addEventListener('click', () => desk.setShelf(button.dataset.view === 'shelf'));
     root.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
-        if (card.hidden) desk.setShelf(false);
+        if (!card || card.hidden) desk.setShelf(false);
         else toggleDetails(false);
     });
     root.addEventListener('pointerdown', event => {
-        if (!event.target.closest('.timeline-details, .timeline-more')) toggleDetails(false);
+        if (card && !event.target.closest('.timeline-details, .timeline-more')) toggleDetails(false);
     });
     addEventListener('hashchange', () => {
         const index = atId(location.hash.slice(1));

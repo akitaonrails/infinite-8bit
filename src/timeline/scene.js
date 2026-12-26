@@ -7,8 +7,8 @@ import { STATION_GAP, addDeskAndWall, decorateStation } from './room.js';
 export const DESK_FOV = 30;
 const fonts = ['800 40px Archivo', '600 40px Archivo', '20px VT323'];
 
-export function createRenderer() {
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+export function createRenderer({ alpha = false } = {}) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha });
     renderer.shadowMap.enabled = true;
     return renderer;
 }

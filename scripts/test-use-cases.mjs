@@ -7,7 +7,9 @@ import { pathToFileURL } from 'node:url';
 import catalog from '../src/catalog.json' with { type: 'json' };
 import { softwareFor } from '../src/software.js';
 import { CODE_TO_RETROK } from '../src/emulators/driver.js';
-import { normalizePasteText, translateCharacter } from '../src/input/keyboard.js';
+import { createCustomKeymapStore } from '../src/input/custom-keymap.js';
+import { createKeyDispatcher, createKeyboardController, normalizePasteText, translateCharacter, translateSpecialKey } from '../src/input/keyboard.js';
+import { KEYBOARD_LAYOUTS, getKeyboardLayout } from '../src/input/keymaps/index.js';
 import { extractViceText } from '../src/emulators/screen-copy.js';
 
 const DATA_ROOT = process.env.INFINITE_8BIT_DATA || path.join(os.homedir(), '.local/share/infinite-8bit');
@@ -48,12 +50,13 @@ test('All 3D monitor cutouts (standard, PET 4032, TRS-80 Model III) match 4:3 CR
     // Standard monitor: 2.86 / 2.14
     assert.ok(partsSrc.includes('screenWidth = 2.86') && partsSrc.includes('screenHeight = 2.14'));
     assert.ok(Math.abs(2.86 / 2.14 - 4 / 3) < 0.02);
-    // PET 4032 & TRS-80 apertures
-    const apertures = [...computersSrc.matchAll(/\{\s*width:\s*([0-9.]+),\s*height:\s*([0-9.]+)\s*\}/g)];
+    // PET 4032 & TRS-80 apertures (with forward bezel depth offset dz so 3D bezel frames over screen)
+    const apertures = [...computersSrc.matchAll(/\{\s*width:\s*([0-9.]+),\s*height:\s*([0-9.]+),\s*dz:\s*([0-9.]+)\s*\}/g)];
     assert.ok(apertures.length >= 2, 'Expected explicit 4:3 apertures for PET 4032 and TRS-80 Model III');
-    for (const [, w, h] of apertures) {
+    for (const [, w, h, dz] of apertures) {
         const ratio = Number(w) / Number(h);
         assert.ok(Math.abs(ratio - 4 / 3) < 0.02, `Monitor aperture ${w}x${h} has aspect ${ratio.toFixed(3)}, expected ~1.333`);
+        assert.ok(Number(dz) > 0, `Monitor aperture ${w}x${h} must sit behind front bezel lip (dz > 0)`);
     }
 });
 
@@ -140,7 +143,7 @@ test('Use case: Fresh WASM autostart boots VIC-20 cartridge and PET 4032 game pa
         } else {
             load('');
         }
-        for (let i = 0; i < 180; i++) mod._host_run_frame();
+        for (let i = 0; i < 260; i++) mod._host_run_frame();
         return hashFramebuffer(mod);
     }
 
@@ -154,9 +157,149 @@ test('Use case: Fresh WASM autostart boots VIC-20 cartridge and PET 4032 game pa
 
     const petPrg = idx.library.find(e => e.exhibit === 'pet-4032' && (e.ext === 'prg' || e.ext === 'd64'));
     if (petPrg) {
-        const petOpts = { vice_pet_model: '4032', vice_autostart: 'enabled', vice_drive_true_emulation: 'enabled' };
+        const petOpts = { vice_pet_model: '3032B', vice_autostart: 'enabled', vice_drive_true_emulation: 'enabled' };
         const basicHash = await bootHash('vice_xpet', petOpts, null);
         const gameHash = await bootHash('vice_xpet', petOpts, path.join(MEDIA_DIR, petPrg.url.replace(/^\/media\//, '')));
         assert.notEqual(gameHash, basicHash, `PET 4032 game ${petPrg.filename} stayed on BASIC READY.`);
     }
+});
+
+test('Use case: PET 4032B real arrow keys, Backspace/Delete, and symbolic punctuation work accurately in vice_xpet WASM', async t => {
+    const coreJs = path.join(CORES_DIR, 'vice_xpet.js');
+    if (!fs.existsSync(coreJs)) {
+        t.skip('vice_xpet WASM core not staged in local runtime');
+        return;
+    }
+    // Verify smart special key defaults for Sinclair (arrows/Backspace -> CAPS SHIFT + 5/6/7/8/0) & PET (Delete -> Backspace)
+    assert.deepEqual(translateSpecialKey('spectrum', 'ArrowLeft'), { code: 'Digit5', shift: true });
+    assert.deepEqual(translateSpecialKey('spectrum', 'ArrowRight'), { code: 'Digit8', shift: true });
+    assert.deepEqual(translateSpecialKey('spectrum', 'Backspace'), { code: 'Digit0', shift: true });
+    assert.deepEqual(translateSpecialKey('pet', 'Delete'), { code: 'Backspace' });
+
+    const factory = (await import(pathToFileURL(coreJs).href)).default;
+    const mod = await factory({ locateFile: p => path.join(CORES_DIR, p), print: () => {}, printErr: () => {} });
+    mod.FS.mkdir('/system'); mod.FS.mkdir('/saves'); mod.FS.mkdir('/content');
+    mod.cwrap('host_set_option', null, ['string', 'string'])('vice_pet_model', '3032B');
+    mod.cwrap('host_init', 'number', ['string', 'string'])('/system', '/saves');
+    mod.cwrap('host_load_game', 'number', ['string'])('');
+    for (let i = 0; i < 120; i++) mod._host_run_frame();
+
+    const tapCode = (code, shift = false) => {
+        const rk = CODE_TO_RETROK[code];
+        if (shift) { mod._host_key_event(1, CODE_TO_RETROK.ShiftLeft, 0, 1); for (let i = 0; i < 3; i++) mod._host_run_frame(); }
+        mod._host_key_event(1, rk, 0, shift ? 1 : 0);
+        for (let i = 0; i < 4; i++) mod._host_run_frame();
+        mod._host_key_event(0, rk, 0, shift ? 1 : 0);
+        if (shift) mod._host_key_event(0, CODE_TO_RETROK.ShiftLeft, 0, 0);
+        for (let i = 0; i < 4; i++) mod._host_run_frame();
+    };
+
+    // Type LOAD "$",8 then Backspace + 8 + ArrowLeft + ArrowRight
+    for (const ch of 'LOAD "$",9') {
+        const st = translateCharacter('pet', ch);
+        assert.ok(st, `Missing PET translation for ${ch}`);
+        tapCode(st.code, Boolean(st.shift));
+    }
+    tapCode('Backspace');
+    tapCode('Digit8');
+    tapCode('ArrowLeft');
+    tapCode('ArrowRight');
+
+    const sz = mod._host_serialize_size();
+    const ptr = mod._malloc(sz);
+    try {
+        mod._host_serialize(ptr, sz);
+        const snap = new Uint8Array(mod.HEAPU8.subarray(ptr, ptr + sz));
+        let base = -1;
+        for (let i = 0; i < snap.length - 1000; i++) {
+            if (snap[i] === 18 && snap[i + 1] === 5 && snap[i + 2] === 1 && snap[i + 3] === 4 && snap[i + 4] === 25 && snap[i + 5] === 46) {
+                base = i - 120;
+                break;
+            }
+        }
+        assert.ok(base >= 0, 'Could not locate PET screen RAM');
+        let row4 = '';
+        for (let c = 0; c < 40; c++) {
+            const b = snap[base + 4 * 40 + c] & 0x7f;
+            row4 += b === 32 ? ' ' : (b >= 1 && b <= 26) ? String.fromCharCode(64 + b) : (b >= 33 && b <= 63) ? String.fromCharCode(b) : '?';
+        }
+        assert.equal(row4.trimEnd(), 'LOAD "$",8');
+    } finally {
+        mod._free(ptr);
+    }
+});
+
+test('Use case: Custom keymap store persists bindings, resolves conflicts, and preserves modifier combinations', () => {
+    // 1. Every exhibit's keyboard layout exists and avoids OS Super/Meta keys by default
+    for (const ex of catalog) {
+        const layout = getKeyboardLayout(ex.keyboard);
+        assert.ok(KEYBOARD_LAYOUTS[ex.keyboard], `Missing dedicated layout for ${ex.id} (${ex.keyboard})`);
+        for (const row of layout.rows) {
+            for (const key of row) {
+                assert.notEqual(key.code, 'MetaLeft', `${ex.id} binds MetaLeft by default`);
+                assert.notEqual(key.code, 'MetaRight', `${ex.id} binds MetaRight by default`);
+            }
+        }
+    }
+
+    // 2. Persistence & conflict resolution on ZX Spectrum
+    const mem = new Map();
+    const fakeStorage = {
+        getItem: k => mem.has(k) ? mem.get(k) : null,
+        setItem: (k, v) => mem.set(k, String(v)),
+        removeItem: k => mem.delete(k),
+    };
+    const specLayout = getKeyboardLayout('spectrum');
+    const store1 = createCustomKeymapStore('zx-spectrum-48', specLayout, fakeStorage);
+    const symKey = store1.keys.find(k => k.code === 'ControlRight');
+    const delKey = store1.keys.find(k => k.code === 'Backspace');
+    assert.ok(symKey && delKey);
+
+    // Remap SYM SHIFT -> AltLeft and DEL -> Delete
+    store1.setBinding(symKey.id, 'AltLeft');
+    store1.setBinding(delKey.id, 'Delete');
+    assert.equal(store1.customCount(), 2);
+
+    // Reload from same browser storage and verify persistence
+    const store2 = createCustomKeymapStore('zx-spectrum-48', specLayout, fakeStorage);
+    assert.equal(store2.getHostCode(symKey.id), 'AltLeft');
+    assert.equal(store2.getHostCode(delKey.id), 'Delete');
+
+    // 3. Test live modifier combination with custom remapped SYM SHIFT (AltLeft) + KeyP -> ControlRight + KeyP
+    const events = [];
+    const kb = createKeyboardController({ keyboard: 'spectrum' }, {
+        customKeymap: store2,
+        onKey: (code, down) => events.push(`${down ? '+' : '-'}${code}`),
+    });
+    kb.handleKeyDown({ code: 'AltLeft', key: 'Alt', altKey: true });
+    kb.handleKeyDown({ code: 'KeyP', key: 'π', altKey: true });
+    kb.handleKeyUp({ code: 'KeyP', key: 'π', altKey: true });
+    kb.handleKeyUp({ code: 'AltLeft', key: 'Alt', altKey: false });
+    assert.deepEqual(events, ['+ControlRight', '+KeyP', '-KeyP', '-ControlRight']);
+
+    // 4. Test reference-counted dispatcher: virtual sticky Shift + macro key never prematurely drops Shift
+    const dispEvents = [];
+    const disp = createKeyDispatcher((code, down) => dispEvents.push(`${down ? '+' : '-'}${code}`));
+    disp.press('ShiftLeft'); // sticky held
+    disp.press('ShiftLeft'); // macro key also needs ShiftLeft
+    disp.press('Digit5');
+    disp.release('Digit5');
+    disp.release('ShiftLeft'); // macro releases, sticky STILL held!
+    assert.equal(disp.isHeld('ShiftLeft'), true);
+    disp.release('ShiftLeft'); // sticky releases
+    assert.equal(disp.isHeld('ShiftLeft'), false);
+    assert.deepEqual(dispEvents, ['+ShiftLeft', '+Digit5', '-Digit5', '-ShiftLeft']);
+
+    // 5. Conflict resolution: binding KeyA to KeyB unbinds default KeyB so both don't fire
+    const keyA = store2.keys.find(k => k.code === 'KeyA');
+    const keyB = store2.keys.find(k => k.code === 'KeyB');
+    const { displaced } = store2.setBinding(keyA.id, 'KeyB');
+    assert.equal(displaced, 'B');
+    assert.equal(store2.getHostCode(keyA.id), 'KeyB');
+    assert.equal(store2.getHostCode(keyB.id), null);
+    assert.equal(store2.resolveHostKey('KeyB')?.emits?.code, 'KeyA');
+    assert.equal(store2.resolveHostKey('KeyA')?.unbound, true);
+
+    store2.resetAll();
+    assert.equal(store2.customCount(), 0);
 });

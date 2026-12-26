@@ -69,12 +69,7 @@ function renderTimelinePage() {
                         <h1 class="timeline-name"></h1>
                         <p class="timeline-hint"></p>
                     </div>
-                    <div class="timeline-actions">
-                        <a class="button primary timeline-open" href="/1982/c64">Click the computer to power it on.</a>
-                        <button type="button" class="button timeline-more" aria-expanded="false">Details</button>
-                    </div>
                 </div>
-                <div class="timeline-details" hidden></div>
                 <div class="timeline-rail">
                     <div class="timeline-track">
                         <div class="timeline-fill"></div>

@@ -341,7 +341,7 @@
       { "id": "disk0", "label": "1551/1541 Drive 8", "kind": "floppy", "formats": ["d64", "prg"] },
       { "id": "tape0", "label": "1531 Datasette", "kind": "cassette", "formats": ["tap", "prg"] }
     ],
-    "keyboard": "c64",
+    "keyboard": "plus4",
     "joystick": { "type": "db9", "ports": 2, "defaultPort": 1, "swappable": true },
     "quickCommands": [
       { "label": "DIRECTORY", "text": "DIRECTORY\n" },

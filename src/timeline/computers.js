@@ -92,14 +92,14 @@ function buildPet(model, station) {
     // Dark recessed 4:3 CRT bezel + curved green phosphor screen angled slightly upward like a real PET
     const bezel = addGroup(model, 0, 1.78, hoodZ + 1.18);
     bezel.rotation.x = -0.14;
-    addRoundedBox(bezel, [2.56, 1.96, 0.14], 0.07, darkMetal, 0, 0, 0, {
+    addRoundedBox(bezel, [2.56, 1.96, 0.22], 0.07, darkMetal, 0, 0, 0.02, {
         width: 2.12,
         height: 1.59,
         y: 0.03,
     });
-    addScreen(bezel, station, 2.18, 1.64, 0, 0.03, 0.02, 0.06, { width: 2.12, height: 1.59 });
+    addScreen(bezel, station, 2.28, 1.75, 0, 0.03, 0.0, 0.04, { width: 2.12, height: 1.59, dz: 0.13 });
     // Classic PET front stripe below CRT
-    addBox(bezel, [2.36, 0.06, 0.04], material('#2a6fd6'), 0, -0.90, 0.07);
+    addBox(bezel, [2.36, 0.06, 0.04], material('#2a6fd6'), 0, -0.90, 0.13);
 
     addCassetteDeck(model, -3.45, 0, 1.65, { color: '#2b2e36', trim: '#c8c4b8' });
     addFloppyStack(model, 3.25, 0, 1.65, { count: 4 });
@@ -130,12 +130,12 @@ function buildTrs80(model, station) {
     face.rotation.x = -0.175;
     addBox(face, [4.56, 1.98, 0.10], dark, 0, 0, 0);
     // Recessed 4:3 monochrome CRT bezel on left
-    addRoundedBox(face, [2.42, 1.84, 0.14], 0.08, material('#2c313b'), -0.92, 0.02, 0.06, {
+    addRoundedBox(face, [2.42, 1.84, 0.20], 0.08, material('#2c313b'), -0.92, 0.02, 0.11, {
         width: 2.00,
         height: 1.50,
         y: 0.02,
     });
-    addScreen(face, station, 2.06, 1.55, -0.92, 0.04, 0.08, 0.06, { width: 2.00, height: 1.50 });
+    addScreen(face, station, 2.18, 1.68, -0.92, 0.04, 0.07, 0.04, { width: 2.00, height: 1.50, dz: 0.14 });
     // Twin vertical 5.25" floppy bays stacked on right
     for (const dy of [0.42, -0.34]) {
         addBox(face, [1.44, 0.60, 0.08], material('#121418'), 1.34, dy, 0.07);
