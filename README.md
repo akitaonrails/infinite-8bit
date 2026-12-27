@@ -8,10 +8,26 @@ Inspired by [Infinite Mac](https://infinitemac.org/) and Infinite PC.
 
 ---
 
+## Main Features
+
+- **20 Authentic 8-Bit Microcomputers (1977–1992)**: Interactive 3D desk timeline spanning 4 chronological eras with live booted-screen previews, smooth 3D camera zoom-in & zoom-out transitions, and customizable desk & shell themes.
+- **Recessed 3D Monitor Bezels, WebGL2 CRT Shader & Embedded Drive LEDs**: Physically recessed CRT display with customizable curvature, scanlines, shadow mask, and phosphor modes (Color, Green P31, Amber P3, B&W), live **FDD / TAPE** activity LEDs embedded in the monitor bezel, and synthesized mechanical floppy/cassette/cartridge audio.
+- **Unified Software Library Carousel (497 Curated Titles)**: Browse games, productivity apps, assemblers, CP/M & DOS systems, trackers, and demos in a horizontal box-art shelf with media-type filters (`All` / `Cartridges` / `Floppies` / `Cassettes`), `←`/`→`/`PageUp`/`PageDown`/`Home`/`End` navigation, clean slot load/eject across all 7 emulator drivers, live **multi-disk hot-swapping** on the monitor bar, and studio-illustrated physical media fallbacks.
+- **Per-Game Controls Cheatsheets & Plug-and-Play Gamepads**: Automatic quick-reference popup when loading games (recallable anytime from the monitor bar) showing keyboard and gamepad bindings, paired with USB/Bluetooth gamepad support for DB9, Kempston, Sinclair, and analog joysticks.
+- **3D-Flipping Virtual Keyboards & Custom Key Remapping**: Machine-accurate visual keyboards with stackable sticky modifiers (`Shift`/`Ctrl`/`Symbol`/`Lock`) and smart host-keyboard defaults; click **Customize** to 3D-flip the keyboard and remap any vintage key to your host PC key (persisted per machine in `localStorage` with a 5-second auto-cancel timeout).
+- **Multi-OS BASIC Clipboard Copy & Paste (`Super+C/V`, `Ctrl+Shift+C/V`)**: Paste UTF-8 text or BASIC programs with automatic vintage charset conversion (smart quotes, accents, dashes, math symbols), and copy BASIC programs straight back out of live emulator RAM via native detokenizers across Commodore, Amstrad CPC, ZX Spectrum, ZX81, Atari, TRS-80/CP-500, Apple IIe, MSX, BBC Micro, Dragon/CoCo, and Oric.
+- **Unified "My Media" Creator (Floppies & Cassettes) & Quick Commands**: Format genuine blank `.d64`, `.d71`, `.ssd`, `.dsd`, `.dsk`, `.atr`, `.vdk`, `.jv1`, `.tap`, `.tzx`, `.cdt`, `.cas`, and `.uef` media in-browser, save your own programs in IndexedDB, export real images, and fire one-click OS-specific `LOAD`/`RUN`/`CLOAD`/`CAT` quick commands.
+- **Toggleable Hardware Expansion Cards**: Era-authentic compatibility-safe defaults out of the box, plus an interactive drawer with studio-illustrated optional cards (1750 REU, SID 6581/8580, VIC-20 RAM packs, BBC Tube & Music 5000, Atari 130XE/Stereo POKEY, Amstrad 576 KB/DDI-1, MSX FM-PAC/Moonsound OPL4, Spectrum +3 TurboSound).
+- **Exploded Hardware Cutaways, Save States & Documentaries**: Photorealistic exploded motherboard cutaways, technical specs, interactive Quick Start guides, curated documentaries, instant save/load states (Libretro cores), and PNG CRT screenshots.
+- **English + Brazilian Portuguese (`PT-BR` — *Era dos Clones*)**: Full localization plus 8 authentic 1980s Brazilian clone 3D models, bedroom posters, exploded cutaways, and historical notes.
+- **Self-Hostable, Privacy-Clean & Tested**: Rootless Docker Compose + Netlify/S3/CloudFront deployment guides, SEO & Nginx crawler protection, and an automated test suite (`npm test`) covering catalog integrity, disk/tape builders, load/eject routines, and live WASM BASIC Paste→Copy round-trips across all 9 compiled Libretro cores.
+
+---
+
 ## Live Workbench & Feature Tour
 
-### Recessed 3D Monitor Bezel & Curved WebGL2 CRT
-Every emulator screen sits physically recessed behind its machine's procedural 3D monitor bezel with a customizable WebGL2 CRT shader (curvature, scanlines, shadow mask, Color / Green P31 / Amber P3 / B&W phosphor) and mechanical insert/eject plus native floppy/cassette I/O audio.
+### Recessed 3D Monitor Bezel, Curved WebGL2 CRT & Bezel Drive LEDs
+Every emulator screen sits physically recessed behind its machine's procedural 3D monitor bezel with a customizable WebGL2 CRT shader (curvature, scanlines, shadow mask, Color / Green P31 / Amber P3 / B&W phosphor), embedded **FDD / TAPE** bezel activity LEDs, and mechanical insert/eject plus native floppy/cassette I/O audio.
 
 ![Commodore 64 live CRT workbench](docs/screenshots/02-crt-c64.webp)
 
@@ -30,13 +46,13 @@ Browse **497 curated titles** (games, productivity suites, assemblers, CP/M & DO
 
 ![Commodore 64 Box-Art Shelf Carousel Software Library](docs/screenshots/04-cartridges.webp)
 
-### Create & Save Your Own Floppies and Cassettes
-Format genuine blank `.d64`, `.d71`, `.ssd`, `.dsd`, `.dsk` (CPC/+3, MSX FAT12, Apple DOS 3.3), `.atr`, `.vdk`, `.jv1`, `.tap`, `.tzx`, `.cdt`, `.cas`, and `.uef` media directly in the browser, mount them, save your own BASIC or assembly programs inside the emulated computer, persist changes in IndexedDB, and download real images for hardware or desktop emulators.
+### Unified "My Media" — Create & Save Your Own Floppies and Cassettes
+Format genuine blank `.d64`, `.d71`, `.ssd`, `.dsd`, `.dsk` (CPC/+3, MSX FAT12, Apple DOS 3.3), `.atr`, `.vdk`, `.jv1`, `.tap`, `.tzx`, `.cdt`, `.cas`, and `.uef` media directly in the browser, mount them, use one-click OS **Quick Commands** (`LOAD`, `RUN`, `CLOAD`, `CAT`), save your own BASIC or assembly programs inside the emulated computer, persist changes in IndexedDB, and download real images for hardware or desktop emulators.
 
 ![My Floppies personal blank disk creator](docs/screenshots/05-personal-floppies.webp)
 
-### 3D-Flipping Keyboard Maps, Custom Remapping, Clipboard Paste/Copy & Gamepads
-Toggle clickable visual keyboards tailored to each machine (PETSCII PET, C64/C128, Plus/4, Spectrum multi-legend rubber keys, ZX81 keywords, BBC red function keys, Amstrad CPC, Atari 800XL, Oric, Dragon, Apple IIe, MSX, TRS-80) with stackable sticky modifiers (`Shift`/`Ctrl`/`Symbol`/`Lock`). Click **Customize** to **3D-flip** the keyboard and remap any vintage key to your preferred host PC key (persisted per machine in `localStorage`, with a 5-second auto-cancel timeout). Paste BASIC programs directly from your host clipboard (`Ctrl+Shift+V`) with automatic UTF-8 → vintage ASCII translation, detokenize & copy Commodore BASIC programs back to your clipboard, or plug in a USB/Bluetooth gamepad mapped to authentic DB9/Kempston/Sinclair/analog joysticks.
+### 3D-Flipping Keyboard Maps, Custom Remapping, Multi-OS Clipboard Paste/Copy & Gamepads
+Toggle clickable visual keyboards tailored to each machine (PETSCII PET, C64/C128, Plus/4, Spectrum multi-legend rubber keys, ZX81 keywords, BBC red function keys, Amstrad CPC, Atari 800XL, Oric, Dragon, Apple IIe, MSX, TRS-80) with stackable sticky modifiers (`Shift`/`Ctrl`/`Symbol`/`Lock`). Click **Customize** to **3D-flip** the keyboard and remap any vintage key to your preferred host PC key (persisted per machine in `localStorage`, with a 5-second auto-cancel timeout). Paste BASIC programs directly from your host clipboard (`Super+V` / `Ctrl+Shift+V`) with automatic UTF-8 → vintage charset translation, detokenize & copy BASIC programs straight out of live RAM back to your clipboard (`Super+C` / `Ctrl+Shift+C`) across all supported BASIC dialects, view per-game **Controls Cheatsheets**, or plug in a USB/Bluetooth gamepad mapped to authentic DB9/Kempston/Sinclair/analog joysticks.
 
 ![Commodore PET 4032 on Green P31 phosphor CRT with interactive PETSCII keyboard map](docs/screenshots/06-visual-keyboard.webp)
 
@@ -79,10 +95,10 @@ See the full 20-machine hardware, emulator core, storage, and audio matrix in **
 
 | Guide | What It Covers |
 | :--- | :--- |
-| **[Self-Hosted Installation Guide](docs/self-hosting.md)** | Complete local & Docker setup: Linux XDG paths, NAS symlinks, building all 19 WASM/web cores, staging media, Docker Compose, SSH homelab deploys, and HTTPS via reverse proxy or Cloudflare Tunnel. |
+| **[Self-Hosted Installation Guide](docs/self-hosting.md)** | Complete local & Docker setup: Linux XDG paths, NAS symlinks, building all 20 WASM/web cores, staging media, Docker Compose, SSH homelab deploys, and HTTPS via reverse proxy or Cloudflare Tunnel. |
 | **[Netlify, S3 & CloudFront Guide](docs/netlify-s3.md)** | Hosting on Netlify with a private S3 bucket (`Block Public Access` ON), CloudFront OAC, `COEP`/`CORP` & `Origin`-keyed CORS caching, GA4/GTM analytics, and custom domain `www` redirects. |
 | **[Media, ROMs & Core Provisioning](docs/media.md)** | Compiling Libretro-WASM cores with the standalone Emscripten host (`emulators/libretro-host/host.c`), ROM indexing, and SHA-256 manifest verification. |
-| **[Supported Microcomputers & Features](docs/hardware-and-features.md)** | Full hardware configuration, emulator backend, storage format, and drive/cassette I/O audio matrix for all 19 machines. |
+| **[Supported Microcomputers & Features](docs/hardware-and-features.md)** | Full hardware configuration, emulator backend, storage format, and drive/cassette I/O audio matrix for all 20 machines. |
 | **[Contributing Guide](CONTRIBUTING.md)** | Coding, legal, privacy, hardware-addition, and testing standards for contributors. |
 
 ---
@@ -100,12 +116,12 @@ scripts/init-local.sh
 # 2. Build all standalone WASM cores & stage native web emulator engines
 emulators/build-cores.sh all
 
-# 3. Stage open demo disks/tapes, curated software (506 verified files), and archival box art
+# 3. Stage open demo disks/tapes, curated software (503 verified files), and archival box art
 python3 scripts/media.py --manifest deploy/archival-media.json
 python3 scripts/media.py --verify
 python3 scripts/fetch-boxart.py
 
-# 4. Run tests (JS + 9/9 WASM core smoke tests + Python)
+# 4. Run tests (JS + 9/9 WASM core smoke & BASIC round-trip tests + Python)
 npm test
 
 # 5. Start locally (dev server or rootless Docker Compose)
