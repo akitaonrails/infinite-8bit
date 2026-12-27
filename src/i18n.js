@@ -413,6 +413,8 @@ export const UI_STRINGS = {
             keyboardPresets: 'Keyboard-mapped presets',
             portWord: 'port',
         },
+        shareLinkCopied: 'Copied direct boot link for {name} on {machine}!',
+        bootingShared: 'Loading {name}…',
         shelfLabels: {
             disk: 'Disk',
             mountedPill: '● MOUNTED',
@@ -425,6 +427,8 @@ export const UI_STRINGS = {
             dropLocal: 'Drop local file onto CRT',
             dropPrefix: 'Drop',
             dropSuffix: 'onto CRT',
+            shareLinkTitle: 'Copy direct boot link',
+            shareLinkAria: 'Copy direct boot link for {name}',
             categories: {
                 Game: 'Game',
                 Productivity: 'Productivity',
@@ -578,6 +582,8 @@ export const UI_STRINGS = {
             keyboardPresets: 'Mapeamento via teclado',
             portWord: 'porta',
         },
+        shareLinkCopied: 'Link direto copiado para iniciar {name} no {machine}!',
+        bootingShared: 'Carregando {name}…',
         shelfLabels: {
             disk: 'Disco',
             mountedPill: '● INSERIDO',
@@ -590,6 +596,8 @@ export const UI_STRINGS = {
             dropLocal: 'Arraste um arquivo local na tela',
             dropPrefix: 'Arraste',
             dropSuffix: 'na tela',
+            shareLinkTitle: 'Copiar link direto para iniciar',
+            shareLinkAria: 'Copiar link direto para iniciar {name}',
             categories: {
                 Game: 'Jogo',
                 Productivity: 'Produtividade',

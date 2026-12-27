@@ -689,15 +689,73 @@ input[type=search], input[type=text], input:not([type]), select, textarea {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-.boxart-cta {
+.boxart-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
     margin-top: 2px;
+}
+.boxart-cta {
     font: 14px/1.1 VT323, monospace;
     letter-spacing: .03em;
     color: var(--lime);
 }
 .boxart-card.is-mounted .boxart-cta { color: #7dffaa; }
 .boxart-card.is-archive .boxart-cta { color: #bda992; }
-.boxart-disks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.boxart-disks { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
+.boxart-share-btn, .sw-share-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: opacity .15s ease, color .15s ease, border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.boxart-share-btn {
+    border: 1px solid rgb(255 240 210 / .2);
+    background: rgb(26 16 12 / .66);
+    color: #e6d5be;
+    opacity: .68;
+}
+.boxart-card:hover .boxart-share-btn,
+.boxart-share-btn:hover,
+.boxart-share-btn:focus-visible {
+    opacity: 1;
+}
+.boxart-share-btn:hover, .boxart-share-btn:focus-visible {
+    border-color: var(--lime);
+    background: rgb(42 30 22 / .92);
+    color: var(--lime);
+    transform: translateY(-1px);
+}
+.sw-share-btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    opacity: .75;
+}
+.sw-share-btn:hover, .sw-share-btn:focus-visible {
+    opacity: 1;
+    color: var(--ink);
+    border-color: var(--ink);
+    background: rgb(0 0 0 / .05);
+}
+.boxart-share-btn .share-ic-ok, .sw-share-btn .share-ic-ok { display: none; }
+.boxart-share-btn.is-copied, .sw-share-btn.is-copied {
+    opacity: 1;
+    border-color: #36d66b;
+    background: #1ea84c;
+    color: #ffffff;
+}
+.boxart-share-btn.is-copied .share-ic-link, .sw-share-btn.is-copied .share-ic-link { display: none; }
+.boxart-share-btn.is-copied .share-ic-ok, .sw-share-btn.is-copied .share-ic-ok { display: block; }
 .boxart-disk-btn {
     padding: 2px 7px;
     border-radius: 4px;

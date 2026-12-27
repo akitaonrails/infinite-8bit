@@ -12,6 +12,14 @@ import { periods } from './periods.js';
 import { mountPlayer } from './player.js';
 import { normalizeSoftwareCategory, software } from './software.js';
 import { escapeHtml as escape } from './utils/html.js';
+import {
+    SHARE_ICON_SVG,
+    buildSoftwareSharePath,
+    buildSoftwareShareUrl,
+    copyShareUrl,
+    flashShareButton,
+    resolveSharedLaunch,
+} from './utils/share-link.js';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -224,27 +232,40 @@ function transitionExhibitToTimeline(exhibitId, { pushUrl = true } = {}) {
     });
 }
 
-async function openExhibitView(exhibit, { fromTransition = false, pushUrl = false } = {}) {
+async function openExhibitView(exhibit, { fromTransition = false, pushUrl = false, initialSoftware = null, initialFileIdx = 0 } = {}) {
     const lang = getLang();
     document.documentElement.lang = lang;
     const loc = localizeExhibit(exhibit, lang);
+    const targetPath = initialSoftware
+        ? buildSoftwareSharePath(exhibit, initialSoftware, { fileIdx: initialFileIdx })
+        : exhibitPath(exhibit);
     if (pushUrl) {
-        history.pushState({ view: 'exhibit', id: exhibit.id }, '', exhibitPath(exhibit));
+        history.pushState({ view: 'exhibit', id: exhibit.id, run: initialSoftware?.id || null }, '', targetPath);
     }
     updateSeoMeta({
-        title: `${loc.name} (${loc.year}) — Infinite 8-Bit`,
-        description: loc.description,
+        title: initialSoftware
+            ? `${initialSoftware.name} — ${loc.name} (${loc.year}) — Infinite 8-Bit`
+            : `${loc.name} (${loc.year}) — Infinite 8-Bit`,
+        description: initialSoftware ? `${initialSoftware.name}: ${initialSoftware.note}` : loc.description,
         path: exhibitPath(exhibit),
     });
     const handle = await mountPlayer(app, loc, mediaIndex, {
         lang,
         fromTransition,
+        initialSoftware,
+        initialFileIdx,
         onLeave(exhibitId) {
             transitionExhibitToTimeline(exhibitId, { pushUrl: true });
         },
         onLangChange(nextLang) {
             setLang(nextLang);
-            openExhibitView(exhibit, { fromTransition: false, pushUrl: false });
+            const launch = resolveSharedLaunch(location.pathname, location.search, catalog, software);
+            openExhibitView(exhibit, {
+                fromTransition: false,
+                pushUrl: false,
+                initialSoftware: launch?.softwareItem || null,
+                initialFileIdx: launch?.fileIdx || 0,
+            });
         },
     });
     activeCleanup = handle?.unmount || null;
@@ -364,7 +385,11 @@ function renderLibraryPage() {
     const byId = new Map(catalog.map(c => [c.id, localizeExhibit(c, lang)]));
     const grid = document.querySelector('[data-sw-grid]');
     const input = document.querySelector('[data-sw-search]');
-    const catLabels = t('shelfLabels', {}, lang).categories || {};
+    const shelfLabels = t('shelfLabels', {}, lang);
+    const catLabels = shelfLabels.categories || {};
+    const shareTitle = shelfLabels.shareLinkTitle || 'Copy direct boot link';
+    const shareAriaTmpl = shelfLabels.shareLinkAria || 'Copy direct boot link for {name}';
+    const stagedSourceSet = new Set((mediaIndex?.library || []).map(e => e.software));
 
     function render() {
         const q = input.value.trim().toLowerCase();
@@ -377,17 +402,30 @@ function renderLibraryPage() {
         grid.innerHTML = rows.map(item => {
             const exs = item.exhibits.map(id => byId.get(id)).filter(Boolean);
             const cat = normalizeSoftwareCategory(item);
+            const isStaged = stagedSourceSet.has(item.source);
+            const primaryEx = exs[0];
             return `<article class="software-card ${cat === 'Game' ? 'is-game' : item.kind === 'Cassette' ? 'on-cd' : ''}">
                 <div>
                     <div class="media-card-head"><h3>${escape(item.name)}</h3><span class="badge">${item.year} · ${escape(catLabels[cat] || cat)}</span></div>
                     <p>${escape(item.note)}</p>
                 </div>
                 <div class="media-buttons">
-                    ${exs.map(ex => `<a class="button small" href="${exhibitPath(ex)}">${escape(t('openOn', { name: ex.name }, lang))}</a>`).join('')}
+                    ${exs.map(ex => `<a class="button small" href="${isStaged ? buildSoftwareSharePath(ex, item) : exhibitPath(ex)}">${escape(t('openOn', { name: ex.name }, lang))}</a>`).join('')}
+                    ${isStaged && primaryEx ? `<button type="button" class="sw-share-btn" data-lib-share="${escape(item.id)}" data-lib-exhibit="${escape(primaryEx.id)}" aria-label="${escape(shareAriaTmpl.replaceAll('{name}', item.name))}" title="${escape(shareTitle)}">${SHARE_ICON_SVG}</button>` : ''}
                 </div>
             </article>`;
         }).join('') || `<p>${escape(t('noMatchingSoftware', {}, lang))}</p>`;
     }
+
+    grid.addEventListener('click', async ev => {
+        const shareBtn = ev.target.closest('[data-lib-share]');
+        if (!shareBtn) return;
+        const item = software.find(s => s.id === shareBtn.dataset.libShare);
+        const ex = catalog.find(c => c.id === shareBtn.dataset.libExhibit);
+        if (!item || !ex) return;
+        const copied = await copyShareUrl(buildSoftwareShareUrl(ex, item));
+        if (copied) flashShareButton(shareBtn);
+    });
 
     document.querySelector('[data-fam-tabs]').addEventListener('click', ev => {
         const btn = ev.target.closest('[data-fam]');
@@ -420,11 +458,10 @@ function renderAboutPage() {
     </div>`, 'About', lang);
 }
 
-// Route resolution (supports both direct loads and seamless SPA transitions)
+// Route resolution (supports direct loads, /run/:softwareId links, /:year/:id?run=:sw, and SPA transitions)
 function renderCurrentRoute({ returning = false } = {}) {
     clearActiveView();
     const path = location.pathname.replace(/\/$/, '') || '/';
-    const exhibitMatch = /^\/(\d{4})\/([a-z0-9-]+)$/.exec(path);
     if (path === '/') {
         renderTimelinePage({ startId: location.hash.slice(1) || null, returning });
     } else if (path === '/catalog') {
@@ -433,15 +470,21 @@ function renderCurrentRoute({ returning = false } = {}) {
         renderLibraryPage();
     } else if (path === '/about') {
         renderAboutPage();
-    } else if (exhibitMatch) {
-        const exhibit = catalog.find(ex => ex.id === exhibitMatch[2]);
-        if (exhibit) {
-            openExhibitView(exhibit, { fromTransition: false, pushUrl: false });
+    } else {
+        const launch = resolveSharedLaunch(path, location.search, catalog, software);
+        if (launch?.exhibit) {
+            if (launch.needsRedirect) {
+                history.replaceState(history.state, '', launch.canonicalPath);
+            }
+            openExhibitView(launch.exhibit, {
+                fromTransition: false,
+                pushUrl: false,
+                initialSoftware: launch.softwareItem,
+                initialFileIdx: launch.fileIdx,
+            });
         } else {
             renderCatalogPage();
         }
-    } else {
-        renderCatalogPage();
     }
 }
 

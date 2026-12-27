@@ -2,6 +2,7 @@
 
 import { normalizeSoftwareCategory } from '../software.js';
 import { escapeHtml as escape } from '../utils/html.js';
+import { SHARE_ICON_SVG } from '../utils/share-link.js';
 import {
     mediaKindBadge,
     mediaKindPriority,
@@ -68,6 +69,9 @@ export function renderBoxartCard(exhibit, item, {
             ? (labels.clickToMount || 'Click to mount & boot')
             : (labels.dropLocal || 'Drop local file onto CRT');
 
+    const shareTitle = labels.shareLinkTitle || 'Copy direct boot link';
+    const shareAria = (labels.shareLinkAria || 'Copy direct boot link for {name}').replaceAll('{name}', item.name);
+
     return `<article class="boxart-card${isMounted ? ' is-mounted' : ''}${ready ? ' is-ready' : ' is-archive'}${art.isCover ? ' has-cover' : ' is-placeholder'}" role="listitem" tabindex="${ready ? '0' : '-1'}" data-carousel-card ${ready ? `${attrKey}="${escape(item.id)}" data-file-idx="${mounted?.fileIdx ?? 0}"` : ''} aria-pressed="${isMounted ? 'true' : 'false'}" title="${escape(item.name)} — ${escape(titleHint)}">
         <img class="boxart-img" src="${escape(art.src)}" alt="${escape(item.name)}" loading="lazy">
         ${!art.isCover ? `<div class="boxart-media-stamp" aria-hidden="true"><span>${escape(item.name)}</span></div>` : ''}
@@ -82,9 +86,12 @@ export function renderBoxartCard(exhibit, item, {
         <div class="boxart-overlay">
             <h4 class="boxart-title">${escape(item.name)}</h4>
             <p class="boxart-desc">${escape(item.note)}</p>
-            ${stagedFiles.length > 1
-                ? `<div class="boxart-disks">${stagedFiles.map((_, i) => `<button type="button" class="boxart-disk-btn${isMounted && mounted.fileIdx === i ? ' is-active' : ''}" ${attrKey}="${escape(item.id)}" data-file-idx="${i}">${escape(diskWord)} ${i + 1}</button>`).join('')}</div>`
-                : `<span class="boxart-cta">${escape(cta)}</span>`}
+            <div class="boxart-foot">
+                ${stagedFiles.length > 1
+                    ? `<div class="boxart-disks">${stagedFiles.map((_, i) => `<button type="button" class="boxart-disk-btn${isMounted && mounted.fileIdx === i ? ' is-active' : ''}" ${attrKey}="${escape(item.id)}" data-file-idx="${i}">${escape(diskWord)} ${i + 1}</button>`).join('')}</div>`
+                    : `<span class="boxart-cta">${escape(cta)}</span>`}
+                ${ready ? `<button type="button" class="boxart-share-btn" data-share-sw="${escape(item.id)}" aria-label="${escape(shareAria)}" title="${escape(shareTitle)}">${SHARE_ICON_SVG}</button>` : ''}
+            </div>
         </div>
     </article>`;
 }

@@ -39,6 +39,12 @@ import { clearSaveStates, download, mediaStore, saveStateStore } from './storage
 import { attachBackdrop } from './timeline/backdrop.js';
 import { escapeHtml as escape } from './utils/html.js';
 import {
+    buildSoftwareSharePath,
+    buildSoftwareShareUrl,
+    copyShareUrl,
+    flashShareButton,
+} from './utils/share-link.js';
+import {
     floppyVariantForExhibit,
     resolveMediaKind,
     shortDiskLabel,
@@ -56,7 +62,7 @@ function saveMonitorPrefs(prefs) {
     catch { /* ignore */ }
 }
 
-export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(), onLeave = null, onLangChange = null, fromTransition = false } = {}) {
+export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(), onLeave = null, onLangChange = null, fromTransition = false, initialSoftware = null, initialFileIdx = 0 } = {}) {
     const tr = (key, vars = {}) => t(key, vars, lang);
     const detailsLabels = tr('detailsLabels');
     const shelfLabels = tr('shelfLabels');
@@ -473,6 +479,18 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
 
     const say = msg => { statusEl.textContent = msg; };
 
+    function syncRunUrl(item = null, fileIdx = 0) {
+        try {
+            const curLang = new URLSearchParams(window.location.search).get('lang') || '';
+            const nextPath = item
+                ? buildSoftwareSharePath(exhibit, item, { fileIdx, lang: curLang })
+                : `/${exhibit.year}/${exhibit.id}${curLang ? `?lang=${encodeURIComponent(curLang)}` : ''}`;
+            if (`${window.location.pathname}${window.location.search}` !== nextPath) {
+                window.history.replaceState(window.history.state, '', nextPath);
+            }
+        } catch { /* ignore history restrictions */ }
+    }
+
     function renderDiskSwapper() {
         if (!diskSwapper) return;
         if (!powered || !activeMultiDisk || (activeMultiDisk.files?.length || 0) < 2) {
@@ -522,6 +540,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         });
         mountedItemsBySlot.set(slotId, { itemId: item.id, fileIdx: nextIdx });
         activeMultiDisk = { ...activeMultiDisk, activeIdx: nextIdx };
+        syncRunUrl(item, nextIdx);
         renderDiskSwapper();
         renderLibrary();
         say(`Hot-swapped to ${label} (${entry.filename || item.name}) — press a key in-game if prompted.`);
@@ -668,6 +687,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         if (ejected && currentLoadedItem?.id === ejected.itemId) currentLoadedItem = null;
         if (activeMultiDisk?.slotId === slotId) activeMultiDisk = null;
         mountedItemsBySlot.delete(slotId);
+        if (mountedItemsBySlot.size === 0) syncRunUrl(null);
         updateSlotLabel(slotId, '');
         renderDiskSwapper();
         renderLibrary?.();
@@ -783,6 +803,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         currentLoadedItem = null;
         activeMultiDisk = null;
         mountedItemsBySlot.clear();
+        syncRunUrl(null);
         renderDiskSwapper();
         renderLibrary?.();
         overlay.hidden = false;
@@ -854,7 +875,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
     guideBtn?.addEventListener('click', () => guideDialog?.showModal());
     root.querySelector('[data-guide-close]')?.addEventListener('click', closeGuide);
     guideDialog?.addEventListener('click', ev => { if (ev.target === guideDialog) closeGuide(); });
-    if (shouldShowGuide(exhibit.id) && !navigator.webdriver) {
+    if (!initialSoftware && shouldShowGuide(exhibit.id) && !navigator.webdriver) {
         guideTimer = setTimeout(() => { if (!powered && guideDialog && !guideDialog.open) guideDialog.showModal(); }, 250);
     }
 
@@ -1254,6 +1275,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         mountedItemsBySlot.set(slot.id, { itemId: item.id, fileIdx });
         currentLoadedItem = item;
         activeMultiDisk = files.length > 1 ? { item, slotId: slot.id, files, activeIdx: fileIdx } : null;
+        syncRunUrl(item, fileIdx);
         renderDiskSwapper();
         renderLibrary();
         for (const d of drawers) d.open = false;
@@ -1444,6 +1466,21 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
     });
     libSearch?.addEventListener('input', () => renderLibrary({ resetScroll: true }));
     libGrid?.addEventListener('click', async ev => {
+        const shareBtn = ev.target.closest('[data-share-sw]');
+        if (shareBtn) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            const item = allTitles.find(t => t.id === shareBtn.dataset.shareSw);
+            if (!item) return;
+            const mounted = findMountedSlotForItem(item.id);
+            const url = buildSoftwareShareUrl(exhibit, item, { fileIdx: mounted?.fileIdx ?? 0 });
+            const copied = await copyShareUrl(url);
+            if (copied) {
+                flashShareButton(shareBtn);
+                say(tr('shareLinkCopied', { name: item.name, machine: exhibit.name }));
+            }
+            return;
+        }
         const target = ev.target.closest('[data-mount-lib], [data-mount-cart]');
         if (!target) return;
         const id = target.dataset.mountLib || target.dataset.mountCart;
@@ -1451,6 +1488,7 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         await launchLibraryItem(item, Number(target.dataset.fileIdx) || 0);
     });
     libGrid?.addEventListener('keydown', ev => {
+        if (ev.target.closest('[data-share-sw]')) return;
         if (ev.key !== 'Enter' && ev.key !== ' ') return;
         const card = ev.target.closest('[data-mount-lib], [data-mount-cart]');
         if (!card) return;
@@ -1458,6 +1496,21 @@ export async function mountPlayer(root, exhibit, mediaIndex, { lang = getLang(),
         card.click();
     });
     renderLibrary();
+
+    if (initialSoftware) {
+        const bootItem = allTitles.find(t => t.id === initialSoftware.id);
+        const bootFiles = bootItem ? (stagedBySource.get(bootItem.source) || []) : [];
+        if (bootItem && bootFiles.length > 0) {
+            const safeIdx = Math.min(Math.max(0, Number(initialFileIdx) || 0), bootFiles.length - 1);
+            const loadingText = tr('bootingShared', { name: bootItem.name });
+            const hintEl = overlay?.querySelector('[data-overlay-hint]');
+            if (hintEl) hintEl.textContent = loadingText;
+            say(loadingText);
+            queueMicrotask(() => {
+                if (!unmounted) launchLibraryItem(bootItem, safeIdx);
+            });
+        }
+    }
 
     let unmounted = false;
     function unmount() {
